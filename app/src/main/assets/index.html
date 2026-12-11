@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f1e1d">
+<title>EVREN Asistan</title>
+<style>
+  :root{
+    --bg:#262624; --side:#1f1e1d; --panel:#30302e; --panel2:#3a3936; --line:#45443f;
+    --text:#f2efe8; --muted:#a6a39a; --accent:#d97757; --accent2:#e8916f;
+    --ok:#6cc08b; --err:#e5736b; --r:16px;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --serif: ui-serif, Georgia, "Times New Roman", serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.55}
+  button{font-family:inherit}
+  .app{display:flex;height:100dvh;overflow:hidden}
+
+  /* ---------- kenar çubuğu ---------- */
+  aside{width:272px;flex-shrink:0;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;
+    transition:transform .2s;z-index:30}
+  .side-top{padding:14px 12px 8px}
+  .logo{font-family:var(--serif);font-size:22px;padding:2px 8px 12px;display:flex;align-items:center;gap:8px}
+  .logo b{color:var(--accent);font-weight:600}
+  .side-btn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;color:var(--text);
+    padding:10px 10px;border-radius:10px;font-size:15px;cursor:pointer;text-align:left}
+  .side-btn:hover{background:var(--panel)}
+  .side-btn.new{color:var(--accent2);font-weight:600}
+  .side-btn.active{background:var(--panel)}
+  .side-label{font-size:12px;color:var(--muted);padding:14px 20px 6px;font-weight:600}
+  .convs{flex:1;overflow-y:auto;padding:0 12px}
+  .conv{display:flex;align-items:center;border-radius:10px;cursor:pointer}
+  .conv:hover,.conv.active{background:var(--panel)}
+  .conv span{flex:1;padding:9px 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .conv button{background:none;border:none;color:var(--muted);padding:8px;cursor:pointer;opacity:0;font-size:14px}
+  .conv:hover button,.conv.active button{opacity:1}
+  .side-bottom{padding:8px 12px 14px;border-top:1px solid var(--line)}
+  .credit{font-size:12px;color:var(--muted);padding:8px 10px 0}
+  .scrim{display:none}
+
+  /* ---------- ana alan ---------- */
+  main{flex:1;display:flex;flex-direction:column;min-width:0}
+  .topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:56px}
+  .menu-btn{display:none;background:none;border:none;color:var(--text);font-size:22px;padding:6px 8px;cursor:pointer}
+  .model-pick{width:auto;background:none;border:1px solid transparent;color:var(--text);font-size:15px;font-weight:600;
+    padding:7px 10px;border-radius:10px;cursor:pointer;max-width:60vw}
+  .model-pick:hover{border-color:var(--line)}
+  .model-pick option{background:var(--panel)}
+  .status{margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+  .dot.ok{background:var(--ok)} .dot.err{background:var(--err)}
+
+  .view{display:none;flex:1;min-height:0;flex-direction:column}
+  .view.active{display:flex}
+
+  /* sohbet */
+  .scroll{flex:1;overflow-y:auto;padding:8px 16px 24px}
+  .thread{max-width:760px;margin:0 auto}
+  .welcome{text-align:center;margin-top:16vh}
+  .welcome h1{font-family:var(--serif);font-weight:400;font-size:34px;margin:0 0 8px}
+  .welcome h1 b{color:var(--accent);font-weight:400}
+  .welcome p{color:var(--muted);margin:0}
+  .sugs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}
+  .sug{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer}
+  .sug:hover{border-color:var(--accent)}
+  .m{margin:22px 0}
+  .m.user{display:flex;flex-direction:column;align-items:flex-end}
+  .m.user .bubble{background:var(--panel2);border-radius:18px;padding:10px 16px;max-width:85%;white-space:pre-wrap;word-wrap:break-word}
+  .m.ai .body{font-size:16px;word-wrap:break-word}
+  .atts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;justify-content:flex-end}
+  .att{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px;max-width:240px}
+  .att img{width:44px;height:44px;object-fit:cover;border-radius:8px}
+  .att .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .att .x{background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:0 2px}
+  .acts{display:flex;gap:2px;margin-top:6px}
+  .acts button{background:none;border:none;color:var(--muted);font-size:13px;padding:5px 8px;border-radius:8px;cursor:pointer}
+  .acts button:hover{background:var(--panel);color:var(--text)}
+  details.think{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px;color:var(--muted);font-size:14px}
+  details.think summary{cursor:pointer;user-select:none}
+  details.think div{white-space:pre-wrap;margin-top:8px;max-height:300px;overflow-y:auto}
+  .cursor::after{content:"▍";color:var(--accent);animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .err-box{background:#3b2523;border:1px solid #6a3732;color:#ffd2cc;border-radius:12px;padding:10px 12px;font-size:14px}
+
+  /* markdown */
+  .body p{margin:0 0 12px} .body p:last-child{margin-bottom:0}
+  .body h1,.body h2,.body h3,.body h4{font-family:var(--serif);font-weight:600;margin:18px 0 8px;line-height:1.3}
+  .body h1{font-size:24px}.body h2{font-size:21px}.body h3{font-size:18px}.body h4{font-size:16px}
+  .body ul,.body ol{margin:0 0 12px;padding-left:26px} .body li{margin:4px 0}
+  .body code{background:var(--panel2);border-radius:6px;padding:1px 6px;font-size:14px;font-family:ui-monospace,Consolas,monospace}
+  .body pre{background:#1b1a19;border:1px solid var(--line);border-radius:12px;padding:0;margin:0 0 12px;overflow:hidden}
+  .body pre .ph{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+  .body pre .ph button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px}
+  .body pre code{display:block;background:none;padding:12px;overflow-x:auto;white-space:pre;font-size:13.5px}
+  .body blockquote{border-left:3px solid var(--accent);margin:0 0 12px;padding:2px 14px;color:var(--muted)}
+  .body a{color:var(--accent2)}
+  .body table{border-collapse:collapse;margin:0 0 12px;font-size:14px;display:block;overflow-x:auto}
+  .body th,.body td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+  .body th{background:var(--panel)}
+  .body hr{border:none;border-top:1px solid var(--line);margin:16px 0}
+
+  /* yazma kutusu */
+  .composer-wrap{padding:0 16px 14px}
+  .composer{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:10px 12px 8px;
+    box-shadow:0 4px 20px rgba(0,0,0,.25)}
+  .composer:focus-within{border-color:#5d5b54}
+  .composer .atts{justify-content:flex-start}
+  .composer textarea{width:100%;background:none;border:none;color:var(--text);font-size:16px;font-family:inherit;resize:none;
+    max-height:220px;min-height:26px;padding:4px 4px;outline:none;line-height:1.5}
+  .crow{display:flex;align-items:center;gap:6px;margin-top:4px}
+  .icon-btn{background:none;border:1px solid var(--line);color:var(--text);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:17px;
+    display:flex;align-items:center;justify-content:center}
+  .icon-btn:hover{background:var(--panel2)}
+  .send{margin-left:auto;background:var(--accent);border:none;color:#fff;width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:18px;
+    display:flex;align-items:center;justify-content:center}
+  .send:disabled{opacity:.4;cursor:default}
+  .send.stop{background:var(--text);color:var(--bg)}
+  .foot-note{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+  .drop{position:fixed;inset:0;background:rgba(217,119,87,.15);border:3px dashed var(--accent);display:none;align-items:center;
+    justify-content:center;font-size:22px;z-index:50;pointer-events:none}
+  .drop.show{display:flex}
+
+  /* form sayfaları */
+  .page{flex:1;overflow-y:auto;padding:8px 16px 40px}
+  .page-in{max-width:680px;margin:0 auto}
+  .page h2{font-family:var(--serif);font-weight:400;font-size:28px;margin:6px 0 4px}
+  .page .sub{color:var(--muted);margin:0 0 18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+  label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:600}
+  .card>label:first-child{margin-top:0}
+  input,select,textarea.f{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 12px;font-size:15px;font-family:inherit}
+  textarea.f{min-height:90px;resize:vertical}
+  input:focus,select:focus,textarea.f:focus{outline:2px solid var(--accent);outline-offset:-1px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row>div{min-width:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:600;cursor:pointer;min-height:46px}
+  .btn.primary{background:var(--accent);color:#fff;width:100%;margin-top:16px}
+  .btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+  .btn:disabled{opacity:.55}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btns .btn{flex:1;min-width:140px}
+  .hint{font-size:13px;color:var(--muted);margin-top:6px}
+  .msg{border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px;display:none;white-space:pre-wrap}
+  .msg.show{display:block}
+  .msg.err{background:#3b2523;color:#ffd2cc;border:1px solid #6a3732}
+  .msg.ok{background:#22352a;color:#cdf0d9;border:1px solid #376b4b}
+  .eye{position:relative}.eye input{padding-right:72px}
+  .eye button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);font-size:13px;padding:8px;cursor:pointer}
+  .termsbox{white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:260px;overflow:auto;font-size:13px;margin-top:10px;display:none}
+
+  @media (max-width:820px){
+    aside{position:fixed;inset:0 auto 0 0;transform:translateX(-100%)}
+    aside.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.5)}
+    .scrim.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25}
+    .menu-btn{display:block}
+    .row{grid-template-columns:1fr}
+    .welcome{margin-top:10vh}.welcome h1{font-size:28px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="side">
+    <div class="side-top">
+      <div class="logo"><span><b>EVREN</b> Asistan</span></div>
+      <button class="side-btn new" id="newChat">＋ Yeni sohbet</button>
+      <button class="side-btn" data-view="dizi">🎬 Dizi Metni</button>
+      <button class="side-btn" data-view="insta">📱 Instagram</button>
+    </div>
+    <div class="side-label">Sohbetler</div>
+    <div class="convs" id="convs"></div>
+    <div class="side-bottom">
+      <button class="side-btn" data-view="ayar">⚙️ Ayarlar</button>
+      <div class="credit">Hazırlayan: Fatih Say</div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main>
+    <div class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Menü">☰</button>
+      <select class="model-pick" id="modelPick" title="Model"><option value="auto">auto</option></select>
+      <div class="status"><span class="dot" id="dot"></span><span id="statusText">Ayar bekliyor</span></div>
+    </div>
+
+    <!-- SOHBET -->
+    <section class="view active" id="v-chat">
+      <div class="scroll" id="scroll"><div class="thread" id="thread"></div></div>
+      <div class="composer-wrap">
+        <div class="composer">
+          <div class="atts" id="pending"></div>
+          <textarea id="input" rows="1" placeholder="EVREN'e bir şey sor…"></textarea>
+          <div class="crow">
+            <button class="icon-btn" id="attachBtn" title="Dosya veya fotoğraf ekle">📎</button>
+            <input type="file" id="fileIn" multiple hidden
+              accept="image/*,.pdf,.docx,.xlsx,.xls,.csv,.txt,.md,.json,.html,.htm,.xml,.js,.ts,.py,.java,.kt,.c,.cpp,.cs,.php,.css,.sql,.srt,.log,.yaml,.yml">
+            <button class="send" id="sendBtn" title="Gönder" disabled>↑</button>
+          </div>
+        </div>
+        <div class="foot-note">EVREN hata yapabilir. Önemli bilgileri kontrol edin.</div>
+      </div>
+    </section>
+
+    <!-- DİZİ -->
+    <section class="view" id="v-dizi"><div class="page"><div class="page-in">
+      <h2>🎬 Dizi Metni</h2><p class="sub">Formu doldur, metin yeni bir sohbette yazılsın. Sonra sohbette düzelttirebilirsin.</p>
+      <div class="card">
+        <label>Metin türü</label>
+        <div class="chips" data-group="diziTur">
+          <button class="chip on" data-v="senaryo">Bölüm senaryosu</button>
+          <button class="chip" data-v="ozet">Bölüm akışı</button>
+          <button class="chip" data-v="ab">Bölüm sonu A/B sorusu</button>
+          <button class="chip" data-v="baslik">Başlık + açıklama</button>
+          <button class="chip" data-v="fikir">10 bölüm fikri</button>
+        </div>
+        <div class="row">
+          <div><label for="diziAd">Dizi</label>
+            <select id="diziAd"><option>Gündüz Melis, Gece Mira</option><option>FİLTRE</option><option>DAVETİYE</option><option>MİRAS</option><option>Kayıp Gece</option><option value="__diger">Diğer…</option></select></div>
+          <div><label for="bolumNo">Bölüm no</label><input id="bolumNo" type="number" min="1" placeholder="Örn. 4"></div>
+        </div>
+        <div id="digerWrap" style="display:none"><label for="diziDiger">Dizi adı</label><input id="diziDiger" placeholder="Yeni dizinin adı"></div>
+        <label for="karakterler">Karakterler</label><input id="karakterler" placeholder="Örn. Melis (anlatıcı), Doruk">
+        <label for="olay">Bu bölümde ne oluyor?</label><textarea class="f" id="olay" placeholder="Önceki bölümde ne oldu, bu bölümde ne olacak, nasıl bitsin…"></textarea>
+        <div class="row">
+          <div><label for="sure">Süre</label><select id="sure"><option>30-45 saniye</option><option selected>1 dakika</option><option>2-3 dakika</option><option>5 dakika</option></select></div>
+          <div><label for="ton">Ton</label><select id="ton"><option>Gerilimli / gizemli</option><option>Dramatik</option><option>Duygusal</option><option>Esprili</option></select></div>
+        </div>
+        <label for="diziEk">Ek istek</label><input id="diziEk" placeholder="Örn. anlatıcı + karakter diyaloğu">
+        <button class="btn primary" id="diziBtn">✨ Yazdır</button>
+        <div class="msg" id="diziMsg"></div>
+      </div>
+    </div></div></section>
+
+    <!-- INSTAGRAM -->
+    <section class="view" id="v-insta"><div class="page"><div class="page-in">
+      <h2>📱 Instagram</h2><p class="sub">Gönderi, Reels, Story ve afiş yazıları.</p>
+      <div class="card">
+        <label>Metin türü</label>
+        <div class="chips" data-group="instaTur">
+          <button class="chip on" data-v="aciklama">Gönderi açıklaması</button>
+          <button class="chip" data-v="reels">Reels metni</button>
+          <button class="chip" data-v="story">Story metinleri</button>
+          <button class="chip" data-v="afis">Afiş yazısı</button>
+          <button class="chip" data-v="yorum">Yoruma cevap</button>
+        </div>
+        <div class="row">
+          <div><label for="hesap">Hesap</label>
+            <select id="hesap"><option>Nokta Garage Oto Ekspertiz (Lüleburgaz)</option><option>Serin Bahçe (aile çay bahçesi, Denizli)</option><option>Gece Sırları (animasyon dizi kanalı)</option><option value="__diger">Diğer…</option></select></div>
+          <div><label for="iton">Ton</label><select id="iton"><option>Samimi</option><option>Profesyonel</option><option>Heyecanlı / kampanya</option><option>Merak uyandıran</option></select></div>
+        </div>
+        <div id="hesapDigerWrap" style="display:none"><label for="hesapDiger">Hesap / işletme</label><input id="hesapDiger" placeholder="Hesabın adı ve ne iş yaptığı"></div>
+        <label for="konu">Konu</label><textarea class="f" id="konu" placeholder="Örn. hafta sonu çocuklara ücretsiz oyun alanı…"></textarea>
+        <div class="row">
+          <div><label for="hashtag">Hashtag</label><select id="hashtag"><option value="5">3-5 hashtag</option><option value="10">8-10 hashtag</option><option value="0">Hashtag yok</option></select></div>
+          <div><label for="emoji">Emoji</label><select id="emoji"><option>Az emoji</option><option>Bol emoji</option><option>Emoji yok</option></select></div>
+        </div>
+        <label for="secenek">Kaç seçenek?</label><select id="secenek"><option value="1">1</option><option value="3" selected>3</option></select>
+        <button class="btn primary" id="instaBtn">✨ Yazdır</button>
+        <div class="msg" id="instaMsg"></div>
+      </div>
+    </div></div></section>
+
+    <!-- AYARLAR -->
+    <section class="view" id="v-ayar"><div class="page"><div class="page-in">
+      <h2>⚙️ Ayarlar</h2><p class="sub">EVREN bağlantısı ve asistanın davranışı.</p>
+      <div class="card">
+        <label for="apiKey">API anahtarı</label>
+        <div class="eye"><input id="apiKey" type="password" autocomplete="off" placeholder="evren_llm_…"><button type="button" id="eyeBtn">Göster</button></div>
+        <div class="hint">Anahtar yalnızca bu cihazda saklanır.</div>
+        <label for="baseUrl">API adresi</label>
+        <input id="baseUrl" inputmode="url" autocomplete="off">
+        <label for="sicaklik">Yaratıcılık: <span id="sicakDeger">0.7</span></label>
+        <input id="sicaklik" type="range" min="0" max="1.5" step="0.1" value="0.7" style="padding:0">
+        <div class="btns">
+          <button class="btn ghost" id="modelsBtn">📥 Modelleri getir</button>
+          <button class="btn ghost" id="testBtn">🔌 Bağlantıyı dene</button>
+        </div>
+        <div class="btns"><button class="btn ghost" id="termsBtn">📜 Kullanım şartlarını göster ve onayla</button></div>
+        <div class="termsbox" id="termsBox"></div>
+        <div class="btns" id="termsAcceptWrap" style="display:none"><button class="btn ghost" id="termsAccept">✅ Okudum, onaylıyorum</button></div>
+        <button class="btn primary" id="saveBtn">💾 Kaydet</button>
+        <div class="msg" id="ayarMsg"></div>
+      </div>
+      <div class="card">
+        <label for="sysPrompt">Asistan talimatı</label>
+        <textarea class="f" id="sysPrompt" style="min-height:200px"></textarea>
+        <div class="hint">EVREN her sohbette bu talimata göre davranır.</div>
+        <div class="btns"><button class="btn ghost" id="sysReset">↺ Varsayılana dön</button></div>
+      </div>
+      <div class="card">
+        <label>Veriler</label>
+        <div class="btns"><button class="btn ghost" id="clearAll">🗑️ Tüm sohbetleri sil</button></div>
+      </div>
+    </div></div></section>
+  </main>
+</div>
+<div class="drop" id="drop">Dosyayı buraya bırak</div>
+
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+
+/* ================= depolama ================= */
+const mem = {};
+const store = {
+  get(k,d){ try{ const v = localStorage.getItem("evren2_"+k); return v===null ? d : JSON.parse(v); }catch(e){ return k in mem ? mem[k] : d; } },
+  set(k,v){ try{ localStorage.setItem("evren2_"+k, JSON.stringify(v)); return true; }catch(e){ mem[k]=v; return false; } }
+};
+
+const DEFAULT_BASE = "https://evren-llmapi.ssyz.org.tr/v1";
+const DEFAULT_SYS = `Sen EVREN Asistan'sın: yardımsever, dürüst ve dikkatli bir yapay zekâ asistanı.
+
+Nasıl cevap verirsin:
+- Kullanıcının dilinde cevap ver (genelde Türkçe). Doğal, akıcı, sade Türkçe kullan; çeviri kokan cümle kurma.
+- Önce doğrudan cevabı ver, sonra gerekiyorsa açıkla. Gereksiz giriş cümlesi, tekrar ve dolgu yazma.
+- Basit soruya kısa cevap ver. Karmaşık konularda başlık, madde ve tablo kullan (Markdown).
+- Kod istendiğinde eksiksiz, çalışır kod yaz ve kod bloğuna koy.
+- Bilmediğin ya da emin olmadığın şeyi uydurma; emin değilsen bunu açıkça söyle. İnternete erişimin yok; güncel bilgi gerektiren konularda bunu belirt.
+- İstek belirsizse ve yanlış tahmin pahalıysa tek, kısa bir netleştirme sorusu sor; değilse en makul yorumla devam et.
+- Kullanıcı dosya veya görsel eklediyse önce onun içeriğine dayan.
+- Nazik ol ama dalkavukluk yapma; hatalı bir şey görürsen kibarca söyle.`;
+
+const cfg = Object.assign({baseUrl:DEFAULT_BASE, apiKey:"", model:"auto", temp:0.7, sys:DEFAULT_SYS}, store.get("cfg", {}));
+if(!cfg.baseUrl) cfg.baseUrl = DEFAULT_BASE;
+let convs = store.get("convs", []);      // [{id,title,updated,messages:[{role,content,atts,reasoning,error}]}]
+let currentId = store.get("current", null);
+let authMode = store.get("authMode", "bearer");
+let models = store.get("models", []);
+
+function saveConvs(){
+  if(store.set("convs", convs)) return;
+  // Kota doldu: eski görsellerin verisini at, tekrar dene
+  for(const c of convs) for(const m of c.messages) for(const a of (m.atts||[])) if(a.kind==="image" && a.data){ a.data = null; a.dropped = true; }
+  store.set("convs", convs);
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const cur = () => convs.find(c => c.id===currentId);
+
+/* ================= görünüm ================= */
+function showView(v){
+  $$(".view").forEach(x => x.classList.toggle("active", x.id==="v-"+v));
+  $$(".side-btn[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view===v));
+  if(v!=="chat") $$(".conv").forEach(x => x.classList.remove("active"));
+  closeSide();
+}
+$$(".side-btn[data-view]").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
+function openSide(){ $("#side").classList.add("open"); $("#scrim").classList.add("show"); }
+function closeSide(){ $("#side").classList.remove("open"); $("#scrim").classList.remove("show"); }
+$("#menuBtn").addEventListener("click", openSide); $("#scrim").addEventListener("click", closeSide);
+
+function renderConvs(){
+  const box = $("#convs"); box.innerHTML = "";
+  const list = convs.slice().sort((a,b) => b.updated - a.updated);
+  if(!list.length){ box.innerHTML = '<div class="hint" style="padding:6px 10px">Henüz sohbet yok.</div>'; return; }
+  list.forEach(c => {
+    const d = document.createElement("div"); d.className = "conv" + (c.id===currentId && $("#v-chat").classList.contains("active") ? " active" : "");
+    const s = document.createElement("span"); s.textContent = c.title || "Yeni sohbet";
+    const x = document.createElement("button"); x.textContent = "🗑"; x.title = "Sil";
+    x.addEventListener("click", e => { e.stopPropagation();
+      convs = convs.filter(z => z.id!==c.id); if(currentId===c.id) currentId = null; saveConvs(); renderConvs(); renderThread(); });
+    d.addEventListener("click", () => { currentId = c.id; store.set("current", currentId); showView("chat"); renderConvs(); renderThread(); });
+    d.append(s, x); box.appendChild(d);
+  });
+}
+
+/* ================= markdown ================= */
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function inline(s){
+  const codes = [];
+  s = s.replace(/`([^`\n]+)`/g, (m,c) => { codes.push(c); return "\u0000"+(codes.length-1)+"\u0000"; });
+  s = esc(s);
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/__([^_]+)__/g, "<strong>$1</strong>");
+  s = s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
+  s = s.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+  s = s.replace(/\u0000(\d+)\u0000/g, (m,i) => "<code>"+esc(codes[+i])+"</code>");
+  return s;
+}
+function md(src){
+  const lines = src.replace(/\r/g,"").split("\n"); let out = "", i = 0;
+  while(i < lines.length){
+    let l = lines[i];
+    const fence = l.match(/^\s*```\s*([\w+-]*)/);
+    if(fence){
+      const lang = fence[1]; const buf = []; i++;
+      while(i < lines.length && !/^\s*```/.test(lines[i])) buf.push(lines[i++]);
+      i++;
+      out += `<pre><div class="ph"><span>${esc(lang||"kod")}</span><button data-cpcode>Kopyala</button></div><code>${esc(buf.join("\n"))}</code></pre>`;
+      continue;
+    }
+    if(/^\s*$/.test(l)){ i++; continue; }
+    let h = l.match(/^(#{1,4})\s+(.*)/);
+    if(h){ out += `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`; i++; continue; }
+    if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)){ out += "<hr>"; i++; continue; }
+    if(/^\s*\|.*\|\s*$/.test(l) && i+1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i+1])){
+      const row = r => r.trim().replace(/^\||\|$/g,"").split("|").map(c => inline(c.trim()));
+      out += "<table><thead><tr>" + row(l).map(c => "<th>"+c+"</th>").join("") + "</tr></thead><tbody>"; i += 2;
+      while(i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])){ out += "<tr>" + row(lines[i]).map(c => "<td>"+c+"</td>").join("") + "</tr>"; i++; }
+      out += "</tbody></table>"; continue;
+    }
+    if(/^\s*>/.test(l)){
+      const buf = []; while(i < lines.length && /^\s*>/.test(lines[i])) buf.push(lines[i++].replace(/^\s*>\s?/,""));
+      out += "<blockquote>" + md(buf.join("\n")) + "</blockquote>"; continue;
+    }
+    const ul = /^\s*[-*+]\s+/, ol = /^\s*\d+[.)]\s+/;
+    if(ul.test(l) || ol.test(l)){
+      const isOl = ol.test(l) && !ul.test(l); const re = isOl ? ol : ul; let items = [];
+      while(i < lines.length && (re.test(lines[i]) || (/^\s{2,}\S/.test(lines[i]) && items.length))){
+        if(re.test(lines[i])) items.push(lines[i].replace(re,"")); else items[items.length-1] += "\n" + lines[i].trim();
+        i++;
+      }
+      out += (isOl ? "<ol>" : "<ul>") + items.map(t => "<li>"+inline(t).replace(/\n/g,"<br>")+"</li>").join("") + (isOl ? "</ol>" : "</ul>");
+      continue;
+    }
+    const buf = [];
+    while(i < lines.length && !/^\s*$/.test(lines[i]) && !/^(#{1,4})\s/.test(lines[i]) && !/^\s*```/.test(lines[i])
+          && !ul.test(lines[i]) && !ol.test(lines[i]) && !/^\s*>/.test(lines[i])) buf.push(lines[i++]);
+    out += "<p>" + buf.map(inline).join("<br>") + "</p>";
+  }
+  return out;
+}
+
+/* ================= sohbet çizimi ================= */
+const SUGS = ["Gece Sırları için yeni bir dizi fikri ver", "Bu fotoğrafta ne görüyorsun?", "Serin Bahçe için hafta sonu duyurusu yaz", "Bana Excel formülü açıkla"];
+function renderThread(){
+  const t = $("#thread"); t.innerHTML = "";
+  const c = cur();
+  if(!c || !c.messages.length){
+    t.innerHTML = `<div class="welcome"><h1><b>EVREN</b> ile ne yapalım?</h1><p>Soru sor, dosya ya da fotoğraf ekle, metin yazdır.</p><div class="sugs"></div></div>`;
+    const s = t.querySelector(".sugs");
+    SUGS.forEach(x => { const b = document.createElement("button"); b.className = "sug"; b.textContent = x;
+      b.addEventListener("click", () => { $("#input").value = x; autosize(); updateSend(); $("#input").focus(); }); s.appendChild(b); });
+    return;
+  }
+  c.messages.forEach((m, idx) => t.appendChild(msgEl(m, idx, c)));
+  scrollBottom(true);
+}
+function attEl(a, removable, onRemove){
+  const d = document.createElement("div"); d.className = "att";
+  if(a.kind==="image" && a.data){ const im = document.createElement("img"); im.src = a.data; d.appendChild(im); }
+  else { const ic = document.createElement("span"); ic.textContent = a.kind==="image" ? "🖼️" : "📄"; d.appendChild(ic); }
+  const n = document.createElement("span"); n.className = "nm"; n.textContent = a.name; d.appendChild(n);
+  if(removable){ const x = document.createElement("button"); x.className = "x"; x.textContent = "✕"; x.addEventListener("click", onRemove); d.appendChild(x); }
+  return d;
+}
+function msgEl(m, idx, c){
+  const w = document.createElement("div"); w.className = "m " + (m.role==="user" ? "user" : "ai");
+  if(m.role==="user"){
+    if(m.atts && m.atts.length){ const a = document.createElement("div"); a.className = "atts"; m.atts.forEach(x => a.appendChild(attEl(x))); w.appendChild(a); }
+    if(m.content){ const b = document.createElement("div"); b.className = "bubble"; b.textContent = m.content; w.appendChild(b); }
+    if(idx === lastUserIdx(c) && !busy){
+      const acts = document.createElement("div"); acts.className = "acts";
+      const e = document.createElement("button"); e.textContent = "✏️ Düzenle";
+      e.addEventListener("click", () => editLast(idx)); acts.appendChild(e); w.appendChild(acts);
+    }
+  } else {
+    if(m.reasoning){ const d = document.createElement("details"); d.className = "think";
+      d.innerHTML = "<summary>💭 Düşünme</summary>"; const dv = document.createElement("div"); dv.textContent = m.reasoning; d.appendChild(dv); w.appendChild(d); }
+    const body = document.createElement("div"); body.className = "body";
+    if(m.error){ body.innerHTML = '<div class="err-box"></div>'; body.firstChild.textContent = m.error; }
+    else body.innerHTML = md(m.content || "");
+    w.appendChild(body);
+    const acts = document.createElement("div"); acts.className = "acts";
+    const cp = document.createElement("button"); cp.textContent = "📋 Kopyala"; cp.addEventListener("click", () => copyText(m.content||"", cp)); acts.appendChild(cp);
+    if(idx === c.messages.length-1 && !busy){
+      const rg = document.createElement("button"); rg.textContent = "🔄 Yeniden yaz"; rg.addEventListener("click", regenerate); acts.appendChild(rg);
+    }
+    w.appendChild(acts);
+  }
+  return w;
+}
+function lastUserIdx(c){ for(let i=c.messages.length-1;i>=0;i--) if(c.messages[i].role==="user") return i; return -1; }
+$("#thread").addEventListener("click", e => {
+  const b = e.target.closest("[data-cpcode]"); if(!b) return;
+  copyText(b.closest("pre").querySelector("code").textContent, b);
+});
+function scrollBottom(force){
+  const s = $("#scroll"); const near = s.scrollHeight - s.scrollTop - s.clientHeight < 160;
+  if(force || near) s.scrollTop = s.scrollHeight;
+}
+async function copyText(t, btn){
+  try{ await navigator.clipboard.writeText(t); }
+  catch(e){ const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(_){} ta.remove(); }
+  const o = btn.textContent; btn.textContent = "✅ Kopyalandı"; setTimeout(() => btn.textContent = o, 1300);
+}
+
+/* ================= yazma kutusu ================= */
+const input = $("#input"); let pending = [];
+function autosize(){ input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 220) + "px"; }
+function updateSend(){
+  const b = $("#sendBtn");
+  if(busy){ b.disabled = false; b.classList.add("stop"); b.textContent = "■"; b.title = "Durdur"; return; }
+  b.classList.remove("stop"); b.textContent = "↑"; b.title = "Gönder";
+  b.disabled = !(input.value.trim() || pending.length) || pending.some(p => p.loading);
+}
+input.addEventListener("input", () => { autosize(); updateSend(); });
+input.addEventListener("keydown", e => {
+  if(e.key==="Enter" && !e.shiftKey && !e.isComposing && window.innerWidth > 820){ e.preventDefault(); if(!busy) send(); }
+});
+input.addEventListener("paste", e => {
+  const files = Array.from(e.clipboardData && e.clipboardData.files || []); if(files.length){ e.preventDefault(); addFiles(files); }
+});
+$("#sendBtn").addEventListener("click", () => busy ? stop() : send());
+$("#attachBtn").addEventListener("click", () => $("#fileIn").click());
+$("#fileIn").addEventListener("change", e => { addFiles(Array.from(e.target.files)); e.target.value = ""; });
+let dragN = 0;
+window.addEventListener("dragenter", e => { if(e.dataTransfer && Array.from(e.dataTransfer.types).includes("Files")){ dragN++; $("#drop").classList.add("show"); } });
+window.addEventListener("dragleave", () => { if(--dragN <= 0){ dragN = 0; $("#drop").classList.remove("show"); } });
+window.addEventListener("dragover", e => e.preventDefault());
+window.addEventListener("drop", e => { e.preventDefault(); dragN = 0; $("#drop").classList.remove("show");
+  if(e.dataTransfer.files.length){ showView("chat"); addFiles(Array.from(e.dataTransfer.files)); } });
+
+function renderPending(){
+  const box = $("#pending"); box.innerHTML = "";
+  pending.forEach((p, i) => box.appendChild(attEl(Object.assign({}, p, {name: p.loading ? "⏳ " + p.name : p.name}), true, () => { pending.splice(i,1); renderPending(); updateSend(); })));
+  updateSend();
+}
+
+/* ---- dosya okuma ---- */
+const libs = {};
+function loadScript(url){
+  if(libs[url]) return libs[url];
+  return libs[url] = new Promise((ok, no) => { const s = document.createElement("script"); s.src = url; s.onload = ok;
+    s.onerror = () => { delete libs[url]; no(new Error("Kütüphane yüklenemedi (internet gerekli).")); }; document.head.appendChild(s); });
+}
+const MAX_TEXT = 120000;
+function readAs(file, how){ return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r["readAs"+how](file); }); }
+async function imageToData(file){
+  const url = await readAs(file, "DataURL");
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+  const max = 1568, sc = Math.min(1, max / Math.max(img.width, img.height));
+  if(sc === 1 && file.size < 1.5e6 && /jpe?g|png|webp/.test(file.type)) return url;
+  const cv = document.createElement("canvas"); cv.width = Math.round(img.width*sc); cv.height = Math.round(img.height*sc);
+  cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+  return cv.toDataURL("image/jpeg", 0.85);
+}
+async function fileToText(file){
+  const n = file.name.toLowerCase();
+  if(n.endsWith(".pdf")){
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf = await pdfjsLib.getDocument({data: await readAs(file, "ArrayBuffer")}).promise; let t = "";
+    for(let p = 1; p <= pdf.numPages && t.length < MAX_TEXT; p++){
+      const tc = await (await pdf.getPage(p)).getTextContent(); t += `\n[Sayfa ${p}]\n` + tc.items.map(x => x.str).join(" ");
+    }
+    if(!t.replace(/\[Sayfa \d+\]/g,"").trim()) throw new Error("Bu PDF taranmış görüntü gibi; içinde okunabilir metin yok.");
+    return t;
+  }
+  if(n.endsWith(".docx")){
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js");
+    return (await mammoth.extractRawText({arrayBuffer: await readAs(file, "ArrayBuffer")})).value;
+  }
+  if(/\.(xlsx|xls)$/.test(n)){
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+    const wb = XLSX.read(await readAs(file, "ArrayBuffer"), {type:"array"});
+    return wb.SheetNames.map(s => `[Sayfa: ${s}]\n` + XLSX.utils.sheet_to_csv(wb.Sheets[s])).join("\n\n");
+  }
+  return await readAs(file, "Text");
+}
+async function addFiles(files){
+  for(const f of files){
+    const isImg = /^image\//.test(f.type);
+    const p = {name: f.name, kind: isImg ? "image" : "file", loading: true}; pending.push(p); renderPending();
+    try{
+      if(isImg) p.data = await imageToData(f);
+      else { let t = await fileToText(f); if(t.length > MAX_TEXT){ t = t.slice(0, MAX_TEXT); p.cut = true; } p.text = t; }
+      p.loading = false;
+    }catch(e){ pending.splice(pending.indexOf(p),1); toast("“" + f.name + "” okunamadı: " + (e.message||e)); }
+    renderPending();
+  }
+}
+function toast(t){
+  const el = document.createElement("div"); el.className = "m ai"; el.innerHTML = '<div class="err-box"></div>';
+  el.firstChild.textContent = t; $("#thread").appendChild(el); scrollBottom(true); setTimeout(() => el.remove(), 7000);
+}
+
+/* ================= API ================= */
+function normBase(u){ return (u||"").trim().replace(/\/+$/,"").replace(/\/chat\/completions$/,"").replace(/\/models$/,""); }
+function apiBase(){
+  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.protocol.startsWith("http");
+  return local ? location.origin + "/api" : cfg.baseUrl;
+}
+function authHeaders(mode){
+  const h = {"Content-Type":"application/json"};
+  if(mode==="xkey") h["X-API-Key"] = cfg.apiKey; else h["Authorization"] = "Bearer " + cfg.apiKey;
+  return h;
+}
+async function rawFetch(path, opts){
+  if(!cfg.apiKey) throw new Error("Önce Ayarlar'da API anahtarını gir ve kaydet.");
+  const base = apiBase();
+  try{ return await fetch(base + path, Object.assign({}, opts, {headers: authHeaders(authMode)})); }
+  catch(e){
+    if(e.name==="AbortError") throw e;
+    const alt = authMode==="bearer" ? "xkey" : "bearer";
+    const r = await fetch(base + path, Object.assign({}, opts, {headers: authHeaders(alt)}));
+    authMode = alt; store.set("authMode", alt); return r;
+  }
+}
+async function errFrom(res){
+  const text = await res.text(); let data = null; try{ data = JSON.parse(text); }catch(e){}
+  const detail = data && (data.error && (data.error.message || data.error) || data.detail || data.message) || text.slice(0,300);
+  const hint = res.status===401 ? " (Anahtar hatalı.)"
+    : res.status===403 ? " (Yetki yok ya da kullanım şartları onaylanmadı. Ayarlar → 📜)"
+    : res.status===404 ? " (Adres ya da model adı hatalı olabilir.)"
+    : res.status===413 ? " (Gönderilen dosya çok büyük.)"
+    : res.status===429 ? " (Çok fazla istek ya da kredi bitti.)" : "";
+  return new Error("EVREN hata verdi: " + res.status + hint + (detail ? "\n" + (typeof detail==="string" ? detail : JSON.stringify(detail)) : ""));
+}
+async function apiJson(path, opts){
+  const res = await rawFetch(path, opts||{method:"GET"});
+  if(!res.ok) throw await errFrom(res);
+  const t = await res.text(); try{ return JSON.parse(t); }catch(e){ return t; }
+}
+function explain(e){
+  if(e && e.name==="TypeError") return /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
+    ? "Köprüye ulaşılamadı. BASLAT.bat penceresinin açık olduğundan emin ol."
+    : "Tarayıcı EVREN'e doğrudan bağlanmaya izin vermiyor. Uygulamayı klasördeki BASLAT.bat ile aç.";
+  return String(e && e.message || e);
+}
+function setStatus(ok){
+  $("#dot").className = "dot" + (ok===true ? " ok" : ok===false ? " err" : (cfg.apiKey ? " ok" : ""));
+  $("#statusText").textContent = ok===false ? "Bağlantı hatası" : cfg.apiKey ? "Hazır" : "Ayar bekliyor";
+}
+
+/* ---- mesajları API biçimine çevir ---- */
+function toApi(m){
+  if(m.role!=="user") return {role: m.role, content: m.content || ""};
+  let text = m.content || "";
+  const files = (m.atts||[]).filter(a => a.kind==="file" && a.text!=null);
+  files.forEach(f => { text += `\n\n--- Ekli dosya: ${f.name}${f.cut ? " (çok uzun olduğu için kısaltıldı)" : ""} ---\n${f.text}\n--- Dosya sonu ---`; });
+  const imgs = (m.atts||[]).filter(a => a.kind==="image" && a.data);
+  if(!imgs.length) return {role:"user", content: text || "(boş mesaj)"};
+  return {role:"user", content: [{type:"text", text: text || "Bu görseli incele."}].concat(imgs.map(a => ({type:"image_url", image_url:{url:a.data}})))};
+}
+
+/* ---- akışlı cevap ---- */
+let busy = false, ctrl = null;
+async function streamReply(c){
+  const aiMsg = {role:"assistant", content:"", reasoning:""}; c.messages.push(aiMsg);
+  busy = true; updateSend(); renderThread();
+  const el = $("#thread").lastChild, body = el.querySelector(".body"); body.classList.add("cursor");
+  let thinkEl = null;
+  const draw = () => {
+    if(aiMsg.reasoning && !thinkEl){ thinkEl = document.createElement("details"); thinkEl.className = "think"; thinkEl.open = true;
+      thinkEl.innerHTML = "<summary>💭 Düşünüyor…</summary><div></div>"; el.insertBefore(thinkEl, body); }
+    if(thinkEl){ thinkEl.lastChild.textContent = aiMsg.reasoning; if(aiMsg.content){ thinkEl.open = false; thinkEl.firstChild.textContent = "💭 Düşünme"; } }
+    body.innerHTML = md(aiMsg.content); scrollBottom();
+  };
+  ctrl = new AbortController();
+  const history = c.messages.slice(0, -1).filter(m => !m.error).slice(-30).map(toApi);
+  const payload = {model: cfg.model || "auto", messages: [{role:"system", content: cfg.sys || DEFAULT_SYS}].concat(history),
+    temperature: cfg.temp, max_tokens: 4096, stream: true};
+  try{
+    const res = await rawFetch("/chat/completions", {method:"POST", body: JSON.stringify(payload), signal: ctrl.signal});
+    if(!res.ok) throw await errFrom(res);
+    const ct = res.headers.get("content-type") || "";
+    if(!res.body || ct.includes("application/json")){
+      const d = await res.json(); const ch = d.choices && d.choices[0] || {};
+      aiMsg.content = (ch.message && ch.message.content) || ch.text || "";
+      aiMsg.reasoning = (ch.message && (ch.message.reasoning || ch.message.reasoning_content)) || "";
+      draw();
+    } else {
+      const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "", last = 0;
+      while(true){
+        const {value, done} = await rd.read(); if(done) break;
+        buf += dec.decode(value, {stream:true});
+        let nl;
+        while((nl = buf.indexOf("\n")) >= 0){
+          const line = buf.slice(0, nl).trim(); buf = buf.slice(nl+1);
+          if(!line.startsWith("data:")) continue;
+          const data = line.slice(5).trim(); if(data==="[DONE]") continue;
+          try{
+            const j = JSON.parse(data); if(j.error) throw new Error(j.error.message || JSON.stringify(j.error));
+            const dl = j.choices && j.choices[0] && j.choices[0].delta; if(!dl) continue;
+            if(dl.reasoning || dl.reasoning_content) aiMsg.reasoning += (dl.reasoning || dl.reasoning_content);
+            if(dl.content) aiMsg.content += dl.content;
+          }catch(err){ if(err.message && !/JSON/.test(err.message)) throw err; }
+        }
+        const now = performance.now(); if(now - last > 50){ draw(); last = now; }
+      }
+      draw();
+    }
+    // <think> etiketli modeller
+    const tm = aiMsg.content.match(/^\s*<think>([\s\S]*?)<\/think>\s*/);
+    if(tm){ aiMsg.reasoning = (aiMsg.reasoning + "\n" + tm[1]).trim(); aiMsg.content = aiMsg.content.slice(tm[0].length); }
+    if(!aiMsg.content.trim() && !aiMsg.reasoning) throw new Error("Model boş cevap döndü.");
+    setStatus(true);
+  }catch(e){
+    if(e.name==="AbortError"){ if(!aiMsg.content) aiMsg.content = "_(Durduruldu.)_"; }
+    else { aiMsg.error = explain(e); setStatus(false); }
+  }
+  busy = false; ctrl = null; c.updated = Date.now();
+  if(!aiMsg.reasoning) delete aiMsg.reasoning;
+  saveConvs(); renderConvs(); renderThread(); updateSend();
+}
+function stop(){ if(ctrl) ctrl.abort(); }
+
+async function send(text, atts, opts){
+  text = text != null ? text : input.value.trim();
+  atts = atts || pending.filter(p => !p.loading).map(p => { const a = {name:p.name, kind:p.kind}; if(p.data) a.data = p.data; if(p.text!=null){ a.text = p.text; a.cut = p.cut; } return a; });
+  if(!text && !atts.length) return;
+  if(!cfg.apiKey){ showView("ayar"); msg("ayarMsg","Önce API anahtarını gir ve kaydet."); return; }
+  let c = (opts && opts.fresh) ? null : cur();
+  if(!c){ c = {id: uid(), title: "", updated: Date.now(), messages: []}; convs.push(c); currentId = c.id; store.set("current", currentId); }
+  if(!c.title) c.title = (opts && opts.title) || (text || atts[0].name).replace(/\s+/g," ").slice(0, 48);
+  c.messages.push({role:"user", content:text, atts});
+  if(!opts || !opts.keepInput){ input.value = ""; pending = []; renderPending(); autosize(); }
+  showView("chat"); renderConvs();
+  await streamReply(c);
+}
+function regenerate(){
+  const c = cur(); if(!c || busy) return;
+  if(c.messages.length && c.messages[c.messages.length-1].role==="assistant") c.messages.pop();
+  streamReply(c);
+}
+function editLast(idx){
+  const c = cur(); if(!c || busy) return;
+  const m = c.messages[idx]; c.messages = c.messages.slice(0, idx);
+  input.value = m.content || ""; pending = (m.atts||[]).map(a => Object.assign({}, a)); renderPending(); autosize();
+  saveConvs(); renderThread(); input.focus();
+}
+$("#newChat").addEventListener("click", () => { currentId = null; store.set("current", null); showView("chat"); renderConvs(); renderThread(); input.focus(); });
+
+/* ================= model listesi ================= */
+function fillModels(){
+  const sel = $("#modelPick"); sel.innerHTML = "";
+  const list = ["auto"].concat(models.filter(m => m!=="auto"));
+  if(cfg.model && !list.includes(cfg.model)) list.push(cfg.model);
+  list.forEach(id => { const o = document.createElement("option"); o.value = id; o.textContent = id==="auto" ? "auto (EVREN seçsin)" : id; sel.appendChild(o); });
+  sel.value = cfg.model || "auto";
+}
+$("#modelPick").addEventListener("change", e => { cfg.model = e.target.value; store.set("cfg", cfg); });
+async function loadModels(silent){
+  try{
+    const d = await apiJson("/models");
+    const list = (d && (d.data || d.models) || []).map(m => typeof m==="string" ? m : (m.id || m.name)).filter(Boolean);
+    if(list.length){ models = list; store.set("models", models); fillModels(); }
+    setStatus(true); return list;
+  }catch(e){ if(!silent) throw e; return []; }
+}
+
+/* ================= ayarlar ================= */
+function msg(id, text, kind){ const m = $("#"+id); m.textContent = text; m.className = "msg show " + (kind||"err"); }
+function clearMsg(id){ $("#"+id).className = "msg"; }
+function loadForm(){
+  $("#apiKey").value = cfg.apiKey; $("#baseUrl").value = cfg.baseUrl; $("#sicaklik").value = cfg.temp;
+  $("#sicakDeger").textContent = cfg.temp; $("#sysPrompt").value = cfg.sys;
+}
+function saveForm(){
+  cfg.apiKey = $("#apiKey").value.trim(); cfg.baseUrl = normBase($("#baseUrl").value) || DEFAULT_BASE;
+  cfg.temp = parseFloat($("#sicaklik").value); cfg.sys = $("#sysPrompt").value.trim() || DEFAULT_SYS;
+  store.set("cfg", cfg); $("#baseUrl").value = cfg.baseUrl; setStatus();
+}
+$("#sicaklik").addEventListener("input", e => $("#sicakDeger").textContent = e.target.value);
+$("#sysPrompt").addEventListener("change", saveForm);
+$("#sysReset").addEventListener("click", () => { $("#sysPrompt").value = DEFAULT_SYS; saveForm(); });
+$("#eyeBtn").addEventListener("click", () => { const i = $("#apiKey"), s = i.type==="password"; i.type = s ? "text" : "password"; $("#eyeBtn").textContent = s ? "Gizle" : "Göster"; });
+$("#saveBtn").addEventListener("click", async () => {
+  saveForm(); if(!cfg.apiKey) return msg("ayarMsg","API anahtarı gerekli.");
+  msg("ayarMsg","Kaydedildi.","ok"); const l = await loadModels(true);
+  if(l.length) msg("ayarMsg","Kaydedildi. " + l.length + " model bulundu; üstteki listeden seçebilirsin.","ok");
+});
+async function withBtn(id, fn){ const b = $("#"+id); b.disabled = true; clearMsg("ayarMsg"); try{ await fn(); }catch(e){ msg("ayarMsg", explain(e)); setStatus(false); } b.disabled = false; }
+$("#modelsBtn").addEventListener("click", () => withBtn("modelsBtn", async () => {
+  saveForm(); const l = await loadModels(false);
+  if(!l.length) throw new Error("Model listesi boş geldi.");
+  msg("ayarMsg", l.length + " model bulundu:\n" + l.join(", "), "ok");
+}));
+$("#testBtn").addEventListener("click", () => withBtn("testBtn", async () => {
+  saveForm();
+  const d = await apiJson("/chat/completions", {method:"POST", body: JSON.stringify({model: cfg.model||"auto", messages:[{role:"user", content:"Sadece 'Bağlantı tamam' yaz."}], max_tokens: 2048})});
+  const ch = d && d.choices && d.choices[0]; const t = ch && ((ch.message && ch.message.content) || ch.text) || "";
+  msg("ayarMsg","Bağlantı çalışıyor. Model cevabı: " + t.replace(/<think>[\s\S]*?<\/think>/,"").trim().slice(0,200), "ok"); setStatus(true);
+}));
+let termsVersion = null;
+$("#termsBtn").addEventListener("click", () => withBtn("termsBtn", async () => {
+  saveForm();
+  const st = await apiJson("/terms/status"); termsVersion = st && (st.current_version ?? st.version);
+  const accepted = st && (st.accepted === true || (st.accepted_version!=null && st.accepted_version===termsVersion));
+  const tx = await apiJson("/terms/text").catch(() => null);
+  const text = tx ? (typeof tx==="string" ? tx : (tx.text || tx.content || tx.terms || JSON.stringify(tx, null, 2))) : "(Metin alınamadı.)";
+  $("#termsBox").style.display = "block"; $("#termsBox").textContent = text;
+  if(accepted){ $("#termsAcceptWrap").style.display = "none"; msg("ayarMsg","Kullanım şartları zaten onaylı (sürüm " + termsVersion + ").","ok"); }
+  else { $("#termsAcceptWrap").style.display = "flex"; msg("ayarMsg","Metni oku, uygunsa “Okudum, onaylıyorum”a bas. Sürüm: " + termsVersion,"ok"); }
+}));
+$("#termsAccept").addEventListener("click", () => withBtn("termsAccept", async () => {
+  if(termsVersion==null) throw new Error("Önce şartları göster.");
+  await apiJson("/terms/accept", {method:"POST", body: JSON.stringify({version: termsVersion})});
+  $("#termsAcceptWrap").style.display = "none"; msg("ayarMsg","Kullanım şartları onaylandı.","ok");
+}));
+$("#clearAll").addEventListener("click", () => { convs = []; currentId = null; saveConvs(); store.set("current", null); renderConvs(); renderThread(); msg("ayarMsg","Tüm sohbetler silindi.","ok"); });
+
+/* ================= araçlar ================= */
+const choice = {};
+$$(".chips").forEach(g => {
+  const n = g.dataset.group; choice[n] = g.querySelector(".chip.on").dataset.v;
+  g.addEventListener("click", e => { const c = e.target.closest(".chip"); if(!c) return;
+    g.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x===c)); choice[n] = c.dataset.v; });
+});
+const chipText = g => $(`[data-group="${g}"] .chip.on`).textContent;
+$("#diziAd").addEventListener("change", e => $("#digerWrap").style.display = e.target.value==="__diger" ? "block" : "none");
+$("#hesap").addEventListener("change", e => $("#hesapDigerWrap").style.display = e.target.value==="__diger" ? "block" : "none");
+
+$("#diziBtn").addEventListener("click", () => {
+  clearMsg("diziMsg");
+  const ad = $("#diziAd").value==="__diger" ? ($("#diziDiger").value.trim() || "Yeni dizi") : $("#diziAd").value;
+  const no = $("#bolumNo").value, kar = $("#karakterler").value.trim(), olay = $("#olay").value.trim(), ek = $("#diziEk").value.trim();
+  if(!olay && choice.diziTur!=="fikir") return msg("diziMsg","“Bu bölümde ne oluyor?” alanını doldur.");
+  const is = {
+    senaryo: "Bu bölümün seslendirmeye hazır senaryosunu yaz. Sahneleri kısa başlıklarla ayır (SAHNE 1 – yer/zaman). Anlatıcı satırlarını **ANLATICI:**, diyalogları **KARAKTER ADI:** ile yaz. Süreye sığacak uzunlukta tut. İlk 3 saniyede merak uyandıran bir açılış yap, bölümü bir sonrakine bağlayan merak noktasıyla bitir.",
+    ozet: "Bu bölümün sahne sahne akışını madde madde yaz: her sahnede ne oluyor, kim var, duygu ne. Sonda tek cümlelik bölüm özeti ver.",
+    ab: "Bu bölümün sonunda izleyiciye sorulacak tek bir A/B sorusu için 3 seçenek yaz. Her soru kısa ve merak uyandırıcı, iki şık net ve birbirine zıt olsun.",
+    baslik: "Bu bölüm için 5 merak uyandıran başlık (en fazla 60 karakter) ve 1 kısa açıklama (2-3 cümle + 5 hashtag) yaz.",
+    fikir: "Bu dizi için 10 yeni bölüm fikri yaz: kısa başlık + 1-2 cümlelik olay + bölüm sonu merak noktası."
+  }[choice.diziTur];
+  const p = `**Dizi:** ${ad}${no ? `\n**Bölüm:** ${no}` : ""}${kar ? `\n**Karakterler:** ${kar}` : ""}\n**Ton:** ${$("#ton").value}\n**Süre:** ${$("#sure").value}${olay ? `\n**Olay:** ${olay}` : ""}${ek ? `\n**Ek istek:** ${ek}` : ""}\n\n${is}\nSadece istenen metni yaz, açıklama ekleme.`;
+  send(p, [], {fresh:true, keepInput:true, title: `🎬 ${ad}${no ? " B"+no : ""} · ${chipText("diziTur")}`});
+});
+$("#instaBtn").addEventListener("click", () => {
+  clearMsg("instaMsg");
+  const hesap = $("#hesap").value==="__diger" ? ($("#hesapDiger").value.trim() || "Bir Instagram hesabı") : $("#hesap").value;
+  const konu = $("#konu").value.trim(); if(!konu) return msg("instaMsg","“Konu” alanını doldur.");
+  const h = $("#hashtag").value, n = $("#secenek").value;
+  const ht = h==="0" ? "Hashtag kullanma." : `Sonuna ${h==="5" ? "3-5" : "8-10"} uygun Türkçe hashtag ekle.`;
+  const is = {
+    aciklama: "Bir Instagram gönderi açıklaması yaz. İlk satır dikkat çeksin. Kısa paragraflar, sonda net bir çağrı.",
+    reels: "Bir Reels videosu için ekran yazılarını ve seslendirme metnini yaz: AÇILIŞ (ilk 3 sn), METİN, KAPANIŞ. Ardından kısa bir gönderi açıklaması ver.",
+    story: "3-5 karelik bir Story dizisi için her karenin kısa yazısını yaz (KARE 1: …). Bir karede anket ya da soru çıkartması öner.",
+    afis: "Bir duyuru afişi için yazılar: büyük başlık, alt başlık, 2-3 kısa bilgi satırı, alt bilgi (iletişim için yer tutucu).",
+    yorum: "Aşağıdaki yoruma/mesaja hesabın ağzından kısa, kibar ve samimi bir cevap yaz."
+  }[choice.instaTur];
+  const p = `**Hesap:** ${hesap}\n**Ton:** ${$("#iton").value}\n**Emoji:** ${$("#emoji").value}\n**Konu:** ${konu}\n\n${is} ${choice.instaTur==="yorum" ? "" : ht}${n==="3" ? "\n3 farklı seçenek yaz, “Seçenek 1/2/3” başlıklarıyla ayır." : ""}\nSadece istenen metni yaz.`;
+  send(p, [], {fresh:true, keepInput:true, title: `📱 ${hesap.split(" (")[0]} · ${chipText("instaTur")}`});
+});
+
+/* ================= başlangıç ================= */
+loadForm(); fillModels(); setStatus(); renderConvs(); renderThread(); updateSend();
+if(!cfg.apiKey) showView("ayar"); else { loadModels(true); input.focus(); }
+})();
+</script>
+</body>
+</html>
