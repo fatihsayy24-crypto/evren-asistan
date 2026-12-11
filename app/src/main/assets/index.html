@@ -168,8 +168,6 @@
     <div class="side-top">
       <div class="logo"><span><b>EVREN</b> Asistan</span></div>
       <button class="side-btn new" id="newChat">＋ Yeni sohbet</button>
-      <button class="side-btn" data-view="dizi">🎬 Dizi Metni</button>
-      <button class="side-btn" data-view="insta">📱 Instagram</button>
     </div>
     <div class="side-label">Sohbetler</div>
     <div class="convs" id="convs"></div>
@@ -204,65 +202,6 @@
         <div class="foot-note">EVREN hata yapabilir. Önemli bilgileri kontrol edin.</div>
       </div>
     </section>
-
-    <!-- DİZİ -->
-    <section class="view" id="v-dizi"><div class="page"><div class="page-in">
-      <h2>🎬 Dizi Metni</h2><p class="sub">Formu doldur, metin yeni bir sohbette yazılsın. Sonra sohbette düzelttirebilirsin.</p>
-      <div class="card">
-        <label>Metin türü</label>
-        <div class="chips" data-group="diziTur">
-          <button class="chip on" data-v="senaryo">Bölüm senaryosu</button>
-          <button class="chip" data-v="ozet">Bölüm akışı</button>
-          <button class="chip" data-v="ab">Bölüm sonu A/B sorusu</button>
-          <button class="chip" data-v="baslik">Başlık + açıklama</button>
-          <button class="chip" data-v="fikir">10 bölüm fikri</button>
-        </div>
-        <div class="row">
-          <div><label for="diziAd">Dizi</label>
-            <select id="diziAd"><option>Gündüz Melis, Gece Mira</option><option>FİLTRE</option><option>DAVETİYE</option><option>MİRAS</option><option>Kayıp Gece</option><option value="__diger">Diğer…</option></select></div>
-          <div><label for="bolumNo">Bölüm no</label><input id="bolumNo" type="number" min="1" placeholder="Örn. 4"></div>
-        </div>
-        <div id="digerWrap" style="display:none"><label for="diziDiger">Dizi adı</label><input id="diziDiger" placeholder="Yeni dizinin adı"></div>
-        <label for="karakterler">Karakterler</label><input id="karakterler" placeholder="Örn. Melis (anlatıcı), Doruk">
-        <label for="olay">Bu bölümde ne oluyor?</label><textarea class="f" id="olay" placeholder="Önceki bölümde ne oldu, bu bölümde ne olacak, nasıl bitsin…"></textarea>
-        <div class="row">
-          <div><label for="sure">Süre</label><select id="sure"><option>30-45 saniye</option><option selected>1 dakika</option><option>2-3 dakika</option><option>5 dakika</option></select></div>
-          <div><label for="ton">Ton</label><select id="ton"><option>Gerilimli / gizemli</option><option>Dramatik</option><option>Duygusal</option><option>Esprili</option></select></div>
-        </div>
-        <label for="diziEk">Ek istek</label><input id="diziEk" placeholder="Örn. anlatıcı + karakter diyaloğu">
-        <button class="btn primary" id="diziBtn">✨ Yazdır</button>
-        <div class="msg" id="diziMsg"></div>
-      </div>
-    </div></div></section>
-
-    <!-- INSTAGRAM -->
-    <section class="view" id="v-insta"><div class="page"><div class="page-in">
-      <h2>📱 Instagram</h2><p class="sub">Gönderi, Reels, Story ve afiş yazıları.</p>
-      <div class="card">
-        <label>Metin türü</label>
-        <div class="chips" data-group="instaTur">
-          <button class="chip on" data-v="aciklama">Gönderi açıklaması</button>
-          <button class="chip" data-v="reels">Reels metni</button>
-          <button class="chip" data-v="story">Story metinleri</button>
-          <button class="chip" data-v="afis">Afiş yazısı</button>
-          <button class="chip" data-v="yorum">Yoruma cevap</button>
-        </div>
-        <div class="row">
-          <div><label for="hesap">Hesap</label>
-            <select id="hesap"><option>Nokta Garage Oto Ekspertiz (Lüleburgaz)</option><option>Serin Bahçe (aile çay bahçesi, Denizli)</option><option>Gece Sırları (animasyon dizi kanalı)</option><option value="__diger">Diğer…</option></select></div>
-          <div><label for="iton">Ton</label><select id="iton"><option>Samimi</option><option>Profesyonel</option><option>Heyecanlı / kampanya</option><option>Merak uyandıran</option></select></div>
-        </div>
-        <div id="hesapDigerWrap" style="display:none"><label for="hesapDiger">Hesap / işletme</label><input id="hesapDiger" placeholder="Hesabın adı ve ne iş yaptığı"></div>
-        <label for="konu">Konu</label><textarea class="f" id="konu" placeholder="Örn. hafta sonu çocuklara ücretsiz oyun alanı…"></textarea>
-        <div class="row">
-          <div><label for="hashtag">Hashtag</label><select id="hashtag"><option value="5">3-5 hashtag</option><option value="10">8-10 hashtag</option><option value="0">Hashtag yok</option></select></div>
-          <div><label for="emoji">Emoji</label><select id="emoji"><option>Az emoji</option><option>Bol emoji</option><option>Emoji yok</option></select></div>
-        </div>
-        <label for="secenek">Kaç seçenek?</label><select id="secenek"><option value="1">1</option><option value="3" selected>3</option></select>
-        <button class="btn primary" id="instaBtn">✨ Yazdır</button>
-        <div class="msg" id="instaMsg"></div>
-      </div>
-    </div></div></section>
 
     <!-- AYARLAR -->
     <section class="view" id="v-ayar"><div class="page"><div class="page-in">
@@ -426,7 +365,7 @@ function md(src){
 }
 
 /* ================= sohbet çizimi ================= */
-const SUGS = ["Gece Sırları için yeni bir dizi fikri ver", "Bu fotoğrafta ne görüyorsun?", "Serin Bahçe için hafta sonu duyurusu yaz", "Bana Excel formülü açıkla"];
+const SUGS = ["Gece Sırları için yeni bir dizi fikri ver", "Bu fotoğrafta ne görüyorsun?", "Instagram için bir duyuru metni yaz", "Bana Excel formülü açıkla"];
 function renderThread(){
   const t = $("#thread"); t.innerHTML = "";
   const c = cur();
@@ -794,49 +733,6 @@ $("#termsAccept").addEventListener("click", () => withBtn("termsAccept", async (
   $("#termsAcceptWrap").style.display = "none"; msg("ayarMsg","Kullanım şartları onaylandı.","ok");
 }));
 $("#clearAll").addEventListener("click", () => { convs = []; currentId = null; saveConvs(); store.set("current", null); renderConvs(); renderThread(); msg("ayarMsg","Tüm sohbetler silindi.","ok"); });
-
-/* ================= araçlar ================= */
-const choice = {};
-$$(".chips").forEach(g => {
-  const n = g.dataset.group; choice[n] = g.querySelector(".chip.on").dataset.v;
-  g.addEventListener("click", e => { const c = e.target.closest(".chip"); if(!c) return;
-    g.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x===c)); choice[n] = c.dataset.v; });
-});
-const chipText = g => $(`[data-group="${g}"] .chip.on`).textContent;
-$("#diziAd").addEventListener("change", e => $("#digerWrap").style.display = e.target.value==="__diger" ? "block" : "none");
-$("#hesap").addEventListener("change", e => $("#hesapDigerWrap").style.display = e.target.value==="__diger" ? "block" : "none");
-
-$("#diziBtn").addEventListener("click", () => {
-  clearMsg("diziMsg");
-  const ad = $("#diziAd").value==="__diger" ? ($("#diziDiger").value.trim() || "Yeni dizi") : $("#diziAd").value;
-  const no = $("#bolumNo").value, kar = $("#karakterler").value.trim(), olay = $("#olay").value.trim(), ek = $("#diziEk").value.trim();
-  if(!olay && choice.diziTur!=="fikir") return msg("diziMsg","“Bu bölümde ne oluyor?” alanını doldur.");
-  const is = {
-    senaryo: "Bu bölümün seslendirmeye hazır senaryosunu yaz. Sahneleri kısa başlıklarla ayır (SAHNE 1 – yer/zaman). Anlatıcı satırlarını **ANLATICI:**, diyalogları **KARAKTER ADI:** ile yaz. Süreye sığacak uzunlukta tut. İlk 3 saniyede merak uyandıran bir açılış yap, bölümü bir sonrakine bağlayan merak noktasıyla bitir.",
-    ozet: "Bu bölümün sahne sahne akışını madde madde yaz: her sahnede ne oluyor, kim var, duygu ne. Sonda tek cümlelik bölüm özeti ver.",
-    ab: "Bu bölümün sonunda izleyiciye sorulacak tek bir A/B sorusu için 3 seçenek yaz. Her soru kısa ve merak uyandırıcı, iki şık net ve birbirine zıt olsun.",
-    baslik: "Bu bölüm için 5 merak uyandıran başlık (en fazla 60 karakter) ve 1 kısa açıklama (2-3 cümle + 5 hashtag) yaz.",
-    fikir: "Bu dizi için 10 yeni bölüm fikri yaz: kısa başlık + 1-2 cümlelik olay + bölüm sonu merak noktası."
-  }[choice.diziTur];
-  const p = `**Dizi:** ${ad}${no ? `\n**Bölüm:** ${no}` : ""}${kar ? `\n**Karakterler:** ${kar}` : ""}\n**Ton:** ${$("#ton").value}\n**Süre:** ${$("#sure").value}${olay ? `\n**Olay:** ${olay}` : ""}${ek ? `\n**Ek istek:** ${ek}` : ""}\n\n${is}\nSadece istenen metni yaz, açıklama ekleme.`;
-  send(p, [], {fresh:true, keepInput:true, title: `🎬 ${ad}${no ? " B"+no : ""} · ${chipText("diziTur")}`});
-});
-$("#instaBtn").addEventListener("click", () => {
-  clearMsg("instaMsg");
-  const hesap = $("#hesap").value==="__diger" ? ($("#hesapDiger").value.trim() || "Bir Instagram hesabı") : $("#hesap").value;
-  const konu = $("#konu").value.trim(); if(!konu) return msg("instaMsg","“Konu” alanını doldur.");
-  const h = $("#hashtag").value, n = $("#secenek").value;
-  const ht = h==="0" ? "Hashtag kullanma." : `Sonuna ${h==="5" ? "3-5" : "8-10"} uygun Türkçe hashtag ekle.`;
-  const is = {
-    aciklama: "Bir Instagram gönderi açıklaması yaz. İlk satır dikkat çeksin. Kısa paragraflar, sonda net bir çağrı.",
-    reels: "Bir Reels videosu için ekran yazılarını ve seslendirme metnini yaz: AÇILIŞ (ilk 3 sn), METİN, KAPANIŞ. Ardından kısa bir gönderi açıklaması ver.",
-    story: "3-5 karelik bir Story dizisi için her karenin kısa yazısını yaz (KARE 1: …). Bir karede anket ya da soru çıkartması öner.",
-    afis: "Bir duyuru afişi için yazılar: büyük başlık, alt başlık, 2-3 kısa bilgi satırı, alt bilgi (iletişim için yer tutucu).",
-    yorum: "Aşağıdaki yoruma/mesaja hesabın ağzından kısa, kibar ve samimi bir cevap yaz."
-  }[choice.instaTur];
-  const p = `**Hesap:** ${hesap}\n**Ton:** ${$("#iton").value}\n**Emoji:** ${$("#emoji").value}\n**Konu:** ${konu}\n\n${is} ${choice.instaTur==="yorum" ? "" : ht}${n==="3" ? "\n3 farklı seçenek yaz, “Seçenek 1/2/3” başlıklarıyla ayır." : ""}\nSadece istenen metni yaz.`;
-  send(p, [], {fresh:true, keepInput:true, title: `📱 ${hesap.split(" (")[0]} · ${chipText("instaTur")}`});
-});
 
 /* ================= başlangıç ================= */
 loadForm(); fillModels(); setStatus(); renderConvs(); renderThread(); updateSend();
