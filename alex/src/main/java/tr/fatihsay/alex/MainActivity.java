@@ -135,6 +135,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void startListen() { runOnUiThread(() -> beginListen()); }
         @JavascriptInterface public void stopListen() { runOnUiThread(() -> { recognizing = false; if (sr != null) sr.cancel(); }); }
         @JavascriptInterface public void speak(String text, double rate) { runOnUiThread(() -> doSpeak(text, rate)); }
+        @JavascriptInterface public void quit() { runOnUiThread(() -> finishAndRemoveTask()); }
         @JavascriptInterface public void stopSpeak() { runOnUiThread(() -> { if (tts != null) tts.stop(); }); }
     }
 
