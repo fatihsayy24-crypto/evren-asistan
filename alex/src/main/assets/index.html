@@ -15,13 +15,16 @@ html,body{margin:0;height:100%;background:#02030a;color:var(--txt);font-family:s
 .top .sp{flex:1}
 .gear{width:34px;height:34px;border-radius:50%;border:1.5px solid #2b6bff;background:transparent;color:#22e4ff;font-size:17px}
 #stage{flex:0 0 auto}
-#face{width:100%;display:block;max-height:42vh;filter:drop-shadow(0 0 7px #22e4ff55)}
-#state{text-align:center;font-weight:800;letter-spacing:.08em;color:var(--neon2);font-size:12.5px;min-height:18px;margin-top:22px}
-#bars{display:flex;justify-content:center;gap:4px;height:18px;align-items:flex-end;margin:8px 0 6px}
+#face{width:100%;display:block;max-height:34vh;filter:drop-shadow(0 0 7px #22e4ff55)}
+#state{text-align:center;font-weight:800;letter-spacing:.08em;color:var(--neon2);font-size:12.5px;min-height:18px;margin-top:10px}
+#bars{display:flex;justify-content:center;gap:4px;height:18px;align-items:flex-end;margin:4px 0 4px}
 #bars i{display:block;width:4px;height:4px;border-radius:2px;background:var(--neon);opacity:.25}
-#cap{flex:1;min-height:60px;text-align:center;padding:8px 6px 2px;overflow:auto}
-#you{display:none}
-#say{font-size:16px;line-height:1.4;margin-top:4px}
+#cap{flex:1;min-height:60px;text-align:left;padding:8px 6px 2px;overflow:auto}
+#you{display:block;width:fit-content;max-width:92%;margin:0 0 6px auto;text-align:left;background:linear-gradient(135deg,#1a2a8a,#2b3fd0);border:1px solid #3a52ff;color:#eef3ff;border-radius:18px 18px 4px 18px;padding:9px 14px;font-size:15px;line-height:1.35;box-shadow:0 2px 12px #0a14604d}
+#you:empty{display:none}
+#you::before{content:'Sen';display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#a9b8ff;margin-bottom:2px}
+#say{width:fit-content;max-width:92%;font-size:16px;line-height:1.4;margin-top:2px;background:#0c1238;border:1px solid #243069;border-radius:18px 18px 18px 4px;padding:9px 14px;color:#e8f0ff}
+#say::before{content:'Alex';display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#22e4ff;margin-bottom:2px}
 .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 8px}
 .chip{border:1px solid #2a3a8a;background:#0b1236;color:var(--txt);border-radius:16px;padding:7px 12px;font-size:13px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0a0f33;border:1.5px solid #243069;border-radius:34px;padding:8px 12px}
