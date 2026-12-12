@@ -271,6 +271,15 @@ public class MainActivity extends Activity {
                 switch (t) {
                     case "app": {
                         String want = norm(o.optString("name"));
+                        if (want.equals("settings") || want.equals("ayarlar") || want.equals("ayar")) return go(new Intent(Settings.ACTION_SETTINGS));
+                        if (want.equals("camera")) want = "kamera";
+                        else if (want.equals("clock")) want = "saat";
+                        else if (want.equals("calculator")) want = "hesap makinesi";
+                        else if (want.equals("gallery") || want.equals("photos")) want = "galeri";
+                        else if (want.equals("phone") || want.equals("dialer")) want = "telefon";
+                        else if (want.equals("messages") || want.equals("messaging")) want = "mesajlar";
+                        else if (want.equals("contacts")) want = "kisiler";
+                        else if (want.equals("browser")) want = "chrome";
                         PackageManager pm = getPackageManager();
                         Intent main = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
                         String best = null;
