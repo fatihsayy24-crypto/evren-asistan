@@ -178,6 +178,7 @@ input[type=range]{width:100%;accent-color:#22e4ff}
   <div class="sheet" id="sheet">
     <h3>Kontroller — her şey sende</h3>
     <div class="row"><div>Eller serbest<small>Cevap bitince kendiliğinden dinler</small></div><button class="sw" id="tHands"></button></div>
+    <div class="row"><div>Mikrofon sesi<small>Dinlemeye başlarken kısa bir ses çalar</small></div><button class="sw" id="tBeep"></button></div>
     <div class="row"><div>İnternetten araştır<small>Bilgi sorularında internete bakar, uydurmaz</small></div><button class="sw" id="tSearch"></button></div>
     <div class="row"><div>Telefon komutları<small>Uygulama açma, arama, mesaj, alarm, fener, ses, ayar sayfaları</small></div><button class="sw" id="tPhone"></button></div>
     <div class="row"><div>Sesli komutlar<small>Aşağıdaki cümleleri söyleyince uygular</small></div><button class="sw" id="tCmd"></button></div>
@@ -229,7 +230,7 @@ const LVL_ADD=[
 ];
 const PROV={gemini:['https://generativelanguage.googleapis.com/v1beta/openai/chat/completions','gemini-flash-latest'],groq:['https://api.groq.com/openai/v1/chat/completions','llama-3.3-70b-versatile'],openrouter:['https://openrouter.ai/api/v1/chat/completions','google/gemini-2.0-flash-001']};
 let cfg={persona:store.get('a_persona4',DEF_PERSONA),prov:store.get('a_prov','gemini'),url:store.get('a_url',PROV.gemini[0]),model:store.get('a_model',PROV.gemini[1]),key:store.get('a_key',''),elKey:store.get('a_elkey',''),elVoice:store.get('a_elvoice',''),elModel:store.get('a_elmodel','eleven_multilingual_v2')};
-let ui={lvl:parseInt(store.get('a_lvl','2'),10),rate:parseFloat(store.get('a_rate','1')),hands:store.get('a_hands','1')==='1',search:store.get('a_search','1')==='1',lang:store.get('a_lang','tr'),night:store.get('a_night','0')==='1',phone:store.get('a_phone','1')==='1',cmd:store.get('a_cmd','1')==='1'};
+let ui={lvl:parseInt(store.get('a_lvl','2'),10),rate:parseFloat(store.get('a_rate','1')),hands:store.get('a_hands','1')==='1',search:store.get('a_search','1')==='1',beep:store.get('a_beep','0')==='1',lang:store.get('a_lang','tr'),night:store.get('a_night','0')==='1',phone:store.get('a_phone','1')==='1',cmd:store.get('a_cmd','1')==='1'};
 let history=[];try{history=JSON.parse(store.get('a_hist','[]'))||[]}catch(e){}
 function addHist(role,content){history.push({role,content});if(history.length>300)history=history.slice(-300);store.set('a_hist',JSON.stringify(history))}
 
@@ -452,8 +453,8 @@ function startListen(){
   heard='';$('you').textContent='';
   if(!window.AlexNative){setSay('Bu ortamda mikrofon yok, aşağıdan yazarak konuşabilirsin.');session=false;setMode('idle');return}
   listening=true;setMode('listen');
-  chime(true);
-  setTimeout(()=>{if(!listening)return;try{AlexNative.startListen()}catch(e){listening=false;setMode('idle')}},330);
+  if(ui.beep)chime(true);
+  setTimeout(()=>{if(!listening)return;try{AlexNative.startListen()}catch(e){listening=false;setMode('idle')}},ui.beep?330:0);
 }
 function afterTurn(){
   if(session&&ui.hands&&!muted&&!paused)setTimeout(startListen,350);
@@ -539,7 +540,7 @@ $('rate').addEventListener('input',e=>setRate(parseFloat(e.target.value)));
 function setLvl(l){ui.lvl=l;store.set('a_lvl',String(l));[...$('seg').children].forEach(b=>b.classList.toggle('on',+b.dataset.l===l))}
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLvl(+b.dataset.l)});
 function setSw(id,key,v){ui[key]=v;store.set('a_'+key,v?'1':'0');$(id).classList.toggle('on',v)}
-$('tHands').addEventListener('click',()=>setSw('tHands','hands',!ui.hands));$('tSearch').addEventListener('click',()=>setSw('tSearch','search',!ui.search));$('tPhone').addEventListener('click',()=>setSw('tPhone','phone',!ui.phone));$('tCmd').addEventListener('click',()=>setSw('tCmd','cmd',!ui.cmd));
+$('tHands').addEventListener('click',()=>setSw('tHands','hands',!ui.hands));$('tBeep').addEventListener('click',()=>setSw('tBeep','beep',!ui.beep));$('tSearch').addEventListener('click',()=>setSw('tSearch','search',!ui.search));$('tPhone').addEventListener('click',()=>setSw('tPhone','phone',!ui.phone));$('tCmd').addEventListener('click',()=>setSw('tCmd','cmd',!ui.cmd));
 $('send').addEventListener('click',()=>{const v=$('txt').value.trim();if(!v)return;$('txt').value='';if(listening){listening=false;nativeStopListen()}stopSpeaking();busy=false;ask(v)});
 $('txt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('send').click()}});
 
@@ -597,7 +598,7 @@ $('sSave').addEventListener('click',()=>{
   cfg.prov=$('sProv').value;cfg.url=$('sUrl').value.trim();cfg.model=$('sModel').value.trim();cfg.key=$('sKey').value.trim();cfg.elKey=$('sElKey').value.trim();cfg.elVoice=$('sElVoice').value.trim();cfg.elModel=$('sElModel').value;cfg.persona=$('sPersona').value.trim()||DEF_PERSONA;
   store.set('a_prov',cfg.prov);store.set('a_url',cfg.url);store.set('a_model',cfg.model);store.set('a_key',cfg.key);store.set('a_elkey',cfg.elKey);store.set('a_elvoice',cfg.elVoice);store.set('a_elmodel',cfg.elModel);store.set('a_persona4',cfg.persona);closeAll()});
 
-setLvl(ui.lvl);setRate(ui.rate);applyLang(false);applyNight(false);$('tHands').classList.toggle('on',ui.hands);$('tCmd').classList.toggle('on',ui.cmd);$('tPhone').classList.toggle('on',ui.phone);$('tSearch').classList.toggle('on',ui.search);setMode('idle');
+setLvl(ui.lvl);setRate(ui.rate);applyLang(false);applyNight(false);$('tHands').classList.toggle('on',ui.hands);$('tCmd').classList.toggle('on',ui.cmd);$('tPhone').classList.toggle('on',ui.phone);$('tBeep').classList.toggle('on',ui.beep);$('tSearch').classList.toggle('on',ui.search);setMode('idle');
 if(window.AlexNative){setTimeout(()=>{if(ui.hands){session=true;startListen()}},500)}
 })();
 </script>
