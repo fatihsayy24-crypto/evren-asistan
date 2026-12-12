@@ -1,6 +1,9 @@
 name: APK derle
 on:
   push:
+    paths-ignore:
+      - 'alex/**'
+      - '.github/workflows/alex.yml'
   workflow_dispatch:
 permissions:
   contents: write

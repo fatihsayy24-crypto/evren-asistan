@@ -1,0 +1,38 @@
+name: Alex APK derle
+on:
+  push:
+    paths:
+      - 'alex/**'
+      - '.github/workflows/alex.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: APK derle
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          gradle :alex:assembleRelease --no-daemon
+      - name: Dosyayı adlandır
+        run: cp alex/build/outputs/apk/release/alex-release.apk Alex.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Alex-APK
+          path: Alex.apk
+      - name: İndirme sayfasına koy
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: alex-${{ github.run_number }}
+          name: Alex (sürüm ${{ github.run_number }})
+          make_latest: false
+          files: Alex.apk
