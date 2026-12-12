@@ -142,6 +142,13 @@ public class MainActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        try {
+            final AudioManager am0 = (AudioManager) getSystemService(AUDIO_SERVICE);
+            am0.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                try { am0.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0); } catch (Exception ignored) { }
+            }, 700);
+        } catch (Exception ignored) { }
         sr.startListening(i);
     }
 
