@@ -19,6 +19,16 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.content.Context;
+import android.content.pm.ResolveInfo;
+import android.database.Cursor;
+import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.CameraManager;
+import android.media.AudioManager;
+import android.provider.AlarmClock;
+import android.provider.ContactsContract;
+import android.provider.Settings;
+import java.util.List;
 import java.util.ArrayList;
 import java.util.Locale;
 import org.json.JSONObject;
@@ -131,10 +141,134 @@ public class MainActivity extends Activity {
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "alex");
     }
 
+
+    private String norm(String s) {
+        return s == null ? "" : s.toLowerCase(new Locale("tr", "TR")).replace('â', 'a').replace('î', 'i').replace('û', 'u').trim();
+    }
+
+    private String go(final Intent i) {
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try { runOnUiThread(() -> { try { startActivity(i); } catch (Exception ignored) {} }); return "ok"; }
+        catch (Exception e) { return "hata:açılamadı"; }
+    }
+
+    private String resolveNumber(String to) {
+        if (to == null) return null;
+        String digits = to.replaceAll("[^0-9+]", "");
+        if (digits.replaceAll("[^0-9]", "").length() >= 7) return digits;
+        if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+            runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, 52));
+            return "!izin";
+        }
+        String want = norm(to), best = null;
+        Cursor c = getContentResolver().query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                new String[]{ContactsContract.CommonDataKinds.Phone.NUMBER, ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME}, null, null, null);
+        if (c != null) {
+            try {
+                int n = 0;
+                while (c.moveToNext() && n++ < 8000) {
+                    String name = norm(c.getString(1));
+                    if (name.equals(want)) { best = c.getString(0); break; }
+                    if (best == null && name.contains(want)) best = c.getString(0);
+                }
+            } finally { c.close(); }
+        }
+        return best;
+    }
+
     private class Bridge {
         @JavascriptInterface public void startListen() { runOnUiThread(() -> beginListen()); }
         @JavascriptInterface public void stopListen() { runOnUiThread(() -> { recognizing = false; if (sr != null) sr.cancel(); }); }
         @JavascriptInterface public void speak(String text, double rate) { runOnUiThread(() -> doSpeak(text, rate)); }
+
+        @JavascriptInterface public String act(String json) {
+            try {
+                JSONObject o = new JSONObject(json);
+                String t = o.optString("t");
+                switch (t) {
+                    case "app": {
+                        String want = norm(o.optString("name"));
+                        PackageManager pm = getPackageManager();
+                        Intent main = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+                        String best = null;
+                        for (ResolveInfo ri : pm.queryIntentActivities(main, 0)) {
+                            String lab = norm(String.valueOf(ri.loadLabel(pm)));
+                            if (lab.equals(want)) { best = ri.activityInfo.packageName; break; }
+                            if (best == null && (lab.contains(want) || want.contains(lab)) && lab.length() > 2) best = ri.activityInfo.packageName;
+                        }
+                        if (best == null) return "hata:" + o.optString("name") + " uygulamasını bulamadım";
+                        Intent li = pm.getLaunchIntentForPackage(best);
+                        if (li == null) return "hata:açamadım";
+                        return go(li);
+                    }
+                    case "call": case "sms": case "wa": {
+                        String num = resolveNumber(o.optString("to"));
+                        if (num == null) return "hata:" + o.optString("to") + " rehberde yok";
+                        if (num.equals("!izin")) return "!izin";
+                        String text = o.optString("text");
+                        if (t.equals("call")) return go(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", num, null)));
+                        if (t.equals("sms")) { Intent i = new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(num))); i.putExtra("sms_body", text); return go(i); }
+                        String d = num.replaceAll("[^0-9]", "");
+                        if (d.startsWith("0")) d = "90" + d.substring(1);
+                        else if (d.length() == 10) d = "90" + d;
+                        Uri u = Uri.parse("https://wa.me/" + d + "?text=" + Uri.encode(text));
+                        Intent i = new Intent(Intent.ACTION_VIEW, u); i.setPackage("com.whatsapp");
+                        String r = go(i);
+                        if (!r.equals("ok")) r = go(new Intent(Intent.ACTION_VIEW, u));
+                        return r;
+                    }
+                    case "alarm": {
+                        Intent i = new Intent(AlarmClock.ACTION_SET_ALARM).putExtra(AlarmClock.EXTRA_HOUR, o.optInt("h")).putExtra(AlarmClock.EXTRA_MINUTES, o.optInt("m")).putExtra(AlarmClock.EXTRA_MESSAGE, o.optString("label", "Alex")).putExtra(AlarmClock.EXTRA_SKIP_UI, true);
+                        return go(i);
+                    }
+                    case "timer": {
+                        Intent i = new Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, o.optInt("sec", 60)).putExtra(AlarmClock.EXTRA_SKIP_UI, true);
+                        return go(i);
+                    }
+                    case "torch": {
+                        CameraManager cm = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
+                        for (String id : cm.getCameraIdList()) {
+                            Boolean f = cm.getCameraCharacteristics(id).get(CameraCharacteristics.FLASH_INFO_AVAILABLE);
+                            if (f != null && f) { cm.setTorchMode(id, o.optBoolean("on", true)); return "ok"; }
+                        }
+                        return "hata:telefonda fener bulamadım";
+                    }
+                    case "vol": {
+                        AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                        String dir = o.optString("dir");
+                        int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                        if (dir.equals("up")) am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI);
+                        else if (dir.equals("down")) am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI);
+                        else if (dir.equals("max")) am.setStreamVolume(AudioManager.STREAM_MUSIC, max, AudioManager.FLAG_SHOW_UI);
+                        else if (dir.equals("mute")) am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, AudioManager.FLAG_SHOW_UI);
+                        else am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.max(0, Math.min(max, max * o.optInt("level", 50) / 100)), AudioManager.FLAG_SHOW_UI);
+                        return "ok";
+                    }
+                    case "settings": {
+                        String pg = o.optString("page");
+                        String a = Settings.ACTION_SETTINGS;
+                        if (pg.equals("wifi")) a = Settings.ACTION_WIFI_SETTINGS;
+                        else if (pg.equals("bluetooth")) a = Settings.ACTION_BLUETOOTH_SETTINGS;
+                        else if (pg.equals("display")) a = Settings.ACTION_DISPLAY_SETTINGS;
+                        else if (pg.equals("sound")) a = Settings.ACTION_SOUND_SETTINGS;
+                        else if (pg.equals("location")) a = Settings.ACTION_LOCATION_SOURCE_SETTINGS;
+                        else if (pg.equals("airplane")) a = Settings.ACTION_AIRPLANE_MODE_SETTINGS;
+                        else if (pg.equals("battery")) a = Settings.ACTION_BATTERY_SAVER_SETTINGS;
+                        else if (pg.equals("data")) a = Settings.ACTION_DATA_ROAMING_SETTINGS;
+                        return go(new Intent(a));
+                    }
+                    case "url": { String u = o.optString("u"); if (!u.startsWith("http")) u = "https://" + u; return go(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); }
+                    case "search": return go(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(o.optString("q")))));
+                    case "yt": return go(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(o.optString("q")))));
+                    case "maps": return go(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(o.optString("q")))));
+                    default: return "hata:bilinmeyen eylem";
+                }
+            } catch (SecurityException e) {
+                return "hata:izin yok";
+            } catch (Exception e) {
+                return "hata:" + e.getClass().getSimpleName();
+            }
+        }
         @JavascriptInterface public void quit() { runOnUiThread(() -> finishAndRemoveTask()); }
         @JavascriptInterface public void stopSpeak() { runOnUiThread(() -> { if (tts != null) tts.stop(); }); }
     }
