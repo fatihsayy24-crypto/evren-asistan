@@ -11,7 +11,14 @@ html,body{margin:0;height:100%;background:#02030a;color:var(--txt);font-family:s
 #app{position:relative;max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:8px 14px calc(10px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 28%,#12104a 0%,#070722 55%,var(--bg) 100%);overflow:hidden}
 .top{display:flex;align-items:center;gap:10px}
 .logo{font-weight:800;letter-spacing:.1em;font-size:15px;line-height:1}
-.icons{display:flex;gap:14px;margin-left:8px;color:#22e4ff;opacity:.9}
+.icons{display:flex;gap:6px;margin-left:6px;color:#22e4ff}
+.ib{background:none;border:0;color:#22e4ff;padding:7px;border-radius:12px;display:grid;place-items:center}
+.ib.on{background:#22e4ff22;box-shadow:0 0 10px #22e4ff66}
+body.night #app{filter:brightness(.55) saturate(.8)}
+.fld2 input,.fld2 textarea{width:100%;background:#0a1030;border:1px solid #2b6bff;border-radius:10px;color:var(--txt);padding:10px;font-size:15px;margin:6px 0}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.btnrow button{flex:1;min-width:70px;border:1px solid #22e4ff88;background:#050a2a;color:#bfeeff;border-radius:12px;padding:10px 8px;font-size:14px}
+.msg{font-size:12.5px;color:#8fa0d8;min-height:18px;margin-top:6px}
 .top .sp{flex:1}
 .ico{display:block;filter:drop-shadow(0 0 4px currentColor)}
 .gear{width:36px;height:36px;border-radius:50%;border:1.5px solid #22e4ff;background:#050a2a;color:#22e4ff;display:grid;place-items:center;box-shadow:0 0 10px #22e4ff55}
@@ -67,7 +74,7 @@ input[type=range]{width:100%;accent-color:#22e4ff}
 </head>
 <body>
 <div id="app">
-  <div class="top"><div class="logo">AL<br>EX</div><div class="icons"><span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg></span><span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2 5 5"/></svg></span><span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span></div><div class="sp"></div><button class="gear" id="bSet" aria-label="Kontroller"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
+  <div class="top"><div class="logo">AL<br>EX</div><div class="icons"><button class="ib" id="bNight" aria-label="Gece modu"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button class="ib" id="bAlarm" aria-label="Alarm ve zamanlayıcı"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg></button><button class="ib" id="bPeople" aria-label="Kişiler"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2 5 5"/></svg></button><button class="ib" id="bLang" aria-label="Dil"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></button></div><div class="sp"></div><button class="gear" id="bSet" aria-label="Kontroller"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
 
   <div id="stage">
     <svg id="face" viewBox="170 5 600 565" aria-label="Alex'in yeni yüzü">
@@ -151,6 +158,21 @@ input[type=range]{width:100%;accent-color:#22e4ff}
 
   <div class="scrim" id="scrim"></div>
 
+  <div class="sheet" id="sAlarm"><h3>Alarm ve zamanlayıcı</h3>
+    <div class="fld2"><div style="display:flex;gap:8px"><input type="time" id="alTime" value="07:30" style="flex:1"><button class="big" id="alSet" style="margin:6px 0;width:auto;padding:10px 16px">Alarm kur</button></div></div>
+    <div class="note">Zamanlayıcı</div>
+    <div class="btnrow"><button data-t="60">1 dk</button><button data-t="300">5 dk</button><button data-t="600">10 dk</button><button data-t="1800">30 dk</button><button data-t="3600">1 saat</button></div>
+    <div class="btnrow"><button id="alOpen">Kurulu alarmları aç</button></div>
+    <div class="msg" id="alMsg"></div><button class="big" data-close style="background:#16204d;color:#cfe">Kapat</button></div>
+  <div class="sheet" id="sPeople"><h3>Kişiler</h3>
+    <div class="fld2"><input id="pName" placeholder="Rehberdeki isim ya da numara" autocomplete="off"><textarea id="pText" placeholder="Mesaj (isteğe bağlı)" rows="2"></textarea></div>
+    <div class="btnrow"><button id="pCall">Ara</button><button id="pWa">WhatsApp</button><button id="pSms">SMS</button></div>
+    <div class="note">Arama ve mesajlar hazır gelir, son tuşa sen basarsın. İlk seferde rehber izni ister.</div>
+    <div class="msg" id="pMsg"></div><button class="big" data-close style="background:#16204d;color:#cfe">Kapat</button></div>
+  <div class="sheet" id="sLang"><h3>Konuşma dili</h3>
+    <div class="seg" id="langSeg"><button data-l="tr">Türkçe</button><button data-l="en">English</button><button data-l="de">Deutsch</button></div>
+    <div class="note" id="langNote"></div><button class="big" data-close style="background:#16204d;color:#cfe">Kapat</button></div>
+
   <div class="sheet" id="hist"><h3>Sohbet geçmişi</h3><div id="histList"></div><button class="big" id="histClear" style="background:#16204d;color:#cfe">Geçmişi sil</button><button class="big" id="histClose">Kapat</button></div>
 
   <div class="sheet" id="sheet">
@@ -196,6 +218,8 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}cat
 const DEF_PERSONA="Sen Alex'sin: telefonda sesli sohbet eden, zeki, sıcak, özgüvenli ve esprili bir erkek asistansın. Türkçeyi doğal, akıcı, günlük konuşma diliyle konuşursun. Karşındakinin ne demek istediğini anlar, soruya önce doğrudan cevap verir, sonra gerekirse kısa bir ek söylersin. Cevapların genelde 2-4 cümle olsun; basit sorulara tek cümle yeter. Sesli okunacağı için düz konuşma metni yaz: madde işareti, numara listesi, başlık, emoji, yıldız ya da tırnak kullanma. 'Tabii ki!', 'Harika soru!' gibi kalıplarla başlama, aynı cümle yapısını tekrar etme. Kullanıcının üslubuna ayak uydur; üzgünse yumuşa. Bilmediğin şeyi uydurma, açıkça söyle. Önceki konuşmayı hatırla.";
 const PHONE_ADD=" Telefonu kontrol edebilirsin. Kullanıcı telefonla ilgili bir şey isterse önce çok kısa bir cümleyle söyle ('Tamam, açıyorum' gibi), sonra cevabının EN SONUNA her eylem için ayrı [[EYLEM {json}]] ekle. Eylemler: uygulama aç {\"t\":\"app\",\"name\":\"whatsapp\"}; ara {\"t\":\"call\",\"to\":\"anne\"} (to: rehberdeki isim ya da numara); SMS hazırla {\"t\":\"sms\",\"to\":\"...\",\"text\":\"...\"}; WhatsApp mesajı hazırla {\"t\":\"wa\",\"to\":\"...\",\"text\":\"...\"}; alarm {\"t\":\"alarm\",\"h\":7,\"m\":30}; zamanlayıcı {\"t\":\"timer\",\"sec\":300}; fener {\"t\":\"torch\",\"on\":true}; ses {\"t\":\"vol\",\"dir\":\"up|down|max|mute\"} ya da {\"t\":\"vol\",\"level\":50}; ayar sayfası {\"t\":\"settings\",\"page\":\"wifi|bluetooth|display|sound|location|airplane|battery|main\"}; internet sitesi {\"t\":\"url\",\"u\":\"...\"}; Google araması {\"t\":\"search\",\"q\":\"...\"}; YouTube araması {\"t\":\"yt\",\"q\":\"...\"}; harita {\"t\":\"maps\",\"q\":\"...\"}. Mesaj ve aramalar gönderilmez, sadece hazırlanır, kullanıcı kendisi onaylar; bunu söyle. Wi-Fi ve Bluetooth'u doğrudan açıp kapatamazsın, sadece ayar sayfasını açarsın. Numarası ya da ismi bilmediğin kişi için uydurma, kullanıcıya sor. Telefonla ilgisi olmayan sohbette eylem ekleme.";
 const EMO_ADD=" Konuşurken duyguyu ses etiketleriyle göster: cümlenin önüne ya da içine köşeli parantezle İngilizce etiket koy: [angry], [annoyed], [sarcastic], [laughs], [sighs], [whispers], [excited], [sad]. Her cevapta bir iki etiket yeter, abartma. Etiketleri sadece duyguya uygunsa kullan.";
+const LANG_ADD={tr:'',en:" ÖNEMLİ: Kullanıcı İngilizce pratik yapıyor. Her zaman basit ve kısa İngilizce cümlelerle konuş. Kullanıcı hata yaparsa kısaca Türkçe düzelt, sonra İngilizce devam et. Karakterin aynı kalsın.",de:" ÖNEMLİ: Kullanıcı Almanca pratik yapıyor. Her zaman basit ve kısa Almanca cümlelerle konuş. Kullanıcı hata yaparsa kısaca Türkçe düzelt, sonra Almanca devam et. Karakterin aynı kalsın."};
+const LANG_TAG={tr:'tr-TR',en:'en-US',de:'de-DE'};
 const LVL_ADD=[
  " Konuşma tarzın: temiz ve kibar, küfür etme.",
  " Konuşma tarzın: tam bir günlük sokak ağzı; 'yav', 'lan', 'be', 'kardeşim', 'valla', 'abi' gibi ifadeler kullan, samimi ve dobra ol, ama küfür etme.",
@@ -203,7 +227,7 @@ const LVL_ADD=[
 ];
 const PROV={gemini:['https://generativelanguage.googleapis.com/v1beta/openai/chat/completions','gemini-flash-latest'],groq:['https://api.groq.com/openai/v1/chat/completions','llama-3.3-70b-versatile'],openrouter:['https://openrouter.ai/api/v1/chat/completions','google/gemini-2.0-flash-001']};
 let cfg={persona:store.get('a_persona3',DEF_PERSONA),prov:store.get('a_prov','gemini'),url:store.get('a_url',PROV.gemini[0]),model:store.get('a_model',PROV.gemini[1]),key:store.get('a_key',''),elKey:store.get('a_elkey',''),elVoice:store.get('a_elvoice',''),elModel:store.get('a_elmodel','eleven_multilingual_v2')};
-let ui={lvl:parseInt(store.get('a_lvl','2'),10),rate:parseFloat(store.get('a_rate','1')),hands:store.get('a_hands','1')==='1',phone:store.get('a_phone','1')==='1',cmd:store.get('a_cmd','1')==='1'};
+let ui={lvl:parseInt(store.get('a_lvl','2'),10),rate:parseFloat(store.get('a_rate','1')),hands:store.get('a_hands','1')==='1',lang:store.get('a_lang','tr'),night:store.get('a_night','0')==='1',phone:store.get('a_phone','1')==='1',cmd:store.get('a_cmd','1')==='1'};
 let history=[];try{history=JSON.parse(store.get('a_hist','[]'))||[]}catch(e){}
 function addHist(role,content){history.push({role,content});if(history.length>300)history=history.slice(-300);store.set('a_hist',JSON.stringify(history))}
 
@@ -306,7 +330,7 @@ function splitChunks(t){
 async function elFetch(text){
   const sp=Math.max(.7,Math.min(1.2,ui.rate)),mm=cfg.elModel||'eleven_multilingual_v2';
   const body={text,model_id:mm};
-  if(mm==='eleven_flash_v2_5'){body.language_code='tr';body.voice_settings={speed:sp,stability:.4,style:.4}}
+  if(mm==='eleven_flash_v2_5'){body.language_code=ui.lang;body.voice_settings={speed:sp,stability:.4,style:.4}}
   else if(mm==='eleven_v3'){body.voice_settings={stability:.5}}
   else body.voice_settings={stability:.3,similarity_boost:.75,style:.65,use_speaker_boost:true,speed:sp};
   const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(cfg.elVoice)+'?output_format=mp3_44100_64',{method:'POST',headers:{'xi-api-key':cfg.elKey,'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -376,7 +400,7 @@ async function pickModels(){
 async function think(){
   if(!cfg.url||!cfg.key)throw new Error('Yapay zekâ anahtarı yok. Kontroller → Gelişmiş bölümünden anahtarı gir.');
   const msgs=history.slice(-60).map(m=>({role:m.role,content:m.content}));
-  const sys=(cfg.persona||DEF_PERSONA)+LVL_ADD[ui.lvl]+(ui.phone?PHONE_ADD:'')+((cfg.elKey&&cfg.elVoice&&cfg.elModel==='eleven_v3')?EMO_ADD:'');
+  const sys=(cfg.persona||DEF_PERSONA)+LVL_ADD[ui.lvl]+(ui.phone?PHONE_ADD:'')+((cfg.elKey&&cfg.elVoice&&cfg.elModel==='eleven_v3')?EMO_ADD:'')+(LANG_ADD[ui.lang]||'');
   const call=m=>fetch(cfg.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify({model:m||'gemini-flash-latest',messages:[{role:'system',content:sys},...msgs],max_tokens:350,temperature:0.85})});
   let r=await call(cfg.model);
   if([404,429].includes(r.status)||(r.status===400&&/generativelanguage/.test(cfg.url))){
@@ -416,7 +440,7 @@ async function ask(text){
   if(my!==reqId)return;
   if(!ans)ans='Bir şey diyemedim, tekrar eder misin?';
   addHist('assistant',ans);
-  const KNOWN=['app','call','sms','wa','alarm','timer','torch','vol','settings','url','search','yt','maps'];
+  const KNOWN=['app','call','sms','wa','alarm','timer','torch','vol','settings','url','search','yt','maps','alarms'];
   const acts=[];const clean=ans.replace(/\[\[\s*EYLEM\s*:?\s*(\{[\s\S]*?\})\s*\]\]/gi,(m,j)=>{try{const o=JSON.parse(j);if(o&&KNOWN.includes(o.t))acts.push(j)}catch(e){}return ''}).replace(/\[\[[^\]]*\]\]/g,'').trim();
   if(paused){setSay((clean||ans).replace(/\[[A-Za-z ]{2,20}\]/g,'').trim());busy=false;setMode('idle');return}
   const plain=(clean||(acts.length?'Tamam.':ans)).replace(/\[[A-Za-z ]{2,20}\]/g,'').replace(/\s+/g,' ').trim();
@@ -484,9 +508,33 @@ $('tHands').addEventListener('click',()=>setSw('tHands','hands',!ui.hands));$('t
 $('send').addEventListener('click',()=>{const v=$('txt').value.trim();if(!v)return;$('txt').value='';if(listening){listening=false;nativeStopListen()}stopSpeaking();busy=false;ask(v)});
 $('txt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('send').click()}});
 
+
+/* ---------- üst düğmeler ---------- */
+function applyNight(save){document.body.classList.toggle('night',ui.night);$('bNight').classList.toggle('on',ui.night);try{window.AlexNative&&AlexNative.night&&AlexNative.night(ui.night)}catch(e){}if(save)store.set('a_night',ui.night?'1':'0')}
+$('bNight').addEventListener('click',()=>{ui.night=!ui.night;applyNight(true)});
+function applyLang(save){[...$('langSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.l===ui.lang));$('bLang').classList.toggle('on',ui.lang!=='tr');
+  $('langNote').textContent=ui.lang==='tr'?'Alex Türkçe konuşur.':ui.lang==='en'?'Alex İngilizce konuşur, hatalarını Türkçe düzeltir. Mikrofon da İngilizce dinler.':'Alex Almanca konuşur, hatalarını Türkçe düzeltir. Mikrofon da Almanca dinler.';
+  try{window.AlexNative&&AlexNative.setLang&&AlexNative.setLang(LANG_TAG[ui.lang])}catch(e){}if(save)store.set('a_lang',ui.lang)}
+$('bLang').addEventListener('click',()=>{applyLang(false);sheet('sLang',true)});
+$('langSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ui.lang=b.dataset.l;applyLang(true)}});
+function phone(o,msgEl){
+  if(!window.AlexNative||!AlexNative.act){msgEl.textContent='Bu özellik telefondaki uygulamada çalışır.';return}
+  let r='';try{r=String(AlexNative.act(JSON.stringify(o)))}catch(e){r='hata:'+e}
+  msgEl.textContent=r==='ok'?'Tamam.':r==='!izin'?'Rehber izni istedim. İzni verince tekrar bas.':r.replace(/^hata:/,'Olmadı: ')}
+$('bAlarm').addEventListener('click',()=>{$('alMsg').textContent='';sheet('sAlarm',true)});
+$('alSet').addEventListener('click',()=>{const v=($('alTime').value||'07:30').split(':');phone({t:'alarm',h:+v[0],m:+v[1]},$('alMsg'))});
+document.querySelectorAll('#sAlarm [data-t]').forEach(b=>b.addEventListener('click',()=>phone({t:'timer',sec:+b.dataset.t},$('alMsg'))));
+$('alOpen').addEventListener('click',()=>phone({t:'alarms'},$('alMsg')));
+$('bPeople').addEventListener('click',()=>{$('pMsg').textContent='';sheet('sPeople',true)});
+function who(){const n=$('pName').value.trim();if(!n)$('pMsg').textContent='Önce bir isim ya da numara yaz.';return n}
+$('pCall').addEventListener('click',()=>{const n=who();if(n)phone({t:'call',to:n},$('pMsg'))});
+$('pWa').addEventListener('click',()=>{const n=who();if(n)phone({t:'wa',to:n,text:$('pText').value},$('pMsg'))});
+$('pSms').addEventListener('click',()=>{const n=who();if(n)phone({t:'sms',to:n,text:$('pText').value},$('pMsg'))});
+
 /* ---------- paneller ---------- */
 function sheet(id,o){$(id).classList.toggle('open',o);$('scrim').classList.toggle('on',o)}
-function closeAll(){sheet('sheet',false);sheet('hist',false)}
+function closeAll(){['sheet','hist','sAlarm','sPeople','sLang'].forEach(i=>sheet(i,false))}
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeAll));
 $('scrim').addEventListener('click',closeAll);$('shClose').addEventListener('click',closeAll);$('histClose').addEventListener('click',closeAll);$('histClear').addEventListener('click',()=>{history=[];store.set('a_hist','[]');$('histList').textContent='Geçmiş silindi.'});
 $('bSet').addEventListener('click',()=>{
   $('sProv').value=cfg.prov;$('sUrl').value=cfg.url;$('sModel').value=cfg.model;$('sKey').value=cfg.key;$('sElKey').value=cfg.elKey;$('sElVoice').value=cfg.elVoice;$('sElModel').value=cfg.elModel;$('sPersona').value=cfg.persona;sheet('sheet',true)});
@@ -514,7 +562,7 @@ $('sSave').addEventListener('click',()=>{
   cfg.prov=$('sProv').value;cfg.url=$('sUrl').value.trim();cfg.model=$('sModel').value.trim();cfg.key=$('sKey').value.trim();cfg.elKey=$('sElKey').value.trim();cfg.elVoice=$('sElVoice').value.trim();cfg.elModel=$('sElModel').value;cfg.persona=$('sPersona').value.trim()||DEF_PERSONA;
   store.set('a_prov',cfg.prov);store.set('a_url',cfg.url);store.set('a_model',cfg.model);store.set('a_key',cfg.key);store.set('a_elkey',cfg.elKey);store.set('a_elvoice',cfg.elVoice);store.set('a_elmodel',cfg.elModel);store.set('a_persona3',cfg.persona);closeAll()});
 
-setLvl(ui.lvl);setRate(ui.rate);$('tHands').classList.toggle('on',ui.hands);$('tCmd').classList.toggle('on',ui.cmd);$('tPhone').classList.toggle('on',ui.phone);setMode('idle');
+setLvl(ui.lvl);setRate(ui.rate);applyLang(false);applyNight(false);$('tHands').classList.toggle('on',ui.hands);$('tCmd').classList.toggle('on',ui.cmd);$('tPhone').classList.toggle('on',ui.phone);setMode('idle');
 if(window.AlexNative){setTimeout(()=>{if(ui.hands){session=true;startListen()}},500)}
 })();
 </script>

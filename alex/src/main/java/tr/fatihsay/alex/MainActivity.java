@@ -41,6 +41,7 @@ public class MainActivity extends Activity {
     private boolean ttsReady = false;
     private boolean wantListen = false;
     private boolean recognizing = false;
+    private String lang = "tr-TR";
 
     @Override
     protected void onCreate(Bundle state) {
@@ -129,7 +130,7 @@ public class MainActivity extends Activity {
         }
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR");
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
         sr.startListening(i);
@@ -221,6 +222,7 @@ public class MainActivity extends Activity {
                         Intent i = new Intent(AlarmClock.ACTION_SET_ALARM).putExtra(AlarmClock.EXTRA_HOUR, o.optInt("h")).putExtra(AlarmClock.EXTRA_MINUTES, o.optInt("m")).putExtra(AlarmClock.EXTRA_MESSAGE, o.optString("label", "Alex")).putExtra(AlarmClock.EXTRA_SKIP_UI, true);
                         return go(i);
                     }
+                    case "alarms": return go(new Intent(AlarmClock.ACTION_SHOW_ALARMS));
                     case "timer": {
                         Intent i = new Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, o.optInt("sec", 60)).putExtra(AlarmClock.EXTRA_SKIP_UI, true);
                         return go(i);
@@ -268,6 +270,12 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return "hata:" + e.getClass().getSimpleName();
             }
+        }
+        @JavascriptInterface public void setLang(String tag) {
+            runOnUiThread(() -> { lang = tag; if (tts != null && ttsReady) { try { tts.setLanguage(Locale.forLanguageTag(tag)); } catch (Exception ignored) {} } });
+        }
+        @JavascriptInterface public void night(boolean on) {
+            runOnUiThread(() -> { WindowManager.LayoutParams lp = getWindow().getAttributes(); lp.screenBrightness = on ? 0.04f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE; getWindow().setAttributes(lp); });
         }
         @JavascriptInterface public void quit() { runOnUiThread(() -> finishAndRemoveTask()); }
         @JavascriptInterface public void stopSpeak() { runOnUiThread(() -> { if (tts != null) tts.stop(); }); }
