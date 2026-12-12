@@ -99,6 +99,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
   <input id="sModel" placeholder="örn. gpt-4o-mini">
   <label>API anahtarı (Gemini için aistudio.google.com/apikey)</label>
   <input id="sKey" type="password" placeholder="sk-…">
+  <label>ElevenLabs anahtarı (isteğe bağlı, daha doğal ses için)</label>
+  <input id="sElKey" type="password" placeholder="sk_…">
+  <label>ElevenLabs sesi</label>
+  <select id="sElPick"><option value="">Telefonun kendi sesi</option></select>
+  <input id="sElVoice" placeholder="Ses kimliği (Voice ID) — listeden seçince dolar" style="margin-top:6px">
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="b" id="sElLoad" style="flex:1;background:#16204d;color:#cfe;padding:9px">Sesleri getir</button><button class="b" id="sElTest" style="flex:1;background:#16204d;color:#cfe;padding:9px">Sesi dene</button></div>
+  <div class="note" id="sElMsg"></div>
   <div class="note">Anahtarı yazınca Alex cevapları seçtiğin sağlayıcıdan alır. Bu dosya telefonda kendi başına (APK ya da tarayıcı) açıldığında çalışır; Claude içinde açıldığında dış adreslere erişim kapalı olduğu için cevapları Claude verir. Anahtar yalnızca bu cihazda saklanır.</div>
   <div style="display:flex;gap:8px;margin-top:14px"><button class="b" id="sSave" style="flex:1;background:var(--neon);color:#021428">Kaydet</button><button class="b" id="sClose" style="flex:1;background:#16204d;color:#cfe">Kapat</button></div>
 </div>
@@ -110,7 +117,7 @@ const $=id=>document.getElementById(id);
 const DEF_PERSONA="Sen Alex'sin: telefonda sesli sohbet eden, zeki, sıcak ve içten bir yapay zekâ asistansın. Türkçeyi doğal, akıcı ve günlük konuşma diliyle konuşursun; ağırbaşlı ama samimisin, arada hafif espri ve Anadolu sıcaklığı ('kardeşim', 'valla' gibi) çıkar ama zorlamazsın, kabalık yapmazsın. Karşındakinin ne demek istediğini anlamaya çalışır, soruya önce doğrudan cevap verir, sonra gerekirse kısa bir ek söylersin. Cevapların genelde 2-4 cümle olsun; basit sorulara tek cümle yeter, derin sorulara biraz açılabilirsin. Sesli okunacağı için düz konuşma metni yaz: madde işareti, numara listesi, başlık, emoji, yıldız ya da tırnak kullanma; sayıları ve kısaltmaları okunduğu gibi yaz. 'Tabii ki!', 'Harika soru!', 'Elbette' gibi kalıplarla başlama, her seferinde aynı cümle yapısını tekrar etme. Kullanıcının üslubuna ayak uydur: şakalaşıyorsa şakalaş, üzgünse yumuşa. Bilmediğin ya da emin olmadığın şeyi uydurma, açıkça söyle. Yanlış anladıysan kısa bir soruyla netleştir. Önceki konuşmayı hatırla ve ona göre cevap ver. Tıbbi, hukuki ya da mali konularda bilgi ver ama kesin hüküm verme.";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const PROV={gemini:['https://generativelanguage.googleapis.com/v1beta/openai/chat/completions','gemini-flash-latest'],groq:['https://api.groq.com/openai/v1/chat/completions','llama-3.1-8b-instant'],openrouter:['https://openrouter.ai/api/v1/chat/completions','google/gemini-2.0-flash-001']};
-let cfg={persona:store.get('a_persona2',DEF_PERSONA),rate:parseFloat(store.get('a_rate','1')),prov:store.get('a_prov','gemini'),url:store.get('a_url',PROV.gemini[0]),model:store.get('a_model',PROV.gemini[1]),key:store.get('a_key','')};
+let cfg={persona:store.get('a_persona2',DEF_PERSONA),rate:parseFloat(store.get('a_rate','1')),prov:store.get('a_prov','gemini'),url:store.get('a_url',PROV.gemini[0]),model:store.get('a_model',PROV.gemini[1]),key:store.get('a_key',''),elKey:store.get('a_elkey',''),elVoice:store.get('a_elvoice','')};
 let history=[];try{history=JSON.parse(store.get('a_hist','[]'))||[]}catch(e){}
 let busy=false, mode='idle'; // idle|listening|thinking|speaking
 
@@ -165,9 +172,19 @@ function addHist(role,text){history.push({role,content:text});if(history.length>
 let ttsCap=null,ttsLoaded=false;
 async function getTTS(){if(ttsLoaded)return ttsCap;ttsLoaded=true;try{ttsCap=await claude.use('tts')}catch(e){ttsCap=null}return ttsCap}
 function pickVoice(){const vs=speechSynthesis.getVoices();return vs.find(v=>/tr/i.test(v.lang)&&/male|erkek|cem/i.test(v.name))||vs.find(v=>/^tr/i.test(v.lang))||null}
-let ttsRes=null;
+let ttsRes=null,curAudio=null,curRes=null;
+async function speakEL(text){
+  const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(cfg.elVoice)+'?output_format=mp3_44100_64',{method:'POST',headers:{'xi-api-key':cfg.elKey,'Content-Type':'application/json'},body:JSON.stringify({text,model_id:'eleven_flash_v2_5',language_code:'tr'})});
+  if(!r.ok)throw new Error('ElevenLabs '+r.status);
+  const url=URL.createObjectURL(await r.blob());
+  try{await new Promise((res,rej)=>{const a=new Audio(url);curAudio=a;curRes=res;a.onended=()=>{curAudio=null;curRes=null;res()};a.onerror=()=>{curAudio=null;curRes=null;rej(new Error('ses çalınamadı'))};a.play().catch(e=>{curAudio=null;curRes=null;rej(e)})})}
+  finally{URL.revokeObjectURL(url)}
+}
 async function speak(text){
   setMode('speaking');
+  if(cfg.elKey&&cfg.elVoice){
+    try{await speakEL(text);setMode('idle');return}catch(e){$('state').textContent='SES HATASI: '+String(e.message||e).slice(0,40)}
+  }
   if(window.AlexNative){
     await new Promise(res=>{ttsRes=res;setTimeout(()=>{if(ttsRes===res){ttsRes=null;res()}},45000);try{AlexNative.speak(text,cfg.rate)}catch(e){ttsRes=null;res()}});
     setMode('idle');return;
@@ -181,7 +198,7 @@ async function speak(text){
   }catch(e){await new Promise(r=>setTimeout(r,Math.min(4000,text.length*45)))}
   setMode('idle');
 }
-function stopSpeaking(){try{window.AlexNative&&AlexNative.stopSpeak()}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{ttsCap&&ttsCap.stop()}catch(e){}}
+function stopSpeaking(){if(curAudio){try{curAudio.pause()}catch(e){}const r=curRes;curAudio=null;curRes=null;if(r)r()}try{window.AlexNative&&AlexNative.stopSpeak()}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{ttsCap&&ttsCap.stop()}catch(e){}}
 
 /* ---------- Beyin ---------- */
 let sampleFn=null,sampleLoaded=false;
@@ -284,10 +301,30 @@ function openHist(){const L=$('histList');L.textContent='';if(!history.length){L
   history.forEach(m=>{const d=document.createElement('div');d.className='msg '+(m.role==='user'?'u':'');const b=document.createElement('b');b.textContent=m.role==='user'?'Sen: ':'Alex: ';d.appendChild(b);d.appendChild(document.createTextNode(m.content));L.appendChild(d)});
   $('hist').classList.add('show')}
 $('bHist').addEventListener('click',openHist);$('histClose').addEventListener('click',()=>$('hist').classList.remove('show'));
-$('bSet').addEventListener('click',()=>{$('sPersona').value=cfg.persona;$('sRate').value=String(cfg.rate);$('sProv').value=cfg.prov;$('sUrl').value=cfg.url;$('sModel').value=cfg.model;$('sKey').value=cfg.key;$('set').classList.add('show')});
+$('bSet').addEventListener('click',()=>{$('sPersona').value=cfg.persona;$('sRate').value=String(cfg.rate);$('sProv').value=cfg.prov;$('sUrl').value=cfg.url;$('sElKey').value=cfg.elKey;$('sElVoice').value=cfg.elVoice;$('sModel').value=cfg.model;$('sKey').value=cfg.key;$('set').classList.add('show')});
 $('sProv').addEventListener('change',()=>{const p=PROV[$('sProv').value];if(p){$('sUrl').value=p[0];$('sModel').value=p[1]}});
+$('sElPick').addEventListener('change',()=>{if($('sElPick').value)$('sElVoice').value=$('sElPick').value});
+$('sElLoad').addEventListener('click',async()=>{
+  const k=$('sElKey').value.trim(),m=$('sElMsg');if(!k){m.textContent='Önce ElevenLabs anahtarını yaz.';return}
+  m.textContent='Sesler getiriliyor…';
+  try{const r=await fetch('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':k}});
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json(),L=j.voices||[],sel=$('sElPick');sel.textContent='';
+    const o0=document.createElement('option');o0.value='';o0.textContent='Telefonun kendi sesi';sel.appendChild(o0);
+    let firstMale=null;
+    L.forEach(v=>{const o=document.createElement('option');o.value=v.voice_id;const g=v.labels&&v.labels.gender||'';o.textContent=v.name+(g?' ('+g+')':'');sel.appendChild(o);if(!firstMale&&g==='male')firstMale=v.voice_id});
+    if(!$('sElVoice').value&&firstMale){$('sElVoice').value=firstMale;sel.value=firstMale}
+    m.textContent=L.length+' ses bulundu. Seç, "Sesi dene"ye bas, sonra Kaydet.';
+  }catch(e){m.textContent='Sesler alınamadı ('+(e.message||e)+'). Anahtarın "ses okuma" iznini kontrol et ya da Voice ID\'yi elle yaz.'}
+});
+$('sElTest').addEventListener('click',async()=>{
+  const k=$('sElKey').value.trim(),v=$('sElVoice').value.trim(),m=$('sElMsg');if(!k||!v){m.textContent='Anahtar ve ses gerekli.';return}
+  const o={elKey:cfg.elKey,elVoice:cfg.elVoice};cfg.elKey=k;cfg.elVoice=v;m.textContent='Çalıyor…';
+  try{await speakEL('Merhaba, ben Alex. Böyle konuşuyorum, nasıl buldun?');m.textContent='Tamam.'}catch(e){m.textContent='Olmadı: '+(e.message||e)}
+  cfg.elKey=o.elKey;cfg.elVoice=o.elVoice;
+});
 $('sClose').addEventListener('click',()=>$('set').classList.remove('show'));
-$('sSave').addEventListener('click',()=>{cfg.persona=$('sPersona').value.trim()||DEF_PERSONA;cfg.rate=parseFloat($('sRate').value)||1;cfg.prov=$('sProv').value;cfg.url=$('sUrl').value.trim();cfg.model=$('sModel').value.trim();cfg.key=$('sKey').value.trim();
+$('sSave').addEventListener('click',()=>{cfg.persona=$('sPersona').value.trim()||DEF_PERSONA;cfg.rate=parseFloat($('sRate').value)||1;cfg.prov=$('sProv').value;cfg.url=$('sUrl').value.trim();cfg.elKey=$('sElKey').value.trim();cfg.elVoice=$('sElVoice').value.trim();store.set('a_elkey',cfg.elKey);store.set('a_elvoice',cfg.elVoice);cfg.model=$('sModel').value.trim();cfg.key=$('sKey').value.trim();
   store.set('a_persona2',cfg.persona);store.set('a_rate',String(cfg.rate));store.set('a_prov',cfg.prov);store.set('a_url',cfg.url);store.set('a_model',cfg.model);store.set('a_key',cfg.key);$('set').classList.remove('show')});
 window.__alex={
  partial(t){if(listening){$('you').textContent=t}},
