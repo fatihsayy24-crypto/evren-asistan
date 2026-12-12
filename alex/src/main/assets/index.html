@@ -401,7 +401,7 @@ async function think(){
   if(!cfg.url||!cfg.key)throw new Error('Yapay zekâ anahtarı yok. Kontroller → Gelişmiş bölümünden anahtarı gir.');
   const msgs=history.slice(-60).map(m=>({role:m.role,content:m.content}));
   const sys=(cfg.persona||DEF_PERSONA)+LVL_ADD[ui.lvl]+(ui.phone?PHONE_ADD:'')+((cfg.elKey&&cfg.elVoice&&cfg.elModel==='eleven_v3')?EMO_ADD:'')+(LANG_ADD[ui.lang]||'');
-  const call=m=>fetch(cfg.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify({model:m||'gemini-flash-latest',messages:[{role:'system',content:sys},...msgs],max_tokens:350,temperature:0.85})});
+  const call=m=>fetch(cfg.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify({model:m||'gemini-flash-latest',messages:[{role:'system',content:sys},...msgs],max_tokens:1500,temperature:0.85})});
   let r=await call(cfg.model);
   if([404,429].includes(r.status)||(r.status===400&&/generativelanguage/.test(cfg.url))){
     const tried=new Set([cfg.model]);const list=(await pickModels()).filter(m=>!tried.has(m)).slice(0,5);
@@ -410,7 +410,13 @@ async function think(){
   if(!r.ok){let d='';try{d=(await r.text()).slice(0,100)}catch(e){}
     if(r.status===429)throw new Error('Şu an çok yoğun, limit doldu. Bir dakika sonra tekrar dene.');
     throw new Error('Adres hata verdi: '+r.status+(d?' — '+d:''))}
-  const j=await r.json();return(j.choices&&j.choices[0].message.content||'').trim()
+  const clean=j=>String((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();
+  const j=await r.json();let txt=clean(j);
+  if(!txt){ // düşünen model cevabı boş bıraktı: düşünmeyen bir modelle bir kez daha dene
+    const list=(await pickModels()).filter(m=>m!==cfg.model&&!/gpt-oss|qwen|r1|reason|think|deepseek/i.test(m)).slice(0,2);
+    for(const m of list){try{const r2=await call(m);if(r2.ok){txt=clean(await r2.json());if(txt){cfg.model=m;store.set('a_model',m);break}}}catch(e){}}
+  }
+  return txt
 }
 
 /* ---------- akış ---------- */
