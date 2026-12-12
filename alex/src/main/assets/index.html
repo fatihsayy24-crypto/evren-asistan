@@ -15,12 +15,12 @@ html,body{margin:0;height:100%;background:#02030a;color:var(--txt);font-family:s
 .top .sp{flex:1}
 .gear{width:34px;height:34px;border-radius:50%;border:1.5px solid #2b6bff;background:transparent;color:#22e4ff;font-size:17px}
 #stage{flex:0 0 auto}
-#face{width:100%;display:block;max-height:42vh;filter:drop-shadow(0 0 7px #22e4ff55)}
+#face{width:100%;display:block;max-height:46vh;filter:drop-shadow(0 0 7px #22e4ff55)}
 #state{text-align:center;font-weight:800;letter-spacing:.08em;color:var(--neon2);font-size:12.5px;min-height:18px;margin-top:-2px}
 #bars{display:flex;justify-content:center;gap:4px;height:18px;align-items:flex-end;margin:4px 0}
 #bars i{display:block;width:4px;height:4px;border-radius:2px;background:var(--neon);opacity:.25}
 #cap{flex:1;min-height:60px;text-align:center;padding:2px 6px;overflow:auto}
-#you{color:var(--mut);font-size:13px;min-height:18px}
+#you{display:none}
 #say{font-size:16px;line-height:1.4;margin-top:4px}
 .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 8px}
 .chip{border:1px solid #2a3a8a;background:#0b1236;color:var(--txt);border-radius:16px;padding:7px 12px;font-size:13px}
@@ -66,31 +66,66 @@ input[type=range]{width:100%;accent-color:#22e4ff}
   <div class="top"><div class="logo">AL<br>EX</div><div class="icons"><span>🌙</span><span>🔔</span><span>👥</span><span>🌐</span></div><div class="sp"></div><button class="gear" id="bSet" aria-label="Kontroller">⚙</button></div>
 
   <div id="stage">
-    <svg id="face" viewBox="0 0 300 320" aria-label="Alex'in yüzü">
-      <defs>
-        <radialGradient id="iris" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#3a7bff"/><stop offset="1" stop-color="#0b2a9a"/></radialGradient>
-        <clipPath id="clipL"><ellipse cx="92" cy="132" rx="34" ry="19"/></clipPath>
-        <clipPath id="clipR"><ellipse cx="208" cy="132" rx="34" ry="19"/></clipPath>
-        <clipPath id="clipM"><path id="clipMPath" d=""/></clipPath>
-      </defs>
-      <g id="head">
-        <g id="beard" stroke="#6f78ff" stroke-width="2" stroke-linecap="round" opacity=".75"></g>
-        <g id="browL"><path d="M50 96 Q92 50 142 84" fill="none" stroke="#c9c4ff" stroke-width="9" stroke-linecap="round"/></g>
-        <g id="browR"><path d="M166 90 Q212 64 250 84" fill="none" stroke="#c9c4ff" stroke-width="7" stroke-linecap="round"/></g>
-        <path d="M140 64 q5 12 -1 24 M154 68 q5 10 0 20" stroke="#22e4ff" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <g id="eyeL"><ellipse cx="92" cy="132" rx="34" ry="19" fill="#eaf6ff" stroke="#22e4ff" stroke-width="4"/>
-          <g clip-path="url(#clipL)"><g id="irisL"><circle cx="92" cy="132" r="13" fill="url(#iris)"/><circle cx="96" cy="128" r="3.5" fill="#fff"/></g></g></g>
-        <g id="eyeR"><ellipse cx="208" cy="132" rx="34" ry="19" fill="#eaf6ff" stroke="#22e4ff" stroke-width="4"/>
-          <g clip-path="url(#clipR)"><g id="irisR"><circle cx="208" cy="132" r="13" fill="url(#iris)"/><circle cx="212" cy="128" r="3.5" fill="#fff"/></g></g></g>
-        <path d="M52 154 h16 M56 164 h14 M236 154 h10 M240 166 q8 2 10 -4" stroke="#22e4ff" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <path d="M148 112 q-8 50 -12 74 q4 12 22 6 M172 186 q8 0 12 -6" stroke="#22e4ff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        <g id="mouthG" transform="translate(150 252)">
-          <path id="mouthIn" d="" fill="#0a0f3a"/>
-          <g clip-path="url(#clipM)"><rect id="teeth" x="-20" y="-6" width="40" height="0" rx="3" fill="#eaf6ff"/><ellipse id="tongue" cx="0" cy="12" rx="12" ry="0" fill="#ff5f9e" opacity=".9"/></g>
-          <path id="mouthLine" d="" fill="none" stroke="#22e4ff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-        </g>
-      </g>
-    </svg>
+    <svg id="face" viewBox="170 5 600 565" aria-label="Alex'in yeni yüzü">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b3a6f6"/><stop offset="1" stop-color="#6f5ee0"/></linearGradient>
+    <linearGradient id="bg2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3a6f6"/><stop offset="1" stop-color="#7a69e6"/></linearGradient>
+    <radialGradient id="iris" cx="42%" cy="40%" r="65%"><stop offset="0" stop-color="#4d8bff"/><stop offset="0.6" stop-color="#1f46e0"/><stop offset="1" stop-color="#0b1f9a"/></radialGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+    <clipPath id="clipL"><path id="eyeLshape" d="M250 198 Q330 150 418 190 Q335 242 250 198Z"/></clipPath>
+    <clipPath id="clipR"><path id="eyeRshape" d="M532 208 Q612 160 692 198 Q618 248 532 208Z"/></clipPath>
+    <clipPath id="clipM"><path id="clipMPath" d=""/></clipPath>
+  </defs>
+  
+
+  <g id="head">
+    <g id="beard" stroke-linecap="round" fill="none"></g>
+
+    <!-- kaşlar -->
+    <g id="browL"><path d="M195 86 C232 38 340 14 454 138 C384 82 272 64 195 86Z" fill="url(#bg1)"/></g>
+    <g id="browR"><path d="M503 160 C562 102 684 68 734 108 C690 112 604 122 503 160Z" fill="url(#bg2)"/></g>
+
+    <!-- alın çizgileri -->
+    <g stroke="#22e4ff" stroke-width="5" fill="none" stroke-linecap="round" filter="url(#glow)">
+      <path d="M468 100 Q481 126 481 158"/><path d="M505 104 q4 12 2 22"/>
+    </g>
+
+    <!-- gözler -->
+    <g id="eyeL">
+      <path d="M250 198 Q330 150 418 190 Q335 242 250 198Z" fill="#dff0ff"/>
+      <g clip-path="url(#clipL)"><g id="irisL"><circle cx="338" cy="190" r="40" fill="url(#iris)"/><circle cx="338" cy="190" r="19" fill="#04103a"/><circle cx="320" cy="183" r="7" fill="#fff"/></g></g>
+    </g>
+    <g id="eyeR">
+      <path d="M532 208 Q612 160 692 198 Q618 248 532 208Z" fill="#dff0ff"/>
+      <g clip-path="url(#clipR)"><g id="irisR"><circle cx="604" cy="203" r="40" fill="url(#iris)"/><circle cx="604" cy="203" r="19" fill="#04103a"/><circle cx="587" cy="196" r="7" fill="#fff"/></g></g>
+    </g>
+    <!-- göz kapağı neon çizgileri -->
+    <g id="lidL" stroke="#22e4ff" stroke-width="7" fill="none" stroke-linecap="round" filter="url(#glow)"><path d="M232 150 Q330 138 427 181"/></g>
+    <g id="lidR" stroke="#22e4ff" stroke-width="7" fill="none" stroke-linecap="round" filter="url(#glow)"><path d="M526 188 Q620 166 708 172"/></g>
+    <!-- göz altı + kaz ayağı -->
+    <g stroke="#22e4ff" stroke-width="5" fill="none" stroke-linecap="round" filter="url(#glow)">
+      <path d="M270 254 Q312 264 347 258"/><path d="M585 262 Q622 270 657 262"/>
+      <path d="M224 210 l34 10 M222 229 l32 4 M246 246 q8 18 12 38"/>
+      <path d="M722 214 l-32 8 M725 229 l-36 6 M700 256 q-5 18 -7 32"/>
+    </g>
+
+    <!-- burun -->
+    <g stroke="#22e4ff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+      <path d="M458 196 C440 250 424 290 430 322 C446 340 482 340 506 322"/>
+      <path d="M406 294 q8 14 24 22"/>
+      <path d="M516 292 C536 296 536 316 528 324"/>
+    </g>
+
+    <!-- ağız -->
+    <g id="mouthG">
+      <path id="mouthIn" d="" fill="#050a2a"/>
+      <g clip-path="url(#clipM)"><rect id="teeth" x="400" y="380" width="180" height="0" rx="4" fill="#e8f4ff"/><ellipse id="tongue" cx="490" cy="420" rx="40" ry="0" fill="#ff5f9e" opacity=".85"/></g>
+      <path id="lipU" d="" fill="none" stroke="#22e4ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+      <path id="lipL" d="" fill="none" stroke="#22e4ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+    </g>
+  </g>
+</svg>
   </div>
   <div id="state">HAZIR</div>
   <div id="bars"></div>
@@ -169,23 +204,48 @@ let history=[];try{history=JSON.parse(store.get('a_hist','[]'))||[]}catch(e){}
 function addHist(role,content){history.push({role,content});if(history.length>300)history=history.slice(-300);store.set('a_hist',JSON.stringify(history))}
 
 /* ---------- sakal ---------- */
-(function(){const g=$('beard');let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;let h='';
-for(let i=0;i<260;i++){const y=212+r()*100,half=Math.max(8,110-Math.abs(y-262)*1.7-(y<232?(232-y)*3:0));const x=150+(r()*2-1)*half*1.15;
-if(y>230&&y<270&&Math.abs(x-150)<36)continue;
-const a=(r()-.5)*1.2,l=4+r()*7;h+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+Math.sin(a)*l).toFixed(1)}" y2="${(y+Math.cos(a)*l).toFixed(1)}"/>`}
-g.innerHTML=h})();
+(function(){
+  const g=$('beard');let sd=23;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const half=y=>{ if(y<340)return 215; if(y<430)return 215-(y-340)*.25; return Math.max(30,192-(y-430)*1.5)};
+  let h='';
+  for(let i=0;i<400;i++){
+    const y=318+r()*232, hw=half(y);
+    const x=480+(r()*2-1)*hw;
+    if(y<345&&Math.abs(x-480)<150&&r()<.9)continue;           // yanak üstü seyrek
+    if(y>372&&y<422&&x>372&&x<606)continue;                  // ağız bölgesi
+    if(y>=336&&y<372&&x>395&&x<585&&r()<.5)continue;
+    const a=((x-480)/420)*.55+(r()-.5)*.5;
+    const l=14+r()*20;
+    const x2=x+Math.sin(a)*l,y2=y+Math.cos(a)*l;
+    const col=r()<.15?'#9a94f5':'#5961e6', op=.45+r()*.35;
+    h+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${col}" stroke-opacity="${op.toFixed(2)}" stroke-width="${(2.6+r()*2).toFixed(1)}"/>`;
+  }
+  g.innerHTML=h;
+})();
+
+
 const bars=$('bars');for(let i=0;i<14;i++)bars.appendChild(document.createElement('i'));
 
 /* ---------- ağız (harfe göre) ---------- */
-const VIS={rest:{w:30,o:0,ut:1.2,lb:1.6,c:0},A:{w:25,o:30,ut:6,lb:9,c:0},E:{w:33,o:13,ut:5,lb:7,c:-1.5},I:{w:32,o:8,ut:4,lb:6,c:-2.5},O:{w:15,o:24,ut:7,lb:9,c:1},U:{w:11,o:13,ut:6,lb:7,c:1},P:{w:29,o:0,ut:1.5,lb:2,c:0},F:{w:27,o:7,ut:4,lb:5,c:-1},C:{w:27,o:9,ut:5,lb:7,c:-1}};
+const VIS={rest:{w:1,o:0,sm:1.5},A:{w:.82,o:34,sm:0},E:{w:1,o:16,sm:3},I:{w:1.02,o:9,sm:4},O:{w:.55,o:28,sm:-2},U:{w:.45,o:16,sm:-2},P:{w:1,o:0,sm:0},F:{w:.92,o:8,sm:1},C:{w:.95,o:11,sm:1}};
 const M=Object.assign({},VIS.rest),T=Object.assign({},VIS.rest);
-function mpath(m){const w=m.w,o=m.o,ut=m.ut,lb=m.lb,c=m.c;return `M${-w} ${c} C${-w*.55} ${-ut} ${-w*.2} ${-ut} 0 ${-ut*.7} C${w*.2} ${-ut} ${w*.55} ${-ut} ${w} ${c} C${w*.6} ${o+lb} ${-w*.6} ${o+lb} ${-w} ${c} Z`}
-function drawMouth(smile){const m=Object.assign({},M);m.c-=smile;const d=mpath(m);
- $('mouthLine').setAttribute('d',d);$('mouthIn').setAttribute('d',m.o>1.5?d:'');$('clipMPath').setAttribute('d',d);
- const o=m.o,th=o>3?Math.min(o*.5+3,14):0;
- $('teeth').setAttribute('y',-m.ut*.55);$('teeth').setAttribute('height',th);$('teeth').setAttribute('x',-m.w*.72);$('teeth').setAttribute('width',m.w*1.44);
- $('tongue').setAttribute('cy',o*.62+3);$('tongue').setAttribute('rx',Math.max(2,m.w*.42));$('tongue').setAttribute('ry',o>4?o*.28:0);
- $('mouthG').setAttribute('transform',`translate(150 ${252+o*.12})`)}
+function drawMouth(){
+  const cx=492,w=M.w,o=M.o;
+  const xl=cx-104*w, xr=cx+104*w;
+  const yl=395+ (1-w)*10, yr=372-(1-w)*6;      // üst dudak: sola hafif alçak, sağa yüksek
+  const yu=(xl,t)=>yl+(yr-yl)*t;
+  const ux=[xl,cx-22,cx+34,xr], uy=[yl,yu(0,.45)-3,yu(0,.7)-1,yr];
+  $('lipU').setAttribute('d',`M${ux[0]} ${uy[0]} C${ux[1]} ${uy[1]-2} ${ux[2]} ${uy[2]-2} ${ux[3]} ${uy[3]}`);
+  const lx1=cx-48*w+10, lx2=cx+30*w+20;
+  const ly=412+o;
+  $('lipL').setAttribute('d',`M${lx1} ${ly} Q${cx} ${ly+(M.sm>=0?-2:2)+ (o>3?10:0)} ${lx2} ${ly-3}`);
+  if(o>3){
+    const d=`M${ux[0]+4} ${uy[0]+2} C${ux[1]} ${uy[1]} ${ux[2]} ${uy[2]} ${ux[3]-4} ${uy[3]+2} C${cx+60*w} ${ly+4} ${cx-60*w} ${ly+4} ${ux[0]+4} ${uy[0]+2}Z`;
+    $('mouthIn').setAttribute('d',d);$('clipMPath').setAttribute('d',d);
+    $('teeth').setAttribute('y',uy[0]-4);$('teeth').setAttribute('height',Math.min(o*.4+4,13));$('teeth').setAttribute('x',cx-96*w);$('teeth').setAttribute('width',192*w);
+    $('tongue').setAttribute('cy',ly-6);$('tongue').setAttribute('rx',36*w);$('tongue').setAttribute('ry',o>8?o*.3:0);
+  }else{$('mouthIn').setAttribute('d','');$('clipMPath').setAttribute('d','');$('teeth').setAttribute('height',0);$('tongue').setAttribute('ry',0)}
+}
 function charViseme(ch){
  if(ch==='a')return['A',120];if('eêé'.includes(ch))return['E',110];if('ıi'.includes(ch))return['I',105];if('oö'.includes(ch))return['O',125];if('uü'.includes(ch))return['U',115];
  if('mbp'.includes(ch))return['P',80];if('fv'.includes(ch))return['F',80];if(/[a-zçğşj]/.test(ch))return['C',70];if(ch===' ')return['rest',55];if(',.;:?!…'.includes(ch))return['rest',230];return['rest',40]}
@@ -199,7 +259,7 @@ function setMode(m,label){mode=m;const o=$('orb');o.className=m==='listen'?'list
 function setSay(t){$('say').textContent=t}
 
 /* ---------- yüz hayatı ---------- */
-let blink=0,nextBlink=2200,eyeX=0,eyeY=0,tgtX=0,tgtY=0,nextSac=1200,brow=0,tgtBrow=0,smile=0,last=performance.now();
+let blink=0,nextBlink=2200,eyeX=0,eyeY=0,tgtX=0,tgtY=0,nextSac=1200,brow=0,tgtBrow=0,last=performance.now();
 function frame(now){
  const dt=Math.min(50,now-last);last=now;
  if(mode==='speak'&&sched){let el=now-sStart;
@@ -208,23 +268,23 @@ function frame(now){
    Object.assign(T,VIS[sched.seq[sIdx].v])}
  else Object.assign(T,VIS.rest);
  for(const k in M)M[k]+=(T[k]-M[k])*.5;
- smile+=(((mode==='speak'&&ui.lvl>0)?1.2:0)+(ui.lvl===2?1:0)-smile)*.08;
- drawMouth(smile);
+ drawMouth();
  nextBlink-=dt;if(nextBlink<0){blink=1;nextBlink=1800+Math.random()*3200}
- let bl=0;if(blink>0){bl=Math.sin((1-blink)*Math.PI);blink-=.13;if(blink<0)blink=0}
- const sc=1-bl*.92;
- $('eyeL').setAttribute('transform',`translate(92 132) scale(1 ${sc}) translate(-92 -132)`);$('eyeR').setAttribute('transform',`translate(208 132) scale(1 ${sc}) translate(-208 -132)`);
+ let bl=0;if(blink>0){bl=Math.sin((1-blink)*Math.PI);blink-=.12;if(blink<0)blink=0}
+ const sc=1-bl*.9;
+ $('eyeL').setAttribute('transform',`translate(0 ${(1-sc)*(-26)}) translate(330 195) scale(1 ${sc}) translate(-330 -195)`);
+ $('eyeR').setAttribute('transform',`translate(0 ${(1-sc)*(-26)}) translate(612 205) scale(1 ${sc}) translate(-612 -205)`);
  nextSac-=dt;if(nextSac<0){nextSac=900+Math.random()*2200;
-   if(mode==='think'){tgtX=7;tgtY=-4}else if(mode==='listen'){tgtX=(Math.random()-.5)*3;tgtY=0}else{tgtX=(Math.random()-.5)*8;tgtY=(Math.random()-.5)*3}
-   tgtBrow=(mode==='speak'&&Math.random()<.5)?3+Math.random()*4:(mode==='listen'?4:0)}
+   if(mode==='think'){tgtX=14;tgtY=-8}else if(mode==='listen'){tgtX=(Math.random()-.5)*8;tgtY=(Math.random()-.5)*3}else{tgtX=(Math.random()-.5)*14;tgtY=(Math.random()-.5)*4}
+   tgtBrow=mode==='speak'?(Math.random()<.55?5+Math.random()*7:0):mode==='listen'?3:mode==='think'?-4:0}
  eyeX+=(tgtX-eyeX)*.18;eyeY+=(tgtY-eyeY)*.18;brow+=(tgtBrow-brow)*.15;
- $('irisL').setAttribute('transform',`translate(${eyeX} ${eyeY})`);$('irisR').setAttribute('transform',`translate(${eyeX} ${eyeY})`);
- $('browL').setAttribute('transform',`translate(0 ${-brow+(ui.lvl===2?3:0)})`);$('browR').setAttribute('transform',`translate(0 ${-brow-(ui.lvl===2?2:0)})`);
- const bob=mode==='speak'?Math.sin(now/260)*1.3:Math.sin(now/1400)*.6;$('head').setAttribute('transform',`translate(0 ${bob.toFixed(2)})`);
+ const tr=`translate(${eyeX.toFixed(1)} ${eyeY.toFixed(1)})`;$('irisL').setAttribute('transform',tr);$('irisR').setAttribute('transform',tr);
+ $('browL').setAttribute('transform',`translate(0 ${(-brow).toFixed(1)})`);$('browR').setAttribute('transform',`translate(0 ${(-brow*.8).toFixed(1)})`);
+ const bob=mode==='speak'?Math.sin(now/260)*2:Math.sin(now/1500)*.9;$('head').setAttribute('transform',`translate(0 ${bob.toFixed(2)})`);
  const bs=bars.children;for(let i=0;i<bs.length;i++){let h=4;
    if(mode==='listen')h=4+Math.abs(Math.sin(now/130+i*.7))*14*Math.abs(Math.sin(now/700+i));
-   else if(mode==='speak')h=4+(M.o/30)*12*Math.abs(Math.sin(now/90+i))+2;
-   bs[i].style.height=h+'px';bs[i].style.opacity=(mode==='listen'||mode==='speak')?.9:.2;bs[i].style.background=mode==='speak'?'#9b7bff':'#22e4ff'}
+   else if(mode==='speak')h=4+(M.o/34)*12*Math.abs(Math.sin(now/90+i))+2;
+   bs[i].style.height=h+'px';bs[i].style.opacity=(mode==='listen'||mode==='speak')?.9:.2;bs[i].style.background=mode==='speak'?'#b7a6ff':'#22e4ff'}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
