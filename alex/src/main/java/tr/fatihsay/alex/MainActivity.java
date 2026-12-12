@@ -101,6 +101,22 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> web.evaluateJavascript(code, null));
     }
 
+    private void muteBeep(int ms) {
+        final AudioManager am0 = (AudioManager) getSystemService(AUDIO_SERVICE);
+        final int[] muteSt = {AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_ALARM, AudioManager.STREAM_VOICE_CALL};
+        final boolean[] did = new boolean[muteSt.length];
+        for (int k = 0; k < muteSt.length; k++) {
+            try {
+                if (!am0.isStreamMute(muteSt[k])) { am0.adjustStreamVolume(muteSt[k], AudioManager.ADJUST_MUTE, 0); did[k] = true; }
+            } catch (Exception ignored) { }
+        }
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            for (int k = 0; k < muteSt.length; k++) {
+                if (did[k]) { try { am0.adjustStreamVolume(muteSt[k], AudioManager.ADJUST_UNMUTE, 0); } catch (Exception ignored) { } }
+            }
+        }, ms);
+    }
+
     private void beginListen() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             wantListen = true;
@@ -121,10 +137,11 @@ public class MainActivity extends Activity {
                 @Override public void onBeginningOfSpeech() {}
                 @Override public void onRmsChanged(float v) {}
                 @Override public void onBufferReceived(byte[] b) {}
-                @Override public void onEndOfSpeech() {}
+                @Override public void onEndOfSpeech() { muteBeep(900); }
                 @Override public void onEvent(int t, Bundle b) {}
                 @Override public void onError(int code) { recognizing = false; js("window.__alex&&window.__alex.end(" + code + ")"); }
                 @Override public void onResults(Bundle r) {
+                    muteBeep(700);
                     recognizing = false;
                     ArrayList<String> l = r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                     String t = (l != null && !l.isEmpty()) ? l.get(0) : "";
@@ -142,19 +159,7 @@ public class MainActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
-        final AudioManager am0 = (AudioManager) getSystemService(AUDIO_SERVICE);
-        final int[] muteSt = {AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_ALARM, AudioManager.STREAM_VOICE_CALL};
-        final boolean[] did = new boolean[muteSt.length];
-        for (int k = 0; k < muteSt.length; k++) {
-            try {
-                if (!am0.isStreamMute(muteSt[k])) { am0.adjustStreamVolume(muteSt[k], AudioManager.ADJUST_MUTE, 0); did[k] = true; }
-            } catch (Exception ignored) { }
-        }
-        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-            for (int k = 0; k < muteSt.length; k++) {
-                if (did[k]) { try { am0.adjustStreamVolume(muteSt[k], AudioManager.ADJUST_UNMUTE, 0); } catch (Exception ignored) { } }
-            }
-        }, 900);
+        muteBeep(1000);
         sr.startListening(i);
     }
 
