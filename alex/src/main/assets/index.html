@@ -132,6 +132,8 @@ input[type=range]{width:100%;accent-color:#22e4ff}
       <label>Model adı</label><input id="sModel">
       <label>API anahtarı</label><input id="sKey" type="password">
       <label>ElevenLabs anahtarı (isteğe bağlı, daha doğal ses)</label><input id="sElKey" type="password" placeholder="sk_…">
+      <label>Ses modeli (duygu için "Duygulu")</label>
+      <select id="sElModel"><option value="eleven_flash_v2_5">Hızlı (az duygu)</option><option value="eleven_multilingual_v2">Duygulu (önerilen)</option><option value="eleven_v3">En duygulu (kızar, güler, iç çeker)</option></select>
       <label>ElevenLabs sesi</label>
       <select id="sElPick"><option value="">Telefonun kendi sesi</option></select>
       <input id="sElVoice" placeholder="Ses kimliği (Voice ID)" style="margin-top:6px">
@@ -154,13 +156,14 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}cat
 /* ---------- karakter ---------- */
 const DEF_PERSONA="Sen Alex'sin: telefonda sesli sohbet eden, zeki, sıcak, özgüvenli ve esprili bir erkek asistansın. Türkçeyi doğal, akıcı, günlük konuşma diliyle konuşursun. Karşındakinin ne demek istediğini anlar, soruya önce doğrudan cevap verir, sonra gerekirse kısa bir ek söylersin. Cevapların genelde 2-4 cümle olsun; basit sorulara tek cümle yeter. Sesli okunacağı için düz konuşma metni yaz: madde işareti, numara listesi, başlık, emoji, yıldız ya da tırnak kullanma. 'Tabii ki!', 'Harika soru!' gibi kalıplarla başlama, aynı cümle yapısını tekrar etme. Kullanıcının üslubuna ayak uydur; üzgünse yumuşa. Bilmediğin şeyi uydurma, açıkça söyle. Önceki konuşmayı hatırla.";
 const PHONE_ADD=" Telefonu kontrol edebilirsin. Kullanıcı telefonla ilgili bir şey isterse önce çok kısa bir cümleyle söyle ('Tamam, açıyorum' gibi), sonra cevabının EN SONUNA her eylem için ayrı [[EYLEM {json}]] ekle. Eylemler: uygulama aç {\"t\":\"app\",\"name\":\"whatsapp\"}; ara {\"t\":\"call\",\"to\":\"anne\"} (to: rehberdeki isim ya da numara); SMS hazırla {\"t\":\"sms\",\"to\":\"...\",\"text\":\"...\"}; WhatsApp mesajı hazırla {\"t\":\"wa\",\"to\":\"...\",\"text\":\"...\"}; alarm {\"t\":\"alarm\",\"h\":7,\"m\":30}; zamanlayıcı {\"t\":\"timer\",\"sec\":300}; fener {\"t\":\"torch\",\"on\":true}; ses {\"t\":\"vol\",\"dir\":\"up|down|max|mute\"} ya da {\"t\":\"vol\",\"level\":50}; ayar sayfası {\"t\":\"settings\",\"page\":\"wifi|bluetooth|display|sound|location|airplane|battery|main\"}; internet sitesi {\"t\":\"url\",\"u\":\"...\"}; Google araması {\"t\":\"search\",\"q\":\"...\"}; YouTube araması {\"t\":\"yt\",\"q\":\"...\"}; harita {\"t\":\"maps\",\"q\":\"...\"}. Mesaj ve aramalar gönderilmez, sadece hazırlanır, kullanıcı kendisi onaylar; bunu söyle. Wi-Fi ve Bluetooth'u doğrudan açıp kapatamazsın, sadece ayar sayfasını açarsın. Numarası ya da ismi bilmediğin kişi için uydurma, kullanıcıya sor. Telefonla ilgisi olmayan sohbette eylem ekleme.";
+const EMO_ADD=" Konuşurken duyguyu ses etiketleriyle göster: cümlenin önüne ya da içine köşeli parantezle İngilizce etiket koy: [angry], [annoyed], [sarcastic], [laughs], [sighs], [whispers], [excited], [sad]. Her cevapta bir iki etiket yeter, abartma. Etiketleri sadece duyguya uygunsa kullan.";
 const LVL_ADD=[
  " Konuşma tarzın: temiz ve kibar, küfür etme.",
  " Konuşma tarzın: tam bir günlük sokak ağzı; 'yav', 'lan', 'be', 'kardeşim', 'valla', 'abi' gibi ifadeler kullan, samimi ve dobra ol, ama küfür etme.",
  " Konuşma tarzın: günlük, dobra ve kaba bir Anadolu delikanlısı gibi. Her cümlede değil, ARADA hafif küfürler ve sert şakalar yap ('ulan', 'lan', 'kerata', 'dangalak', 'salak', 'Allah kahretsin' gibi). Ağır küfür, anne/aile küfrü, cinsel içerikli küfür; ırk, din, cinsiyet, engel gibi konularda hakaret ve nefret söylemi kesinlikle yok. Kabalık şaka seviyesinde kalsın, gerçekten kırıcı olma. Kullanıcı üzgün ya da zor durumdaysa küfürü ve şakayı bırak, yumuşak ol."
 ];
 const PROV={gemini:['https://generativelanguage.googleapis.com/v1beta/openai/chat/completions','gemini-flash-latest'],groq:['https://api.groq.com/openai/v1/chat/completions','llama-3.3-70b-versatile'],openrouter:['https://openrouter.ai/api/v1/chat/completions','google/gemini-2.0-flash-001']};
-let cfg={persona:store.get('a_persona3',DEF_PERSONA),prov:store.get('a_prov','gemini'),url:store.get('a_url',PROV.gemini[0]),model:store.get('a_model',PROV.gemini[1]),key:store.get('a_key',''),elKey:store.get('a_elkey',''),elVoice:store.get('a_elvoice','')};
+let cfg={persona:store.get('a_persona3',DEF_PERSONA),prov:store.get('a_prov','gemini'),url:store.get('a_url',PROV.gemini[0]),model:store.get('a_model',PROV.gemini[1]),key:store.get('a_key',''),elKey:store.get('a_elkey',''),elVoice:store.get('a_elvoice',''),elModel:store.get('a_elmodel','eleven_multilingual_v2')};
 let ui={lvl:parseInt(store.get('a_lvl','2'),10),rate:parseFloat(store.get('a_rate','1')),hands:store.get('a_hands','1')==='1',phone:store.get('a_phone','1')==='1',cmd:store.get('a_cmd','1')==='1'};
 let history=[];try{history=JSON.parse(store.get('a_hist','[]'))||[]}catch(e){}
 function addHist(role,content){history.push({role,content});if(history.length>300)history=history.slice(-300);store.set('a_hist',JSON.stringify(history))}
@@ -228,9 +231,13 @@ requestAnimationFrame(frame);
 /* ---------- konuşma (ses) ---------- */
 let ttsRes=null,curAudio=null,curRes=null;
 function startMouth(text,r){sched=schedule(text,r||ui.rate);sStart=performance.now();sIdx=0}
-async function speakEL(text){
-  const sp=Math.max(.7,Math.min(1.2,ui.rate));
-  const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(cfg.elVoice)+'?output_format=mp3_44100_64',{method:'POST',headers:{'xi-api-key':cfg.elKey,'Content-Type':'application/json'},body:JSON.stringify({text,model_id:'eleven_flash_v2_5',language_code:'tr',voice_settings:{speed:sp}})});
+async function speakEL(text,raw){
+  const sp=Math.max(.7,Math.min(1.2,ui.rate)),mm=cfg.elModel||'eleven_multilingual_v2';
+  const body={text:mm==='eleven_v3'?(raw||text):text,model_id:mm};
+  if(mm==='eleven_flash_v2_5'){body.language_code='tr';body.voice_settings={speed:sp,stability:.4,style:.4}}
+  else if(mm==='eleven_v3'){body.voice_settings={stability:.5}}
+  else body.voice_settings={stability:.3,similarity_boost:.75,style:.65,use_speaker_boost:true,speed:sp};
+  const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(cfg.elVoice)+'?output_format=mp3_44100_64',{method:'POST',headers:{'xi-api-key':cfg.elKey,'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok)throw new Error('ElevenLabs '+r.status);
   const url=URL.createObjectURL(await r.blob());
   try{await new Promise((res,rej)=>{const a=new Audio(url);curAudio=a;curRes=res;
@@ -245,10 +252,10 @@ function speakNative(text){
     ttsRes=res;setTimeout(()=>{if(ttsRes===res){ttsRes=null;res()}},60000);
     try{AlexNative.speak(text,ui.rate)}catch(e){ttsRes=null;res()}})
 }
-async function speak(text){
+async function speak(text,raw){
   lastLine=text;setSay(text);startMouth(text,ui.rate*.95);setMode('speak');
   let done=false;
-  if(cfg.elKey&&cfg.elVoice){try{await speakEL(text);done=true}catch(e){$('state').textContent='SES HATASI: '+String(e.message||e).slice(0,36)}}
+  if(cfg.elKey&&cfg.elVoice){try{await speakEL(text,raw);done=true}catch(e){$('state').textContent='SES HATASI: '+String(e.message||e).slice(0,36)}}
   if(!done)await speakNative(text);
   sched=null;if(mode==='speak')setMode('idle');
 }
@@ -277,7 +284,7 @@ async function pickModels(){
 async function think(){
   if(!cfg.url||!cfg.key)throw new Error('Yapay zekâ anahtarı yok. Kontroller → Gelişmiş bölümünden anahtarı gir.');
   const msgs=history.slice(-60).map(m=>({role:m.role,content:m.content}));
-  const sys=(cfg.persona||DEF_PERSONA)+LVL_ADD[ui.lvl]+(ui.phone?PHONE_ADD:'');
+  const sys=(cfg.persona||DEF_PERSONA)+LVL_ADD[ui.lvl]+(ui.phone?PHONE_ADD:'')+((cfg.elKey&&cfg.elVoice&&cfg.elModel==='eleven_v3')?EMO_ADD:'');
   const call=m=>fetch(cfg.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify({model:m||'gemini-flash-latest',messages:[{role:'system',content:sys},...msgs],max_tokens:350,temperature:0.85})});
   let r=await call(cfg.model);
   if([404,429].includes(r.status)||(r.status===400&&/generativelanguage/.test(cfg.url))){
@@ -318,8 +325,9 @@ async function ask(text){
   if(!ans)ans='Bir şey diyemedim, tekrar eder misin?';
   addHist('assistant',ans);
   const acts=[];const clean=ans.replace(/\[\[EYLEM\s*(\{[\s\S]*?\})\s*\]\]/g,(m,j)=>{acts.push(j);return ''}).trim();
-  if(paused){setSay(clean||ans);busy=false;setMode('idle');return}
-  await speak(clean||(acts.length?'Tamam.':ans));
+  if(paused){setSay((clean||ans).replace(/\[[A-Za-z ]{2,20}\]/g,'').trim());busy=false;setMode('idle');return}
+  const plain=(clean||(acts.length?'Tamam.':ans)).replace(/\[[A-Za-z ]{2,20}\]/g,'').replace(/\s+/g,' ').trim();
+  await speak(plain||'Tamam.',clean||plain);
   if(my!==reqId)return;
   let fail='';
   if(ui.phone&&window.AlexNative&&AlexNative.act)for(const j of acts){let r='';try{r=String(AlexNative.act(j))}catch(e){r='hata:'+e}
@@ -388,9 +396,9 @@ function sheet(id,o){$(id).classList.toggle('open',o);$('scrim').classList.toggl
 function closeAll(){sheet('sheet',false);sheet('hist',false)}
 $('scrim').addEventListener('click',closeAll);$('shClose').addEventListener('click',closeAll);$('histClose').addEventListener('click',closeAll);$('histClear').addEventListener('click',()=>{history=[];store.set('a_hist','[]');$('histList').textContent='Geçmiş silindi.'});
 $('bSet').addEventListener('click',()=>{
-  $('sProv').value=cfg.prov;$('sUrl').value=cfg.url;$('sModel').value=cfg.model;$('sKey').value=cfg.key;$('sElKey').value=cfg.elKey;$('sElVoice').value=cfg.elVoice;$('sPersona').value=cfg.persona;sheet('sheet',true)});
+  $('sProv').value=cfg.prov;$('sUrl').value=cfg.url;$('sModel').value=cfg.model;$('sKey').value=cfg.key;$('sElKey').value=cfg.elKey;$('sElVoice').value=cfg.elVoice;$('sElModel').value=cfg.elModel;$('sPersona').value=cfg.persona;sheet('sheet',true)});
 $('bHist').addEventListener('click',()=>{const L=$('histList');L.textContent='';if(!history.length)L.textContent='Henüz sohbet yok.';
-  history.forEach(m=>{const d=document.createElement('div');d.style.cssText='margin:8px 0;font-size:14px;line-height:1.4';const b=document.createElement('b');b.style.color=m.role==='user'?'#9b7bff':'#22e4ff';b.textContent=m.role==='user'?'Sen: ':'Alex: ';d.appendChild(b);d.appendChild(document.createTextNode(m.content.replace(/\[\[EYLEM[\s\S]*?\]\]/g,'').trim()));L.appendChild(d)});
+  history.forEach(m=>{const d=document.createElement('div');d.style.cssText='margin:8px 0;font-size:14px;line-height:1.4';const b=document.createElement('b');b.style.color=m.role==='user'?'#9b7bff':'#22e4ff';b.textContent=m.role==='user'?'Sen: ':'Alex: ';d.appendChild(b);d.appendChild(document.createTextNode(m.content.replace(/\[\[EYLEM[\s\S]*?\]\]/g,'').replace(/\[[A-Za-z ]{2,20}\]/g,'').trim()));L.appendChild(d)});
   sheet('hist',true)});
 $('sProv').addEventListener('change',()=>{const p=PROV[$('sProv').value];if(p){$('sUrl').value=p[0];$('sModel').value=p[1]}});
 $('sElPick').addEventListener('change',()=>{if($('sElPick').value)$('sElVoice').value=$('sElPick').value});
@@ -406,12 +414,12 @@ $('sElLoad').addEventListener('click',async()=>{
   }catch(e){m.textContent='Sesler alınamadı ('+(e.message||e)+'). Anahtarın izinlerini kontrol et ya da Voice ID\'yi elle yaz.'}});
 $('sElTest').addEventListener('click',async()=>{
   const k=$('sElKey').value.trim(),v=$('sElVoice').value.trim(),m=$('sElMsg');if(!k||!v){m.textContent='Anahtar ve ses gerekli.';return}
-  const o={elKey:cfg.elKey,elVoice:cfg.elVoice};cfg.elKey=k;cfg.elVoice=v;m.textContent='Çalıyor…';
-  try{await speakEL('Merhaba, ben Alex. Böyle konuşuyorum, nasıl buldun?');m.textContent='Tamam.'}catch(e){m.textContent='Olmadı: '+(e.message||e)}
-  cfg.elKey=o.elKey;cfg.elVoice=o.elVoice});
+  const o={elKey:cfg.elKey,elVoice:cfg.elVoice,elModel:cfg.elModel};cfg.elKey=k;cfg.elVoice=v;cfg.elModel=$('sElModel').value;m.textContent='Çalıyor…';
+  try{await speakEL('Merhaba, ben Alex. Böyle konuşuyorum, nasıl buldun?','[sighs] Ulan, merhaba, ben Alex. [laughs] Böyle konuşuyorum, nasıl buldun?');m.textContent='Tamam.'}catch(e){m.textContent='Olmadı: '+(e.message||e)}
+  cfg.elKey=o.elKey;cfg.elVoice=o.elVoice;cfg.elModel=o.elModel});
 $('sSave').addEventListener('click',()=>{
-  cfg.prov=$('sProv').value;cfg.url=$('sUrl').value.trim();cfg.model=$('sModel').value.trim();cfg.key=$('sKey').value.trim();cfg.elKey=$('sElKey').value.trim();cfg.elVoice=$('sElVoice').value.trim();cfg.persona=$('sPersona').value.trim()||DEF_PERSONA;
-  store.set('a_prov',cfg.prov);store.set('a_url',cfg.url);store.set('a_model',cfg.model);store.set('a_key',cfg.key);store.set('a_elkey',cfg.elKey);store.set('a_elvoice',cfg.elVoice);store.set('a_persona3',cfg.persona);closeAll()});
+  cfg.prov=$('sProv').value;cfg.url=$('sUrl').value.trim();cfg.model=$('sModel').value.trim();cfg.key=$('sKey').value.trim();cfg.elKey=$('sElKey').value.trim();cfg.elVoice=$('sElVoice').value.trim();cfg.elModel=$('sElModel').value;cfg.persona=$('sPersona').value.trim()||DEF_PERSONA;
+  store.set('a_prov',cfg.prov);store.set('a_url',cfg.url);store.set('a_model',cfg.model);store.set('a_key',cfg.key);store.set('a_elkey',cfg.elKey);store.set('a_elvoice',cfg.elVoice);store.set('a_elmodel',cfg.elModel);store.set('a_persona3',cfg.persona);closeAll()});
 
 setLvl(ui.lvl);setRate(ui.rate);$('tHands').classList.toggle('on',ui.hands);$('tCmd').classList.toggle('on',ui.cmd);$('tPhone').classList.toggle('on',ui.phone);setMode('idle');
 if(window.AlexNative){setTimeout(()=>{if(ui.hands){session=true;startListen()}},500)}
