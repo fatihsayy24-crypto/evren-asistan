@@ -112,7 +112,7 @@ input[type=range]{width:100%;accent-color:#22e4ff}
 
   <div class="scrim" id="scrim"></div>
 
-  <div class="sheet" id="hist"><h3>Sohbet geçmişi</h3><div id="histList"></div><button class="big" id="histClose">Kapat</button></div>
+  <div class="sheet" id="hist"><h3>Sohbet geçmişi</h3><div id="histList"></div><button class="big" id="histClear" style="background:#16204d;color:#cfe">Geçmişi sil</button><button class="big" id="histClose">Kapat</button></div>
 
   <div class="sheet" id="sheet">
     <h3>Kontroller — her şey sende</h3>
@@ -161,7 +161,7 @@ const PROV={gemini:['https://generativelanguage.googleapis.com/v1beta/openai/cha
 let cfg={persona:store.get('a_persona3',DEF_PERSONA),prov:store.get('a_prov','gemini'),url:store.get('a_url',PROV.gemini[0]),model:store.get('a_model',PROV.gemini[1]),key:store.get('a_key',''),elKey:store.get('a_elkey',''),elVoice:store.get('a_elvoice','')};
 let ui={lvl:parseInt(store.get('a_lvl','2'),10),rate:parseFloat(store.get('a_rate','1')),hands:store.get('a_hands','1')==='1',cmd:store.get('a_cmd','1')==='1'};
 let history=[];try{history=JSON.parse(store.get('a_hist','[]'))||[]}catch(e){}
-function addHist(role,content){history.push({role,content});if(history.length>40)history=history.slice(-40);store.set('a_hist',JSON.stringify(history))}
+function addHist(role,content){history.push({role,content});if(history.length>300)history=history.slice(-300);store.set('a_hist',JSON.stringify(history))}
 
 /* ---------- sakal ---------- */
 (function(){const g=$('beard');let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;let h='';
@@ -273,7 +273,7 @@ async function pickModel(){
 }
 async function think(){
   if(!cfg.url||!cfg.key)throw new Error('Yapay zekâ anahtarı yok. Kontroller → Gelişmiş bölümünden anahtarı gir.');
-  const msgs=history.slice(-16).map(m=>({role:m.role,content:m.content}));
+  const msgs=history.slice(-60).map(m=>({role:m.role,content:m.content}));
   const sys=(cfg.persona||DEF_PERSONA)+LVL_ADD[ui.lvl];
   const call=m=>fetch(cfg.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify({model:m||'gemini-flash-latest',messages:[{role:'system',content:sys},...msgs],max_tokens:350,temperature:0.85})});
   let r=await call(cfg.model);
@@ -372,7 +372,7 @@ $('txt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$
 /* ---------- paneller ---------- */
 function sheet(id,o){$(id).classList.toggle('open',o);$('scrim').classList.toggle('on',o)}
 function closeAll(){sheet('sheet',false);sheet('hist',false)}
-$('scrim').addEventListener('click',closeAll);$('shClose').addEventListener('click',closeAll);$('histClose').addEventListener('click',closeAll);
+$('scrim').addEventListener('click',closeAll);$('shClose').addEventListener('click',closeAll);$('histClose').addEventListener('click',closeAll);$('histClear').addEventListener('click',()=>{history=[];store.set('a_hist','[]');$('histList').textContent='Geçmiş silindi.'});
 $('bSet').addEventListener('click',()=>{
   $('sProv').value=cfg.prov;$('sUrl').value=cfg.url;$('sModel').value=cfg.model;$('sKey').value=cfg.key;$('sElKey').value=cfg.elKey;$('sElVoice').value=cfg.elVoice;$('sPersona').value=cfg.persona;sheet('sheet',true)});
 $('bHist').addEventListener('click',()=>{const L=$('histList');L.textContent='';if(!history.length)L.textContent='Henüz sohbet yok.';
