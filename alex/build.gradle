@@ -6,9 +6,17 @@ android {
         applicationId 'tr.fatihsay.alex'
         minSdk 24
         targetSdk 34
-        versionCode 22
-        versionName '3.1'
+        versionCode 23
+        versionName '3.2'
     }
-    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.debug } }
+    signingConfigs {
+        alex {
+            storeFile file('alex.keystore')
+            storePassword 'alexfatih2026'
+            keyAlias 'alex'
+            keyPassword 'alexfatih2026'
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.alex } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
