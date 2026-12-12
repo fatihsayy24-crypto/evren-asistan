@@ -402,12 +402,14 @@ async function pickModels(){
 }
 async function llm(extra,allowSearch){
   if(!cfg.url||!cfg.key)throw new Error('Yapay zekâ anahtarı yok. Kontroller → Gelişmiş bölümünden anahtarı gir.');
-  const msgs=history.slice(-60).map(m=>({role:m.role,content:m.content}));
-  if(extra)msgs.push({role:'user',content:extra});
+  const mk=n=>{const a=history.slice(-n).map(m=>({role:m.role,content:String(m.content).slice(0,700)}));if(extra)a.push({role:'user',content:String(extra).slice(0,2800)});return a};
+  let msgs=mk(20),maxTok=1000;
   const nowTxt=new Date().toLocaleString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const sys=(cfg.persona||DEF_PERSONA)+' Şu an telefonun saati ve tarihi: '+nowTxt+' (Türkiye saati). Saat, gün ya da tarih sorulursa sadece bunu kullan, kendin uydurma.'+LVL_ADD[ui.lvl]+(ui.phone?PHONE_ADD:'')+((cfg.elKey&&cfg.elVoice&&cfg.elModel==='eleven_v3')?EMO_ADD:'')+(LANG_ADD[ui.lang]||'')+((allowSearch&&ui.search)?SEARCH_ADD:'');
-  const call=m=>fetch(cfg.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify({model:m||'gemini-flash-latest',messages:[{role:'system',content:sys},...msgs],max_tokens:1500,temperature:0.85})});
+  const call=m=>fetch(cfg.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify({model:m||'gemini-flash-latest',messages:[{role:'system',content:sys},...msgs],max_tokens:maxTok,temperature:0.85})});
   let r=await call(cfg.model);
+  if(r.status===400||r.status===413){let d0='';try{d0=await r.clone().text()}catch(e){}
+    if(/reduce|length|too large|too long|context|tokens/i.test(d0)){msgs=mk(4);maxTok=500;r=await call(cfg.model)}}
   if([404,429].includes(r.status)||(r.status===400&&/generativelanguage/.test(cfg.url))){
     const tried=new Set([cfg.model]);const list=(await pickModels()).filter(m=>!tried.has(m)).slice(0,5);
     for(const m of list){const r2=await call(m);if(r2.ok){cfg.model=m;store.set('a_model',m);r=r2;break}r=r2;if(![404,429,400].includes(r2.status))break}
