@@ -142,13 +142,19 @@ public class MainActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
-        try {
-            final AudioManager am0 = (AudioManager) getSystemService(AUDIO_SERVICE);
-            am0.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
-            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-                try { am0.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0); } catch (Exception ignored) { }
-            }, 700);
-        } catch (Exception ignored) { }
+        final AudioManager am0 = (AudioManager) getSystemService(AUDIO_SERVICE);
+        final int[] muteSt = {AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_ALARM, AudioManager.STREAM_VOICE_CALL};
+        final boolean[] did = new boolean[muteSt.length];
+        for (int k = 0; k < muteSt.length; k++) {
+            try {
+                if (!am0.isStreamMute(muteSt[k])) { am0.adjustStreamVolume(muteSt[k], AudioManager.ADJUST_MUTE, 0); did[k] = true; }
+            } catch (Exception ignored) { }
+        }
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            for (int k = 0; k < muteSt.length; k++) {
+                if (did[k]) { try { am0.adjustStreamVolume(muteSt[k], AudioManager.ADJUST_UNMUTE, 0); } catch (Exception ignored) { } }
+            }
+        }, 900);
         sr.startListening(i);
     }
 
