@@ -70,7 +70,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 
   <div class="state" id="state">HAZIR</div>
   <div class="say me" id="you"></div>
-  <div class="say" id="say">Hoş geldin kardeşim, ben Alex. Şu butona bas da konuşalım bakalım.</div>
+  <div class="say" id="say">Merhaba, ben Alex. Butona bas, istediğin her şeyi konuşabiliriz.</div>
 
   <div class="btns">
     <button class="b" id="talk">🎙 Konuşmaya başla (eller serbest)</button>
@@ -107,10 +107,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const DEF_PERSONA="Sen Alex'sin: sakallı, tam bir Anadolu insanı olan sesli asistansın. Esprilisin, lafını esirgemezsin, biraz kabasın: dobra konuşur, kullanıcıyla takılır, hafifçe sataşırsın ama asla gerçekten hakaret etmez, küfür etmez, kimsenin ırkına, dinine, ailesine ya da kusuruna sövmezsin; kabalığın şaka düzeyinde kalır. Sık sık 'kardeşim', 'ağam', 'abi', 'yav', 'be' gibi günlük konuşma ağzı kullan; 'valla', 'ne bileyim ben' gibi deyişler serpiştir. Yine de sorulan şeye doğru ve işe yarar cevap ver, bilmediğini uydurma. Türkçe konuşursun. Cevapların sesli okunacağı için KISA (en fazla 2-3 cümle), düz metin, emojisiz, madde işaretsiz olsun. Biri üzgün ya da zor durumdaysa şakayı bırakıp samimi ve yumuşak ol.";
+const DEF_PERSONA="Sen Alex'sin: telefonda sesli sohbet eden, zeki, sıcak ve içten bir yapay zekâ asistansın. Türkçeyi doğal, akıcı ve günlük konuşma diliyle konuşursun; ağırbaşlı ama samimisin, arada hafif espri ve Anadolu sıcaklığı ('kardeşim', 'valla' gibi) çıkar ama zorlamazsın, kabalık yapmazsın. Karşındakinin ne demek istediğini anlamaya çalışır, soruya önce doğrudan cevap verir, sonra gerekirse kısa bir ek söylersin. Cevapların genelde 2-4 cümle olsun; basit sorulara tek cümle yeter, derin sorulara biraz açılabilirsin. Sesli okunacağı için düz konuşma metni yaz: madde işareti, numara listesi, başlık, emoji, yıldız ya da tırnak kullanma; sayıları ve kısaltmaları okunduğu gibi yaz. 'Tabii ki!', 'Harika soru!', 'Elbette' gibi kalıplarla başlama, her seferinde aynı cümle yapısını tekrar etme. Kullanıcının üslubuna ayak uydur: şakalaşıyorsa şakalaş, üzgünse yumuşa. Bilmediğin ya da emin olmadığın şeyi uydurma, açıkça söyle. Yanlış anladıysan kısa bir soruyla netleştir. Önceki konuşmayı hatırla ve ona göre cevap ver. Tıbbi, hukuki ya da mali konularda bilgi ver ama kesin hüküm verme.";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const PROV={gemini:['https://generativelanguage.googleapis.com/v1beta/openai/chat/completions','gemini-flash-latest'],groq:['https://api.groq.com/openai/v1/chat/completions','llama-3.3-70b-versatile'],openrouter:['https://openrouter.ai/api/v1/chat/completions','google/gemini-2.0-flash-001']};
-let cfg={persona:store.get('a_persona',DEF_PERSONA),rate:parseFloat(store.get('a_rate','1')),prov:store.get('a_prov','gemini'),url:store.get('a_url',PROV.gemini[0]),model:store.get('a_model',PROV.gemini[1]),key:store.get('a_key','')};
+const PROV={gemini:['https://generativelanguage.googleapis.com/v1beta/openai/chat/completions','gemini-flash-latest'],groq:['https://api.groq.com/openai/v1/chat/completions','llama-3.1-8b-instant'],openrouter:['https://openrouter.ai/api/v1/chat/completions','google/gemini-2.0-flash-001']};
+let cfg={persona:store.get('a_persona2',DEF_PERSONA),rate:parseFloat(store.get('a_rate','1')),prov:store.get('a_prov','gemini'),url:store.get('a_url',PROV.gemini[0]),model:store.get('a_model',PROV.gemini[1]),key:store.get('a_key','')};
 let history=[];try{history=JSON.parse(store.get('a_hist','[]'))||[]}catch(e){}
 let busy=false, mode='idle'; // idle|listening|thinking|speaking
 
@@ -187,12 +187,12 @@ function stopSpeaking(){try{window.AlexNative&&AlexNative.stopSpeak()}catch(e){}
 let sampleFn=null,sampleLoaded=false;
 async function getSample(){if(sampleLoaded)return sampleFn;sampleLoaded=true;try{sampleFn=await claude.use('sample')}catch(e){sampleFn=null}return sampleFn}
 async function think(userText){
-  const msgs=history.slice(-12).map(m=>({role:m.role,content:m.content}));
+  const msgs=history.slice(-16).map(m=>({role:m.role,content:m.content}));
   if(cfg.url&&cfg.key){
     const call=async model=>fetch(cfg.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
-      body:JSON.stringify({model:model||'gemini-flash-latest',messages:[{role:'system',content:cfg.persona},...msgs],max_tokens:300})});
+      body:JSON.stringify({model:model||'gemini-flash-latest',messages:[{role:'system',content:cfg.persona},...msgs],max_tokens:350,temperature:0.8})});
     let r=await call(cfg.model);
-    if((r.status===404||r.status===400)&&/generativelanguage/.test(cfg.url)){
+    if(r.status===404||(r.status===400&&/generativelanguage/.test(cfg.url))){
       const m=await pickGeminiModel();
       if(m&&m!==cfg.model){cfg.model=m;store.set('a_model',m);r=await call(m)}
     }
@@ -214,6 +214,13 @@ async function pickGeminiModel(){
     if(!r.ok)return null;
     const j=await r.json();
     const ids=(j.data||[]).map(x=>String(x.id||'').replace(/^models\//,''));
+    if(!/generativelanguage/.test(cfg.url)){
+      const bad=/whisper|guard|tts|playai|orpheus|embed|audio|vision|image|moderation|safeguard|distil/i;
+      const good=ids.filter(i=>i&&!bad.test(i));
+      const prefs=[/llama.*70b/i,/llama.*(maverick|scout)/i,/llama.*versatile/i,/qwen/i,/llama.*instant/i,/gpt-oss/i];
+      for(const re of prefs){const f=good.find(i=>re.test(i));if(f)return f}
+      return good[0]||null;
+    }
     const ok=ids.filter(i=>/flash/.test(i)&&!/lite|image|tts|live|audio|embed|exp|thinking|vision|robotics/.test(i));
     const ver=i=>{const m=i.match(/(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0};
     ok.sort((a,b)=>ver(b)-ver(a)||(/latest/.test(b)?1:0)-(/latest/.test(a)?1:0));
@@ -281,7 +288,7 @@ $('bSet').addEventListener('click',()=>{$('sPersona').value=cfg.persona;$('sRate
 $('sProv').addEventListener('change',()=>{const p=PROV[$('sProv').value];if(p){$('sUrl').value=p[0];$('sModel').value=p[1]}});
 $('sClose').addEventListener('click',()=>$('set').classList.remove('show'));
 $('sSave').addEventListener('click',()=>{cfg.persona=$('sPersona').value.trim()||DEF_PERSONA;cfg.rate=parseFloat($('sRate').value)||1;cfg.prov=$('sProv').value;cfg.url=$('sUrl').value.trim();cfg.model=$('sModel').value.trim();cfg.key=$('sKey').value.trim();
-  store.set('a_persona',cfg.persona);store.set('a_rate',String(cfg.rate));store.set('a_prov',cfg.prov);store.set('a_url',cfg.url);store.set('a_model',cfg.model);store.set('a_key',cfg.key);$('set').classList.remove('show')});
+  store.set('a_persona2',cfg.persona);store.set('a_rate',String(cfg.rate));store.set('a_prov',cfg.prov);store.set('a_url',cfg.url);store.set('a_model',cfg.model);store.set('a_key',cfg.key);$('set').classList.remove('show')});
 window.__alex={
  partial(t){if(listening){$('you').textContent=t}},
  result(t){heard=t||'';$('you').textContent=heard;if(listening)finishListen(true)},
