@@ -411,7 +411,8 @@ async function ask(text){
   if(my!==reqId)return;
   if(!ans)ans='Bir şey diyemedim, tekrar eder misin?';
   addHist('assistant',ans);
-  const acts=[];const clean=ans.replace(/\[\[EYLEM\s*(\{[\s\S]*?\})\s*\]\]/g,(m,j)=>{acts.push(j);return ''}).trim();
+  const KNOWN=['app','call','sms','wa','alarm','timer','torch','vol','settings','url','search','yt','maps'];
+  const acts=[];const clean=ans.replace(/\[\[\s*EYLEM\s*:?\s*(\{[\s\S]*?\})\s*\]\]/gi,(m,j)=>{try{const o=JSON.parse(j);if(o&&KNOWN.includes(o.t))acts.push(j)}catch(e){}return ''}).replace(/\[\[[^\]]*\]\]/g,'').trim();
   if(paused){setSay((clean||ans).replace(/\[[A-Za-z ]{2,20}\]/g,'').trim());busy=false;setMode('idle');return}
   const plain=(clean||(acts.length?'Tamam.':ans)).replace(/\[[A-Za-z ]{2,20}\]/g,'').replace(/\s+/g,' ').trim();
   await speak(plain||'Tamam.',clean||plain);
@@ -419,7 +420,7 @@ async function ask(text){
   let fail='';
   if(ui.phone&&window.AlexNative&&AlexNative.act)for(const j of acts){let r='';try{r=String(AlexNative.act(j))}catch(e){r='hata:'+e}
     if(r==='!izin'){fail='Rehber izni lazım, izin istedim. Verince tekrar söyle.';break}
-    if(r.indexOf('hata:')===0){fail='Yapamadım: '+r.slice(5);break}}
+    if(r.indexOf('hata:')===0&&r.indexOf('bilinmeyen')<0){fail='Yapamadım: '+r.slice(5);break}}
   if(fail){await speak(fail);if(my!==reqId)return}
   busy=false;afterTurn();
 }
