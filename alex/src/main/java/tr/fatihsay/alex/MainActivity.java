@@ -28,7 +28,16 @@ import android.media.AudioManager;
 import android.provider.AlarmClock;
 import android.provider.ContactsContract;
 import android.provider.Settings;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.json.JSONArray;
 import java.util.ArrayList;
 import java.util.Locale;
 import org.json.JSONObject;
@@ -177,6 +186,79 @@ public class MainActivity extends Activity {
         return best;
     }
 
+
+    private String http(String u) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+        c.setConnectTimeout(6000);
+        c.setReadTimeout(8000);
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36");
+        c.setRequestProperty("Accept-Language", "tr-TR,tr;q=0.9,en;q=0.5");
+        InputStream in = c.getInputStream();
+        BufferedReader br = new BufferedReader(new InputStreamReader(in, "UTF-8"));
+        StringBuilder sb = new StringBuilder();
+        String line;
+        int n = 0;
+        while ((line = br.readLine()) != null && n < 600000) { sb.append(line).append('\n'); n += line.length(); }
+        br.close();
+        return sb.toString();
+    }
+
+    private String strip(String s) {
+        return s.replaceAll("<[^>]+>", "").replace("&amp;", "&").replace("&quot;", "\"").replace("&#x27;", "'").replace("&#39;", "'").replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">").replaceAll("\\s+", " ").trim();
+    }
+
+    private String doSearch(String q) {
+        final String[] part = new String[]{"", "", ""};
+        String e0;
+        try { e0 = URLEncoder.encode(q, "UTF-8"); } catch (Exception e) { return ""; }
+        final String enc = e0;
+        Thread t1 = new Thread(() -> {
+            try {
+                String h = http("https://html.duckduckgo.com/html/?kl=tr-tr&q=" + enc);
+                Matcher a = Pattern.compile("class=\"result__a\"[^>]*>(.*?)</a>", Pattern.DOTALL).matcher(h);
+                Matcher b = Pattern.compile("class=\"result__snippet\"[^>]*>(.*?)</a>", Pattern.DOTALL).matcher(h);
+                StringBuilder sb = new StringBuilder();
+                int i = 0;
+                while (a.find() && i < 6) {
+                    String title = strip(a.group(1));
+                    String snip = b.find() ? strip(b.group(1)) : "";
+                    sb.append(++i).append(". ").append(title).append(snip.isEmpty() ? "" : " — " + snip).append('\n');
+                }
+                part[0] = sb.toString();
+            } catch (Exception ignored) { }
+        });
+        Thread t2 = new Thread(() -> {
+            try {
+                String j = http("https://tr.wikipedia.org/w/api.php?action=query&list=search&srlimit=3&format=json&utf8=1&srsearch=" + enc);
+                JSONArray arr = new JSONObject(j).getJSONObject("query").getJSONArray("search");
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.getJSONObject(i);
+                    sb.append("- ").append(o.getString("title")).append(" — ").append(strip(o.getString("snippet"))).append('\n');
+                }
+                part[1] = sb.toString();
+            } catch (Exception ignored) { }
+        });
+        Thread t3 = new Thread(() -> {
+            try {
+                String x = http("https://news.google.com/rss/search?hl=tr&gl=TR&ceid=TR:tr&q=" + enc);
+                Matcher m = Pattern.compile("<item>.*?<title>(.*?)</title>.*?<pubDate>(.*?)</pubDate>", Pattern.DOTALL).matcher(x);
+                StringBuilder sb = new StringBuilder();
+                int i = 0;
+                while (m.find() && i < 5) { sb.append("- ").append(strip(m.group(1))).append(" (").append(m.group(2).trim()).append(")\n"); i++; }
+                part[2] = sb.toString();
+            } catch (Exception ignored) { }
+        });
+        t1.start(); t2.start(); t3.start();
+        try { t1.join(9000); t2.join(9000); t3.join(9000); } catch (InterruptedException ignored) { }
+        StringBuilder out = new StringBuilder();
+        if (!part[0].isEmpty()) out.append("Web sonuçları:\n").append(part[0]);
+        if (!part[2].isEmpty()) out.append("Haberler (tarihli):\n").append(part[2]);
+        if (!part[1].isEmpty()) out.append("Vikipedi:\n").append(part[1]);
+        String r = out.toString();
+        return r.length() > 3000 ? r.substring(0, 3000) : r;
+    }
+
     private class Bridge {
         @JavascriptInterface public void startListen() { runOnUiThread(() -> beginListen()); }
         @JavascriptInterface public void stopListen() { runOnUiThread(() -> { recognizing = false; if (sr != null) sr.cancel(); }); }
@@ -276,6 +358,14 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void night(boolean on) {
             runOnUiThread(() -> { WindowManager.LayoutParams lp = getWindow().getAttributes(); lp.screenBrightness = on ? 0.04f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE; getWindow().setAttributes(lp); });
+        }
+        @JavascriptInterface public void searchAsync(final String id, final String q) {
+            new Thread(() -> {
+                String out = "";
+                try { out = doSearch(q); } catch (Exception ignored) { }
+                final String o = out;
+                runOnUiThread(() -> js("window.__alex&&window.__alex.searchDone(" + JSONObject.quote(id) + "," + JSONObject.quote(o) + ")"));
+            }).start();
         }
         @JavascriptInterface public void quit() { runOnUiThread(() -> finishAndRemoveTask()); }
         @JavascriptInterface public void stopSpeak() { runOnUiThread(() -> { if (tts != null) tts.stop(); }); }
