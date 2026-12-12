@@ -231,20 +231,42 @@ requestAnimationFrame(frame);
 /* ---------- konuşma (ses) ---------- */
 let ttsRes=null,curAudio=null,curRes=null;
 function startMouth(text,r){sched=schedule(text,r||ui.rate);sStart=performance.now();sIdx=0}
-async function speakEL(text,raw){
+let elTok=0;
+const TAGRE=/\[[A-Za-z ]{2,20}\]/g;
+function splitChunks(t){
+  const parts=t.split(/(?<=[.!?…])\s+/).filter(Boolean),out=[];
+  for(const p of parts){if(out.length&&out[out.length-1].length<30)out[out.length-1]+=' '+p;else out.push(p)}
+  while(out.length>4){const l=out.pop();out[out.length-1]+=' '+l}
+  return out.length?out:[t]}
+async function elFetch(text){
   const sp=Math.max(.7,Math.min(1.2,ui.rate)),mm=cfg.elModel||'eleven_multilingual_v2';
-  const body={text:mm==='eleven_v3'?(raw||text):text,model_id:mm};
+  const body={text,model_id:mm};
   if(mm==='eleven_flash_v2_5'){body.language_code='tr';body.voice_settings={speed:sp,stability:.4,style:.4}}
   else if(mm==='eleven_v3'){body.voice_settings={stability:.5}}
   else body.voice_settings={stability:.3,similarity_boost:.75,style:.65,use_speaker_boost:true,speed:sp};
   const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(cfg.elVoice)+'?output_format=mp3_44100_64',{method:'POST',headers:{'xi-api-key':cfg.elKey,'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok)throw new Error('ElevenLabs '+r.status);
-  const url=URL.createObjectURL(await r.blob());
-  try{await new Promise((res,rej)=>{const a=new Audio(url);curAudio=a;curRes=res;
-    a.onloadedmetadata=()=>{if(isFinite(a.duration)&&a.duration>0){const base=schedule(text,1).end;startMouth(text,base/(a.duration*1000))}};
+  return URL.createObjectURL(await r.blob())
+}
+function playUrl(url,plain,onStart){
+  return new Promise((res,rej)=>{const a=new Audio(url);curAudio=a;curRes=res;
+    a.onloadedmetadata=()=>{if(isFinite(a.duration)&&a.duration>0){const base=schedule(plain,1).end;startMouth(plain,base/(a.duration*1000))}};
+    a.onplaying=()=>{if(onStart){const f=onStart;onStart=null;f()}};
     a.onended=()=>{curAudio=null;curRes=null;res()};a.onerror=()=>{curAudio=null;curRes=null;rej(new Error('ses çalınamadı'))};
-    a.play().catch(e=>{curAudio=null;curRes=null;rej(e)})})}
-  finally{URL.revokeObjectURL(url)}
+    a.play().catch(e=>{curAudio=null;curRes=null;rej(e)})})
+}
+async function speakEL(text,raw,onStart){
+  const tok=++elTok,mm=cfg.elModel||'eleven_multilingual_v2';
+  const chunks=splitChunks(mm==='eleven_v3'?(raw||text):text);
+  const jobs=chunks.map(c=>{const p=elFetch(c);p.catch(()=>{});return p});
+  for(let i=0;i<jobs.length;i++){
+    let url;
+    try{url=await jobs[i]}catch(e){if(i===0)throw e;break}
+    if(tok!==elTok){URL.revokeObjectURL(url);break}
+    try{await playUrl(url,chunks[i].replace(TAGRE,'').replace(/\s+/g,' ').trim()||'a',i===0?onStart:null)}
+    finally{URL.revokeObjectURL(url)}
+    if(tok!==elTok)break;
+  }
 }
 function speakNative(text){
   return new Promise(res=>{
@@ -253,13 +275,18 @@ function speakNative(text){
     try{AlexNative.speak(text,ui.rate)}catch(e){ttsRes=null;res()}})
 }
 async function speak(text,raw){
-  lastLine=text;setSay(text);startMouth(text,ui.rate*.95);setMode('speak');
-  let done=false;
-  if(cfg.elKey&&cfg.elVoice){try{await speakEL(text,raw);done=true}catch(e){$('state').textContent='SES HATASI: '+String(e.message||e).slice(0,36)}}
-  if(!done)await speakNative(text);
-  sched=null;if(mode==='speak')setMode('idle');
+  lastLine=text;let done=false,errLabel='';
+  const useEL=!!(cfg.elKey&&cfg.elVoice);
+  if(useEL){
+    setMode('think','SES HAZIRLANIYOR');
+    try{await speakEL(text,raw,()=>{setSay(text);setMode('speak')});done=true}
+    catch(e){errLabel='SES HATASI: '+String(e.message||e).slice(0,36)}
+  }
+  if(!done){setSay(text);startMouth(text,ui.rate*.95);setMode('speak',errLabel||undefined);await speakNative(text)}
+  sched=null;if(mode==='speak'||mode==='think')setMode('idle');
 }
 function stopSpeaking(){
+  elTok++;
   try{window.AlexNative&&AlexNative.stopSpeak()}catch(e){}
   if(curAudio){try{curAudio.pause()}catch(e){}const r=curRes;curAudio=null;curRes=null;if(r)r()}
   if(ttsRes){const r=ttsRes;ttsRes=null;r()}
