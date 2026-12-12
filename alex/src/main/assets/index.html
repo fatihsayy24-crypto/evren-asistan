@@ -441,11 +441,18 @@ async function think(forceQ){
 
 /* ---------- akış ---------- */
 function nativeStopListen(){try{window.AlexNative&&AlexNative.stopListen()}catch(e){}}
+let _ac=null;
+function chime(up){try{_ac=_ac||new (window.AudioContext||window.webkitAudioContext)();const a=_ac,t=a.currentTime;
+  const f=up?[660,990,1320]:[1100,740,520];
+  f.forEach((fr,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=fr;
+    g.gain.setValueAtTime(0,t+i*.07);g.gain.linearRampToValueAtTime(.16,t+i*.07+.015);g.gain.exponentialRampToValueAtTime(.001,t+i*.07+.22);
+    o.connect(g);g.connect(a.destination);o.start(t+i*.07);o.stop(t+i*.07+.25)})}catch(e){}}
 function startListen(){
   if(muted||paused||listening||busy)return;
   heard='';$('you').textContent='';
   if(!window.AlexNative){setSay('Bu ortamda mikrofon yok, aşağıdan yazarak konuşabilirsin.');session=false;setMode('idle');return}
   listening=true;setMode('listen');
+  chime(true);
   try{AlexNative.startListen()}catch(e){listening=false;setMode('idle')}
 }
 function afterTurn(){
