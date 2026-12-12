@@ -259,19 +259,20 @@ function stopSpeaking(){
 }
 
 /* ---------- beyin ---------- */
-async function pickModel(){
+async function pickModels(){
   try{
     const base=cfg.url.replace(/\/chat\/completions.*$/,'');
-    const r=await fetch(base+'/models',{headers:{'Authorization':'Bearer '+cfg.key}});if(!r.ok)return null;
-    const j=await r.json();const ids=(j.data||[]).map(x=>String(x.id||'').replace(/^models\//,''));
+    const r=await fetch(base+'/models',{headers:{'Authorization':'Bearer '+cfg.key}});if(!r.ok)return[];
+    const j=await r.json();const ids=(j.data||[]).map(x=>String(x.id||'').replace(/^models\//,'')).filter(Boolean);
     if(!/generativelanguage/.test(cfg.url)){
-      const bad=/whisper|guard|tts|playai|orpheus|embed|audio|vision|image|moderation|safeguard|distil/i;const good=ids.filter(i=>i&&!bad.test(i));
-      for(const re of [/llama.*70b/i,/llama.*(maverick|scout)/i,/llama.*versatile/i,/qwen/i,/llama.*instant/i,/gpt-oss/i]){const f=good.find(i=>re.test(i));if(f)return f}
-      return good[0]||null}
+      const bad=/whisper|guard|tts|playai|orpheus|embed|audio|vision|image|moderation|safeguard|distil/i;const good=ids.filter(i=>!bad.test(i));
+      const prefs=[/llama.*70b/i,/llama.*(maverick|scout)/i,/llama.*versatile/i,/gpt-oss.*120/i,/qwen/i,/llama.*instant/i,/gpt-oss/i];
+      const rank=i=>{const k=prefs.findIndex(re=>re.test(i));return k<0?99:k};
+      return good.slice().sort((x,y)=>rank(x)-rank(y))}
     const ok=ids.filter(i=>/flash/.test(i)&&!/lite|image|tts|live|audio|embed|exp|thinking|vision|robotics/.test(i));
     const ver=i=>{const m=i.match(/(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0};
-    ok.sort((a,b)=>ver(b)-ver(a)||(/latest/.test(b)?1:0)-(/latest/.test(a)?1:0));return ok[0]||null
-  }catch(e){return null}
+    return ok.sort((a,b)=>ver(b)-ver(a)||(/latest/.test(b)?1:0)-(/latest/.test(a)?1:0))
+  }catch(e){return[]}
 }
 async function think(){
   if(!cfg.url||!cfg.key)throw new Error('Yapay zekâ anahtarı yok. Kontroller → Gelişmiş bölümünden anahtarı gir.');
@@ -279,8 +280,13 @@ async function think(){
   const sys=(cfg.persona||DEF_PERSONA)+LVL_ADD[ui.lvl]+(ui.phone?PHONE_ADD:'');
   const call=m=>fetch(cfg.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify({model:m||'gemini-flash-latest',messages:[{role:'system',content:sys},...msgs],max_tokens:350,temperature:0.85})});
   let r=await call(cfg.model);
-  if(r.status===404||(r.status===400&&/generativelanguage/.test(cfg.url))){const m=await pickModel();if(m&&m!==cfg.model){cfg.model=m;store.set('a_model',m);r=await call(m)}}
-  if(!r.ok){let d='';try{d=(await r.text()).slice(0,140)}catch(e){}throw new Error('Adres hata verdi: '+r.status+(d?' — '+d:''))}
+  if([404,429].includes(r.status)||(r.status===400&&/generativelanguage/.test(cfg.url))){
+    const tried=new Set([cfg.model]);const list=(await pickModels()).filter(m=>!tried.has(m)).slice(0,5);
+    for(const m of list){const r2=await call(m);if(r2.ok){cfg.model=m;store.set('a_model',m);r=r2;break}r=r2;if(![404,429,400].includes(r2.status))break}
+  }
+  if(!r.ok){let d='';try{d=(await r.text()).slice(0,100)}catch(e){}
+    if(r.status===429)throw new Error('Şu an çok yoğun, limit doldu. Bir dakika sonra tekrar dene.');
+    throw new Error('Adres hata verdi: '+r.status+(d?' — '+d:''))}
   const j=await r.json();return(j.choices&&j.choices[0].message.content||'').trim()
 }
 
