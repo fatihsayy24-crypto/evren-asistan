@@ -30,6 +30,7 @@ public class MainActivity extends Activity {
     private TextToSpeech tts;
     private boolean ttsReady = false;
     private boolean wantListen = false;
+    private boolean recognizing = false;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -90,6 +91,8 @@ public class MainActivity extends Activity {
             js("window.__alex&&window.__alex.end(9)");
             return;
         }
+        if (recognizing) return;
+        recognizing = true;
         if (tts != null) tts.stop();
         if (sr == null) {
             sr = SpeechRecognizer.createSpeechRecognizer(this);
@@ -100,8 +103,9 @@ public class MainActivity extends Activity {
                 @Override public void onBufferReceived(byte[] b) {}
                 @Override public void onEndOfSpeech() {}
                 @Override public void onEvent(int t, Bundle b) {}
-                @Override public void onError(int code) { js("window.__alex&&window.__alex.end(" + code + ")"); }
+                @Override public void onError(int code) { recognizing = false; js("window.__alex&&window.__alex.end(" + code + ")"); }
                 @Override public void onResults(Bundle r) {
+                    recognizing = false;
                     ArrayList<String> l = r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                     String t = (l != null && !l.isEmpty()) ? l.get(0) : "";
                     js("window.__alex&&window.__alex.result(" + JSONObject.quote(t) + ")");
@@ -129,7 +133,7 @@ public class MainActivity extends Activity {
 
     private class Bridge {
         @JavascriptInterface public void startListen() { runOnUiThread(() -> beginListen()); }
-        @JavascriptInterface public void stopListen() { runOnUiThread(() -> { if (sr != null) sr.cancel(); }); }
+        @JavascriptInterface public void stopListen() { runOnUiThread(() -> { recognizing = false; if (sr != null) sr.cancel(); }); }
         @JavascriptInterface public void speak(String text, double rate) { runOnUiThread(() -> doSpeak(text, rate)); }
         @JavascriptInterface public void stopSpeak() { runOnUiThread(() -> { if (tts != null) tts.stop(); }); }
     }
@@ -145,6 +149,21 @@ public class MainActivity extends Activity {
             wantListen = false;
             js("window.__alex&&window.__alex.end(9)");
         }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        recognizing = false;
+        if (sr != null) sr.cancel();
+        if (tts != null) tts.stop();
+        js("window.__alex&&window.__alex.pause&&window.__alex.pause()");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        js("window.__alex&&window.__alex.resume&&window.__alex.resume()");
     }
 
     @Override

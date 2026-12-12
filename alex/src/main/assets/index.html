@@ -70,7 +70,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 
   <div class="state" id="state">HAZIR</div>
   <div class="say me" id="you"></div>
-  <div class="say" id="say">Merhaba, ben Alex. Butona bas, istediğin her şeyi konuşabiliriz.</div>
+  <div class="say" id="say">Merhaba, ben Alex. Seni dinliyorum, konuşabilirsin.</div>
 
   <div class="btns">
     <button class="b" id="talk">🎙 Konuşmaya başla (eller serbest)</button>
@@ -240,7 +240,7 @@ async function ask(text){
 }
 
 /* ---------- Dinleme (eller serbest) ---------- */
-let dict=null,dictLoaded=false,rec=null,heard='',listening=false,autoOn=false,silenceT=null;
+let dict=null,dictLoaded=false,rec=null,heard='',listening=false,autoOn=false,silenceT=null,paused=false;
 const SILENCE_MS=1500;
 function armSilence(){clearTimeout(silenceT);if(($('you').textContent||'').trim())silenceT=setTimeout(()=>finishListen(false),SILENCE_MS)}
 async function getDict(){if(dictLoaded)return dict;dictLoaded=true;try{dict=await claude.use('dictation');
@@ -249,7 +249,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 
 function uiAuto(on){autoOn=on;$('talk').style.display=on?'none':'';$('stop').style.display=on?'':'none'}
 async function startListen(){
-  if(busy||listening)return;
+  if(busy||listening||paused)return;
   stopSpeaking();heard='';$('you').textContent='';
   if(window.AlexNative){listening=true;setMode('listening');try{AlexNative.startListen()}catch(e){listening=false;setMode('idle')}return}
   const d=await getDict().catch(()=>null);
@@ -295,8 +295,11 @@ window.__alex={
  end(code){if(!listening&&code!==9)return;
   if(code===9){autoOn=false;uiAuto(false);listening=false;setMode('idle');setSay('Mikrofon izni verilmedi ya da telefonda konuşma tanıma yok. Ayarlar → Uygulamalar → Alex → İzinler → Mikrofon.');return}
   finishListen(true)},
- ttsDone(){if(ttsRes){const r=ttsRes;ttsRes=null;r()}}
+ ttsDone(){if(ttsRes){const r=ttsRes;ttsRes=null;r()}},
+ pause(){paused=true;if(autoOn){clearTimeout(silenceT);listening=false;try{AlexNative.stopListen()}catch(e){}stopSpeaking();if(!busy)setMode('idle')}},
+ resume(){paused=false;if(autoOn&&!listening&&!busy)startListen()}
 };
+if(window.AlexNative){setTimeout(()=>{uiAuto(true);startListen()},500)}
 if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}
 setMode('idle');
 })();
