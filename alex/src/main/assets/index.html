@@ -202,6 +202,26 @@ input[type=range]{width:100%;accent-color:#22e4ff}
       <input id="sElVoice" placeholder="Ses kimliği (Voice ID)" style="margin-top:6px">
       <div style="display:flex;gap:8px;margin-top:8px"><button class="btn2" id="sElLoad">Sesleri getir</button><button class="btn2" id="sElTest">Sesi dene</button></div>
       <div class="note" id="sElMsg"></div>
+      <h3 style="margin-top:14px">Yedek sesler</h3>
+      <label>Ses sırası</label>
+      <select id="sOrder">
+        <option value="el,gem,az">ElevenLabs → Gemini → Azure → telefon</option>
+        <option value="gem,az,el">Gemini → Azure → ElevenLabs → telefon</option>
+        <option value="az,gem,el">Azure → Gemini → ElevenLabs → telefon</option>
+        <option value="native">Sadece telefonun sesi</option>
+      </select>
+      <div class="note">Biri kredisi biterse ya da hata verirse Alex sıradakine geçer.</div>
+      <label>Gemini ses anahtarı (boşsa yukarıdaki Gemini anahtarı kullanılır)</label><input id="sGemKey" type="password" placeholder="AIza…">
+      <label>Gemini sesi</label>
+      <select id="sGemVoice"><option value="Algenib">Algenib — kalın, boğuk erkek</option><option value="Charon">Charon — sakin erkek</option><option value="Fenrir">Fenrir — heyecanlı erkek</option><option value="Orus">Orus — sert erkek</option><option value="Puck">Puck — neşeli erkek</option><option value="Kore">Kore — kadın</option></select>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn2" id="sGemTest">Gemini sesini dene</button></div>
+      <div class="note" id="sGemMsg"></div>
+      <label>Azure anahtarı (Speech kaynağı)</label><input id="sAzKey" type="password">
+      <label>Azure bölgesi</label><input id="sAzRegion" placeholder="westeurope">
+      <label>Azure sesi</label>
+      <select id="sAzVoice"><option value="tr-TR-AhmetNeural">Ahmet — erkek</option><option value="tr-TR-EmelNeural">Emel — kadın</option></select>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn2" id="sAzTest">Azure sesini dene</button></div>
+      <div class="note" id="sAzMsg"></div>
       <label>Karakter talimatı</label><textarea id="sPersona"></textarea>
       <div class="note">Anahtarlar yalnızca bu telefonda saklanır.</div>
     </div>
@@ -229,7 +249,7 @@ const LVL_ADD=[
  " Konuşma tarzın: günlük, dobra ve kaba bir Anadolu delikanlısı gibi. Her cümlede değil, ARADA hafif küfürler ve sert şakalar yap ('ulan', 'lan', 'kerata', 'dangalak', 'salak', 'Allah kahretsin' gibi). Ağır küfür, anne/aile küfrü, cinsel içerikli küfür; ırk, din, cinsiyet, engel gibi konularda hakaret ve nefret söylemi kesinlikle yok. Kabalık şaka seviyesinde kalsın, gerçekten kırıcı olma. Kullanıcı üzgün ya da zor durumdaysa küfürü ve şakayı bırak, yumuşak ol."
 ];
 const PROV={gemini:['https://generativelanguage.googleapis.com/v1beta/openai/chat/completions','gemini-flash-latest'],groq:['https://api.groq.com/openai/v1/chat/completions','llama-3.3-70b-versatile'],openrouter:['https://openrouter.ai/api/v1/chat/completions','google/gemini-2.0-flash-001']};
-let cfg={persona:store.get('a_persona4',DEF_PERSONA),prov:store.get('a_prov','gemini'),url:store.get('a_url',PROV.gemini[0]),model:store.get('a_model',PROV.gemini[1]),key:store.get('a_key',''),elKey:store.get('a_elkey',''),elVoice:store.get('a_elvoice',''),elModel:store.get('a_elmodel','eleven_multilingual_v2')};
+let cfg={persona:store.get('a_persona4',DEF_PERSONA),prov:store.get('a_prov','gemini'),url:store.get('a_url',PROV.gemini[0]),model:store.get('a_model',PROV.gemini[1]),key:store.get('a_key',''),elKey:store.get('a_elkey',''),elVoice:store.get('a_elvoice',''),elModel:store.get('a_elmodel','eleven_multilingual_v2'),order:store.get('a_order','el,gem,az'),gemKey:store.get('a_gemkey',''),gemVoice:store.get('a_gemvoice','Algenib'),azKey:store.get('a_azkey',''),azRegion:store.get('a_azregion','westeurope'),azVoice:store.get('a_azvoice','tr-TR-AhmetNeural')};
 let ui={lvl:parseInt(store.get('a_lvl','2'),10),rate:parseFloat(store.get('a_rate','1')),hands:store.get('a_hands','1')==='1',search:store.get('a_search','1')==='1',beep:store.get('a_beep','1')==='1',lang:store.get('a_lang','tr'),night:store.get('a_night','0')==='1',phone:store.get('a_phone','1')==='1',cmd:store.get('a_cmd','1')==='1'};
 let history=[];try{history=JSON.parse(store.get('a_hist','[]'))||[]}catch(e){}
 function addHist(role,content){history.push({role,content});if(history.length>300)history=history.slice(-300);store.set('a_hist',JSON.stringify(history))}
@@ -347,18 +367,18 @@ function playUrl(url,plain,onStart){
     a.onended=()=>{curAudio=null;curRes=null;res()};a.onerror=()=>{curAudio=null;curRes=null;rej(new Error('ses çalınamadı'))};
     a.play().catch(e=>{curAudio=null;curRes=null;rej(e)})})
 }
-async function speakEL(text,raw,onStart){
-  const tok=++elTok,mm=cfg.elModel||'eleven_multilingual_v2';
-  const chunks=splitChunks(mm==='eleven_v3'?(raw||text):text);
-  const jobs=chunks.map(c=>{const p=elFetch(c);p.catch(()=>{});return p});
+/* Parça parça okuma: ilk parça çalarken sonrakiler hazırlanır */
+async function speakChunks(fetcher,chunks,onStart){
+  const tok=++elTok;
+  const jobs=chunks.map(c=>{const p=fetcher(c);p.catch(()=>{});return p});
   for(let i=0;i<jobs.length;i++){
     let url;
     try{url=await jobs[i]}catch(e){
       if(i===0)throw e;
-      elFail(e);
-      // Kredi yarıda bittiyse kalan kısmı telefon sesiyle oku
+      vFail(e);
+      // Ses yarıda kesildiyse kalan kısmı telefon sesiyle oku
       if(tok===elTok){const rest=chunks.slice(i).join(' ').replace(TAGRE,'').replace(/\s+/g,' ').trim();
-        if(rest){startMouth(rest,ui.rate*.95);setMode('speak',elLabel(e));await speakNative(rest)}}
+        if(rest){startMouth(rest,ui.rate*.95);setMode('speak',vLabel(e));await speakNative(rest)}}
       break}
     if(tok!==elTok){URL.revokeObjectURL(url);break}
     try{await playUrl(url,chunks[i].replace(TAGRE,'').replace(/\s+/g,' ').trim()||'a',i===0?onStart:null)}
@@ -366,32 +386,95 @@ async function speakEL(text,raw,onStart){
     if(tok!==elTok)break;
   }
 }
+async function speakEL(text,raw,onStart){
+  const mm=cfg.elModel||'eleven_multilingual_v2';
+  await speakChunks(elFetch,splitChunks(mm==='eleven_v3'?(raw||text):text),onStart)
+}
+
+/* ---- Gemini sesi ---- */
+const GEM_TTS=['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts','gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts'];
+function gemKey(){return cfg.gemKey||(cfg.prov==='gemini'?cfg.key:'')}
+function b64bytes(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+function pcmToWav(pcm,rate){
+  const h=new ArrayBuffer(44),v=new DataView(h),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+pcm.length,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,pcm.length,true);
+  return new Blob([h,pcm],{type:'audio/wav'})}
+async function gemFetch(text){
+  const key=gemKey();if(!key)throw new Error('Gemini anahtar yok');
+  const saved=store.get('a_gemtts',''),list=saved?[saved].concat(GEM_TTS.filter(m=>m!==saved)):GEM_TTS;
+  const body=JSON.stringify({contents:[{parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],
+    speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:cfg.gemVoice||'Algenib'}}}}});
+  let last=null;
+  for(const m of list){
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body});
+    if(r.status===404||r.status===400){last=new Error('Gemini '+r.status);continue}   // bu model yok/desteklemiyor: sıradakini dene
+    if(!r.ok)throw new Error('Gemini '+r.status);
+    const j=await r.json(),part=((j.candidates||[])[0]||{}).content;
+    const d=part&&(part.parts||[]).map(x=>x.inlineData||x.inline_data).find(Boolean);
+    if(!d||!d.data){last=new Error('Gemini ses boş');continue}
+    store.set('a_gemtts',m);
+    const bytes=b64bytes(d.data),mt=String(d.mimeType||d.mime_type||'');
+    const isWav=/wav/i.test(mt)||(bytes[0]===82&&bytes[1]===73&&bytes[2]===70&&bytes[3]===70);
+    const blob=isWav?new Blob([bytes],{type:'audio/wav'}):/mpeg|mp3/i.test(mt)?new Blob([bytes],{type:'audio/mpeg'})
+      :pcmToWav(bytes,Number((mt.match(/rate=(\d+)/)||[])[1])||24000);
+    return URL.createObjectURL(blob)
+  }
+  throw last||new Error('Gemini ses modeli bulunamadı')
+}
+// Gemini ücretsiz katmanda dakikalık istek sınırı düşük: tek istekle oku
+async function speakGem(text,raw,onStart){await speakChunks(gemFetch,[text.replace(TAGRE,' ').replace(/\s+/g,' ').trim()],onStart)}
+
+/* ---- Azure sesi ---- */
+function xmlEsc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
+async function azFetch(text){
+  if(!cfg.azKey)throw new Error('Azure anahtar yok');
+  const reg=(cfg.azRegion||'westeurope').trim().toLowerCase().replace(/\s+/g,''),voice=cfg.azVoice||'tr-TR-AhmetNeural';
+  const pct=Math.round((Math.max(.7,Math.min(1.4,ui.rate))-1)*100),rate=(pct>=0?'+':'')+pct+'%';
+  const ssml="<speak version='1.0' xml:lang='tr-TR'><voice name='"+voice+"'><prosody rate='"+rate+"'>"+xmlEsc(text)+"</prosody></voice></speak>";
+  const r=await fetch('https://'+reg+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',
+    headers:{'Ocp-Apim-Subscription-Key':cfg.azKey,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3'},body:ssml});
+  if(!r.ok)throw new Error('Azure '+r.status);
+  return URL.createObjectURL(await r.blob())
+}
+async function speakAz(text,raw,onStart){await speakChunks(azFetch,splitChunks(text.replace(TAGRE,' ').replace(/\s+/g,' ').trim()),onStart)}
+
+const VOICES={
+  el:{name:'ELEVENLABS',ok:()=>!!(cfg.elKey&&cfg.elVoice),run:speakEL},
+  gem:{name:'GEMİNİ',ok:()=>!!gemKey(),run:speakGem},
+  az:{name:'AZURE',ok:()=>!!cfg.azKey,run:speakAz}};
 function speakNative(text){
   return new Promise(res=>{
     if(!window.AlexNative){setTimeout(res,Math.min(8000,text.length*60));return}
     ttsRes=res;setTimeout(()=>{if(ttsRes===res){ttsRes=null;res()}},60000);
     try{AlexNative.speak(text,ui.rate)}catch(e){ttsRes=null;res()}})
 }
-/* ElevenLabs kredi/anahtar sorunu olunca bir süre hiç denemeden telefon sesine geç */
-function elBlocked(){return Date.now()<Number(store.get('a_elblock','0'))}
-function elFail(e){const m=String(e&&e.message||e);
-  if(/ElevenLabs 402/.test(m))store.set('a_elblock',String(Date.now()+6*3600e3));       // kredi bitti: 6 saat
-  else if(/ElevenLabs 40[13]/.test(m))store.set('a_elblock',String(Date.now()+3600e3));  // anahtar/yetki: 1 saat
-}
-function elLabel(e){const m=String(e&&e.message||e);
-  if(/ElevenLabs 402/.test(m))return 'ELEVENLABS KREDİSİ BİTTİ · TELEFON SESİ';
-  if(/ElevenLabs 401/.test(m))return 'ELEVENLABS ANAHTARI HATALI · TELEFON SESİ';
-  if(/ElevenLabs 429/.test(m))return 'ELEVENLABS YOĞUN · TELEFON SESİ';
-  return 'SES HATASI: '+m.slice(0,30)+' · TELEFON SESİ'}
+/* Bir ses servisi kredi/anahtar/limit sorunu verince bir süre hiç denemeden sıradakine geç */
+function vKey(e){const m=String(e&&e.message||e);return /^ElevenLabs/.test(m)?'el':/^Gemini/.test(m)?'gem':/^Azure/.test(m)?'az':''}
+function vBlocked(k){return Date.now()<Number(store.get('a_block_'+k,'0'))}
+function vFail(e){const m=String(e&&e.message||e),k=vKey(e);if(!k)return;
+  let ms=0;
+  if(/ 402\b/.test(m))ms=6*3600e3;                 // kredi bitti
+  else if(/ 40[13]\b/.test(m))ms=3600e3;           // anahtar/yetki
+  else if(/ 429\b/.test(m))ms=k==='gem'?30*60e3:10*60e3;   // limit
+  if(ms)store.set('a_block_'+k,String(Date.now()+ms))}
+function vLabel(e){const m=String(e&&e.message||e),k=vKey(e),n=k?VOICES[k].name:'SES';
+  if(/ 402\b/.test(m))return n+' KREDİSİ BİTTİ';
+  if(/ 401\b|anahtar yok/.test(m))return n+' ANAHTARI HATALI';
+  if(/ 403\b/.test(m))return n+' İZİN VERMEDİ';
+  if(/ 429\b/.test(m))return n+' LİMİTİ DOLDU';
+  return 'SES HATASI: '+m.slice(0,28)}
 async function speak(text,raw){
   lastLine=text;let done=false,errLabel='';
-  const useEL=!!(cfg.elKey&&cfg.elVoice);
-  if(useEL&&elBlocked())errLabel='ELEVENLABS KREDİSİ BİTTİ · TELEFON SESİ';
-  else if(useEL){
+  const order=(cfg.order||'el,gem,az')==='native'?[]:(cfg.order||'el,gem,az').split(',');
+  for(const k of order){
+    const v=VOICES[k];if(!v||!v.ok())continue;
+    if(vBlocked(k)){errLabel=errLabel||(v.name+' ŞU AN KAPALI');continue}
     setMode('think','SES HAZIRLANIYOR');
-    try{await speakEL(text,raw,()=>{setSay(text);setMode('speak')});done=true}
-    catch(e){elFail(e);errLabel=elLabel(e)}
+    try{await v.run(text,raw,()=>{setSay(text);setMode('speak')});done=true;break}
+    catch(e){vFail(e);errLabel=vLabel(e)}
   }
+  if(!done&&errLabel)errLabel+=' · TELEFON SESİ';
   if(!done){setSay(text);startMouth(text,ui.rate*.95);setMode('speak',errLabel||undefined);await speakNative(text)}
   sched=null;if(mode==='speak'||mode==='think')setMode('idle');
 }
@@ -593,7 +676,7 @@ function closeAll(){['sheet','hist','sAlarm','sPeople','sLang'].forEach(i=>sheet
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeAll));
 $('scrim').addEventListener('click',closeAll);$('shClose').addEventListener('click',closeAll);$('histClose').addEventListener('click',closeAll);$('histClear').addEventListener('click',()=>{history=[];store.set('a_hist','[]');$('histList').textContent='Geçmiş silindi.'});
 $('bSet').addEventListener('click',()=>{
-  $('sProv').value=cfg.prov;$('sUrl').value=cfg.url;$('sModel').value=cfg.model;$('sKey').value=cfg.key;$('sElKey').value=cfg.elKey;$('sElVoice').value=cfg.elVoice;$('sElModel').value=cfg.elModel;$('sPersona').value=cfg.persona;sheet('sheet',true)});
+  $('sProv').value=cfg.prov;$('sUrl').value=cfg.url;$('sModel').value=cfg.model;$('sKey').value=cfg.key;$('sElKey').value=cfg.elKey;$('sElVoice').value=cfg.elVoice;$('sElModel').value=cfg.elModel;$('sPersona').value=cfg.persona;$('sOrder').value=cfg.order;$('sGemKey').value=cfg.gemKey;$('sGemVoice').value=cfg.gemVoice;$('sAzKey').value=cfg.azKey;$('sAzRegion').value=cfg.azRegion;$('sAzVoice').value=cfg.azVoice;sheet('sheet',true)});
 $('bHist').addEventListener('click',()=>{const L=$('histList');L.textContent='';if(!history.length)L.textContent='Henüz sohbet yok.';
   history.forEach(m=>{const d=document.createElement('div');d.style.cssText='margin:8px 0;font-size:14px;line-height:1.4';const b=document.createElement('b');b.style.color=m.role==='user'?'#9b7bff':'#22e4ff';b.textContent=m.role==='user'?'Sen: ':'Alex: ';d.appendChild(b);d.appendChild(document.createTextNode(m.content.replace(/\[\[EYLEM[\s\S]*?\]\]/g,'').replace(/\[[A-Za-z ]{2,20}\]/g,'').trim()));L.appendChild(d)});
   sheet('hist',true)});
@@ -614,9 +697,16 @@ $('sElTest').addEventListener('click',async()=>{
   const o={elKey:cfg.elKey,elVoice:cfg.elVoice,elModel:cfg.elModel};cfg.elKey=k;cfg.elVoice=v;cfg.elModel=$('sElModel').value;m.textContent='Çalıyor…';
   try{await speakEL('Merhaba, ben Alex. Böyle konuşuyorum, nasıl buldun?','[sighs] Ulan, merhaba, ben Alex. [laughs] Böyle konuşuyorum, nasıl buldun?');m.textContent='Tamam.'}catch(e){m.textContent='Olmadı: '+(e.message||e)}
   cfg.elKey=o.elKey;cfg.elVoice=o.elVoice;cfg.elModel=o.elModel});
+async function tryVoice(msgId,patch,fn){
+  const m=$(msgId),old={};Object.keys(patch).forEach(k=>{old[k]=cfg[k];cfg[k]=patch[k]});m.textContent='Hazırlanıyor…';
+  try{await fn('Ulan merhaba, ben Alex. Böyle konuşuyorum işte, nasıl buldun?');m.textContent='Tamam, çalışıyor. Beğendiysen Kaydet.'}
+  catch(e){m.textContent='Olmadı: '+vLabel(e)+' ('+(e.message||e)+')'}
+  Object.assign(cfg,old)}
+$('sGemTest').addEventListener('click',()=>tryVoice('sGemMsg',{gemKey:$('sGemKey').value.trim()||(($('sProv').value==='gemini')?$('sKey').value.trim():''),gemVoice:$('sGemVoice').value},t=>speakGem(t)));
+$('sAzTest').addEventListener('click',()=>tryVoice('sAzMsg',{azKey:$('sAzKey').value.trim(),azRegion:$('sAzRegion').value.trim()||'westeurope',azVoice:$('sAzVoice').value},t=>speakAz(t)));
 $('sSave').addEventListener('click',()=>{
   cfg.prov=$('sProv').value;cfg.url=$('sUrl').value.trim();cfg.model=$('sModel').value.trim();cfg.key=$('sKey').value.trim();cfg.elKey=$('sElKey').value.trim();cfg.elVoice=$('sElVoice').value.trim();cfg.elModel=$('sElModel').value;cfg.persona=$('sPersona').value.trim()||DEF_PERSONA;
-  store.set('a_prov',cfg.prov);store.set('a_url',cfg.url);store.set('a_model',cfg.model);store.set('a_key',cfg.key);store.set('a_elkey',cfg.elKey);store.set('a_elvoice',cfg.elVoice);store.set('a_elmodel',cfg.elModel);store.set('a_persona4',cfg.persona);store.set('a_elblock','0');closeAll()});
+  store.set('a_prov',cfg.prov);store.set('a_url',cfg.url);store.set('a_model',cfg.model);store.set('a_key',cfg.key);store.set('a_elkey',cfg.elKey);store.set('a_elvoice',cfg.elVoice);store.set('a_elmodel',cfg.elModel);store.set('a_persona4',cfg.persona);cfg.order=$('sOrder').value;cfg.gemKey=$('sGemKey').value.trim();cfg.gemVoice=$('sGemVoice').value;cfg.azKey=$('sAzKey').value.trim();cfg.azRegion=$('sAzRegion').value.trim()||'westeurope';cfg.azVoice=$('sAzVoice').value;store.set('a_order',cfg.order);store.set('a_gemkey',cfg.gemKey);store.set('a_gemvoice',cfg.gemVoice);store.set('a_azkey',cfg.azKey);store.set('a_azregion',cfg.azRegion);store.set('a_azvoice',cfg.azVoice);['el','gem','az'].forEach(k=>store.set('a_block_'+k,'0'));store.set('a_elblock','0');closeAll()});
 
 setLvl(ui.lvl);setRate(ui.rate);applyLang(false);applyNight(false);$('tHands').classList.toggle('on',ui.hands);$('tCmd').classList.toggle('on',ui.cmd);$('tPhone').classList.toggle('on',ui.phone);$('tBeep').classList.toggle('on',ui.beep);$('tSearch').classList.toggle('on',ui.search);setMode('idle');
 if(window.AlexNative){setTimeout(()=>{if(ui.hands){session=true;startListen()}},500)}
