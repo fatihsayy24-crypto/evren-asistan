@@ -353,7 +353,13 @@ async function speakEL(text,raw,onStart){
   const jobs=chunks.map(c=>{const p=elFetch(c);p.catch(()=>{});return p});
   for(let i=0;i<jobs.length;i++){
     let url;
-    try{url=await jobs[i]}catch(e){if(i===0)throw e;break}
+    try{url=await jobs[i]}catch(e){
+      if(i===0)throw e;
+      elFail(e);
+      // Kredi yarıda bittiyse kalan kısmı telefon sesiyle oku
+      if(tok===elTok){const rest=chunks.slice(i).join(' ').replace(TAGRE,'').replace(/\s+/g,' ').trim();
+        if(rest){startMouth(rest,ui.rate*.95);setMode('speak',elLabel(e));await speakNative(rest)}}
+      break}
     if(tok!==elTok){URL.revokeObjectURL(url);break}
     try{await playUrl(url,chunks[i].replace(TAGRE,'').replace(/\s+/g,' ').trim()||'a',i===0?onStart:null)}
     finally{URL.revokeObjectURL(url)}
@@ -366,13 +372,25 @@ function speakNative(text){
     ttsRes=res;setTimeout(()=>{if(ttsRes===res){ttsRes=null;res()}},60000);
     try{AlexNative.speak(text,ui.rate)}catch(e){ttsRes=null;res()}})
 }
+/* ElevenLabs kredi/anahtar sorunu olunca bir süre hiç denemeden telefon sesine geç */
+function elBlocked(){return Date.now()<Number(store.get('a_elblock','0'))}
+function elFail(e){const m=String(e&&e.message||e);
+  if(/ElevenLabs 402/.test(m))store.set('a_elblock',String(Date.now()+6*3600e3));       // kredi bitti: 6 saat
+  else if(/ElevenLabs 40[13]/.test(m))store.set('a_elblock',String(Date.now()+3600e3));  // anahtar/yetki: 1 saat
+}
+function elLabel(e){const m=String(e&&e.message||e);
+  if(/ElevenLabs 402/.test(m))return 'ELEVENLABS KREDİSİ BİTTİ · TELEFON SESİ';
+  if(/ElevenLabs 401/.test(m))return 'ELEVENLABS ANAHTARI HATALI · TELEFON SESİ';
+  if(/ElevenLabs 429/.test(m))return 'ELEVENLABS YOĞUN · TELEFON SESİ';
+  return 'SES HATASI: '+m.slice(0,30)+' · TELEFON SESİ'}
 async function speak(text,raw){
   lastLine=text;let done=false,errLabel='';
   const useEL=!!(cfg.elKey&&cfg.elVoice);
-  if(useEL){
+  if(useEL&&elBlocked())errLabel='ELEVENLABS KREDİSİ BİTTİ · TELEFON SESİ';
+  else if(useEL){
     setMode('think','SES HAZIRLANIYOR');
     try{await speakEL(text,raw,()=>{setSay(text);setMode('speak')});done=true}
-    catch(e){errLabel='SES HATASI: '+String(e.message||e).slice(0,36)}
+    catch(e){elFail(e);errLabel=elLabel(e)}
   }
   if(!done){setSay(text);startMouth(text,ui.rate*.95);setMode('speak',errLabel||undefined);await speakNative(text)}
   sched=null;if(mode==='speak'||mode==='think')setMode('idle');
@@ -598,7 +616,7 @@ $('sElTest').addEventListener('click',async()=>{
   cfg.elKey=o.elKey;cfg.elVoice=o.elVoice;cfg.elModel=o.elModel});
 $('sSave').addEventListener('click',()=>{
   cfg.prov=$('sProv').value;cfg.url=$('sUrl').value.trim();cfg.model=$('sModel').value.trim();cfg.key=$('sKey').value.trim();cfg.elKey=$('sElKey').value.trim();cfg.elVoice=$('sElVoice').value.trim();cfg.elModel=$('sElModel').value;cfg.persona=$('sPersona').value.trim()||DEF_PERSONA;
-  store.set('a_prov',cfg.prov);store.set('a_url',cfg.url);store.set('a_model',cfg.model);store.set('a_key',cfg.key);store.set('a_elkey',cfg.elKey);store.set('a_elvoice',cfg.elVoice);store.set('a_elmodel',cfg.elModel);store.set('a_persona4',cfg.persona);closeAll()});
+  store.set('a_prov',cfg.prov);store.set('a_url',cfg.url);store.set('a_model',cfg.model);store.set('a_key',cfg.key);store.set('a_elkey',cfg.elKey);store.set('a_elvoice',cfg.elVoice);store.set('a_elmodel',cfg.elModel);store.set('a_persona4',cfg.persona);store.set('a_elblock','0');closeAll()});
 
 setLvl(ui.lvl);setRate(ui.rate);applyLang(false);applyNight(false);$('tHands').classList.toggle('on',ui.hands);$('tCmd').classList.toggle('on',ui.cmd);$('tPhone').classList.toggle('on',ui.phone);$('tBeep').classList.toggle('on',ui.beep);$('tSearch').classList.toggle('on',ui.search);setMode('idle');
 if(window.AlexNative){setTimeout(()=>{if(ui.hands){session=true;startListen()}},500)}
