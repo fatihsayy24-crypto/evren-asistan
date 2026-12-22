@@ -116,6 +116,45 @@
    "kategori": "27",
    "cocuklara_ozel": false,
    "onay": true
+  },
+  {
+   "id": "bmk2",
+   "yukle": "2027-01-01",
+   "yayin": "2027-01-01T20:00:00+03:00",
+   "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk2.mp4",
+   "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk2-kapak.jpg",
+   "baslik": "Bir Milyon Kat 2. Bölüm: Bankada Bin Lira",
+   "aciklama": "Fatih'in hesabında 30.000 lira var ve artık bütün mahalleyi alabilir. Tek yapması gereken bankadan bin lira çekmek. Ama şubenin kasasında yalnızca 12 lira var ve bugün aynı parayı isteyen ilk kişi o değil.\n\nBir Milyon Kat, Fatih Çiziyor kanalının animasyon dizisi. Hikâye, kişiler ve banka kurgudur.\n\n1. bölüm \"Eski Para\" kanalımda. 3. bölüm \"Gizli Alıcı\" cuma 20.00'de.\n\nSence ikinci kişi kim? Yorumlara yaz.\n\n@fatihciziyor",
+   "etiketler": [
+    "Bir Milyon Kat",
+    "Bankada Bin Lira",
+    "animasyon dizi",
+    "çizgi dizi",
+    "kısa hikaye",
+    "animasyon hikaye",
+    "Fatih Çiziyor"
+   ],
+   "kategori": "24",
+   "cocuklara_ozel": false,
+   "onay": true
+  },
+  {
+   "id": "bmk2-shorts",
+   "yukle": "2027-01-02",
+   "yayin": "2027-01-02T20:00:00+03:00",
+   "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk2-shorts.mp4",
+   "kapak": null,
+   "baslik": "Bankadan bin lira istedi! #shorts",
+   "aciklama": "Her şey bir milyon kat ucuzladı, Fatih'in parası hariç. Bankadan bin lira istedi ama kasada 12 lira var.\n\nBölümün tamamı kanalımda: Bir Milyon Kat 2. Bölüm, Bankada Bin Lira. Hikâye, kişiler ve banka kurgudur.\n\n@fatihciziyor",
+   "etiketler": [
+    "Bir Milyon Kat",
+    "animasyon dizi",
+    "animasyon hikaye",
+    "Fatih Çiziyor"
+   ],
+   "kategori": "24",
+   "cocuklara_ozel": false,
+   "onay": true
   }
  ]
 }
