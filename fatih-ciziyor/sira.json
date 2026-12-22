@@ -1,0 +1,44 @@
+{
+ "aciklama": "YouTube yükleme sırası. Yalnızca onay=true olan ve yukle tarihi bugün olan kayıt yüklenir.",
+ "sira": [
+  {
+   "id": "kombi",
+   "yukle": "2026-12-23",
+   "yayin": "2026-12-23T20:00:00+03:00",
+   "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/kombi-video.mp4",
+   "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/k1.jpg",
+   "baslik": "Kombi Kaç Derecede Olmalı? Faturayı Düşüren Ayar",
+   "aciklama": "Kombinin petek suyu kaç derecede olmalı? Yoğuşmalı kombide neden düşük derece daha az yakar? Çizerek anlattım.\n\nKombin yoğuşmalı değilse ayarı servisine sor.\n\nSeninki kaç derecede yanıyor? Yorumlara yaz.\n\n@fatihciziyor",
+   "etiketler": [
+    "kombi kaç derecede olmalı",
+    "kombi ayarı",
+    "yoğuşmalı kombi",
+    "petek suyu sıcaklığı",
+    "doğalgaz faturası",
+    "kombi tasarruf",
+    "Fatih Çiziyor"
+   ],
+   "kategori": "27",
+   "cocuklara_ozel": false,
+   "onay": true
+  },
+  {
+   "id": "kombi-shorts",
+   "yukle": "2026-12-24",
+   "yayin": "2026-12-24T20:00:00+03:00",
+   "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/kombi-shorts.mp4",
+   "kapak": null,
+   "baslik": "Kombin kaç derecede? #shorts",
+   "aciklama": "Kombinin petek suyunu kaça ayarlamalısın? 33 saniyede çizdim. Yazdığım dereceler yoğuşmalı kombi için, seninki yoğuşmalı değilse servisine sor.\n\nTamamı kanalımda.\n\nSeninki kaç derecede yanıyor? Yorumlara yaz.\n\n@fatihciziyor",
+   "etiketler": [
+    "kombi kaç derecede olmalı",
+    "kombi ayarı",
+    "doğalgaz faturası",
+    "Fatih Çiziyor"
+   ],
+   "kategori": "27",
+   "cocuklara_ozel": false,
+   "onay": true
+  }
+ ]
+}
