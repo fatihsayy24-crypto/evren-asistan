@@ -605,6 +605,47 @@
       "kategori": "27",
       "cocuklara_ozel": false,
       "onay": true
+    },
+    {
+      "id": "elektrik",
+      "yukle": "2027-02-16",
+      "yayin": "2027-02-16T20:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/elektrik.mp4",
+      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/elektrik-kapak.jpg",
+      "baslik": "Elektrik Motoru Nasıl Döner? İki Mıknatısın Kavgası",
+      "aciklama": "Çamaşır makinesi, vantilatör, matkap, elektrikli araba. Hepsinin içinde aynı sır var: İki mıknatısın kavgası!\n\nBu videoda elektrik motorunun nasıl döndüğünü çizerek anlatıyorum. Eşeğin önündeki havucun bununla ne ilgisi var, onu da göreceksin.\n\nBölümler\n00:00 Hepsinin içindeki sır\n00:10 İki mıknatıs\n00:20 Küçük bir hile\n00:29 Motor nasıl döner?\n00:39 Eşek ve havuç\n00:48 Elektrikli arabada\n00:57 Verim farkı\n01:08 Yavaşlarken şarj olan araba\n01:19 Motor mu, jeneratör mü?\n\nNot: Verim oranları araca ve kullanıma göre değişir.\n\nEvinde kaç elektrik motoru var? Say, yorumlara yaz.\n\nBen Fatih. Siz merak edin, ben çizeyim.\nSeslendirme yapay zekâ ile hazırlandı, senaryo ve çizimler bu kanala özeldir.\n\n#elektrikmotoru #elektrikliaraba #nasılçalışır",
+      "etiketler": [
+        "elektrik motoru nasıl çalışır",
+        "elektrikli araba nasıl çalışır",
+        "mıknatıs",
+        "elektromıknatıs",
+        "rejeneratif fren",
+        "elektrik motoru",
+        "jeneratör nasıl çalışır",
+        "elektrikli araba verim",
+        "fatih çiziyor"
+      ],
+      "kategori": "27",
+      "cocuklara_ozel": false,
+      "onay": true
+    },
+    {
+      "id": "elektrik-shorts",
+      "yukle": "2027-02-17",
+      "yayin": "2027-02-17T20:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/elektrik-shorts.mp4",
+      "kapak": null,
+      "baslik": "Elektrik motoru neden durmadan döner? #shorts",
+      "aciklama": "Eşeğin önündeki havucu düşün. Motorun sırrı da bu.\n\nFrenle şarj olan araba uzun videoda.\n\n@fatihciziyor",
+      "etiketler": [
+        "elektrik motoru nasıl çalışır",
+        "mıknatıs",
+        "elektrikli araba",
+        "fatih çiziyor"
+      ],
+      "kategori": "27",
+      "cocuklara_ozel": false,
+      "onay": true
     }
   ]
 }
