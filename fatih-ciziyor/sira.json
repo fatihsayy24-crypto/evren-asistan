@@ -233,6 +233,52 @@
    "kategori": "24",
    "cocuklara_ozel": false,
    "onay": true
+  },
+  {
+   "id": "wifi",
+   "yukle": "2027-01-12",
+   "yayin": "2027-01-12T20:00:00+03:00",
+   "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/wifi.mp4",
+   "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/wifi-kapak.jpg",
+   "baslik": "Wi-Fi Neden Çekmiyor? Evindeki 4 İnternet Hırsızı",
+   "aciklama": "Evindeki internet hırsızı modem de değil, komşu da değil. Belki salonun köşesinde duran akvaryum!\n\nBu videoda Wi-Fi sinyalini evde kimin yuttuğunu çizerek anlatıyorum. Sonunda dört bedava çözüm var.\n\nŞimdi dene: Modemin yanında hız testi yap, sonra en uzak odada bir daha yap. Arada kaç kat fark var? Yorumlara yaz.\n\nBölümler\n00:00 İnternet hırsızı kim?\n00:13 Modem bir lamba gibi\n00:25 1. hırsız: duvar\n00:34 2. hırsız: su\n00:43 3. hırsız: metal\n00:52 4. hırsız: mikrodalga\n01:06 Dört bedava çözüm\n01:41 Hâlâ çekmiyorsa\n01:51 Evinde dene\n\nNot: Videodaki hız sayıları örnektir. Sonuç eve, modeme ve internet paketine göre değişir.\n\nBen Fatih. Siz merak edin, ben çizeyim.\nSeslendirme yapay zekâ ile hazırlandı, senaryo ve çizimler bu kanala özeldir.\n\n#wifi #internet #modem",
+   "etiketler": [
+    "wifi neden çekmiyor",
+    "wifi çekmiyor",
+    "internet yavaş",
+    "modem nereye konur",
+    "wifi hızlandırma",
+    "evde internet çekmiyor",
+    "2.4 ghz 5 ghz farkı",
+    "modem yeri",
+    "wifi güçlendirme",
+    "akvaryum wifi",
+    "mikrodalga wifi",
+    "fatih çiziyor"
+   ],
+   "kategori": "27",
+   "cocuklara_ozel": false,
+   "onay": true
+  },
+  {
+   "id": "wifi-shorts",
+   "yukle": "2027-01-13",
+   "yayin": "2027-01-13T20:00:00+03:00",
+   "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/wifi-shorts.mp4",
+   "kapak": null,
+   "baslik": "İnternetini akvaryum mu çalıyor? #shorts",
+   "aciklama": "Modem değil, komşu da değil. İnternet hırsızı salonun köşesinde duruyor!\n\nDiğer hırsızlar ve dört bedava çözüm uzun videoda, kanalda.\n\n#shorts #wifi #internet",
+   "etiketler": [
+    "wifi neden çekmiyor",
+    "internet yavaş",
+    "modem",
+    "akvaryum",
+    "wifi",
+    "fatih çiziyor"
+   ],
+   "kategori": "27",
+   "cocuklara_ozel": false,
+   "onay": true
   }
  ]
 }
