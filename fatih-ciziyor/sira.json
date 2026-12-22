@@ -279,6 +279,46 @@
    "kategori": "27",
    "cocuklara_ozel": false,
    "onay": true
+  },
+  {
+   "id": "bmk4",
+   "yukle": "2027-01-15",
+   "yayin": "2027-01-15T20:00:00+03:00",
+   "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk4.mp4",
+   "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk4-kapak.jpg",
+   "baslik": "Bir Milyon Kat 4. Bölüm: Kim Bu Zengin?",
+   "aciklama": "Fatih, apartmana 100 lira veren gizemli zenginin peşine düşüyor. Ama Hacer Teyze o gözleri tanıyor.\n\nAdamın apartmanla eski bir hesabı var. Ve onu oturmak için istemiyor.\n\nBir Milyon Kat: Her şey bir milyon kat ucuzlar, Fatih'in 30.000 lirası hariç. Yeni bölüm her cuma 20.00'de.\n\nSence Yaman haklı mı? Yorumlara yaz.\n\nHikâye, çizimler ve animasyon bu kanala özeldir. Seslendirme yapay zekâ ile hazırlandı. Kişiler ve olaylar kurgudur.\n\n@fatihciziyor",
+   "etiketler": [
+    "bir milyon kat",
+    "bir milyon kat 4. bölüm",
+    "animasyon dizi",
+    "türkçe animasyon",
+    "çizgi dizi",
+    "yerli animasyon",
+    "kim bu zengin",
+    "Fatih Çiziyor"
+   ],
+   "kategori": "24",
+   "cocuklara_ozel": false,
+   "onay": true
+  },
+  {
+   "id": "bmk4-shorts",
+   "yukle": "2027-01-16",
+   "yayin": "2027-01-16T20:00:00+03:00",
+   "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk4-shorts.mp4",
+   "kapak": null,
+   "baslik": "Çay için 100 lira verdi! #shorts",
+   "aciklama": "100 lira, 5 milyon çay ediyor. Ama Hacer Teyze paraya değil, adamın gözlerine bakıyor.\n\nBir Milyon Kat 4. bölümün tamamı kanalda.\n\n@fatihciziyor",
+   "etiketler": [
+    "bir milyon kat",
+    "animasyon dizi",
+    "türkçe animasyon",
+    "Fatih Çiziyor"
+   ],
+   "kategori": "24",
+   "cocuklara_ozel": false,
+   "onay": true
   }
  ]
 }
