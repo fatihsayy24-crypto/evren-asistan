@@ -39,6 +39,44 @@
    "kategori": "27",
    "cocuklara_ozel": false,
    "onay": true
+  },
+  {
+   "id": "bmk1",
+   "yukle": "2026-12-25",
+   "yayin": "2026-12-25T20:00:00+03:00",
+   "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk1.mp4",
+   "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk1.jpg",
+   "baslik": "Bir Milyon Kat 1. Bölüm: Eski Para",
+   "aciklama": "Apartman satılıyor ve herkesin 30 günü var. Fatih, dedesinden kalan eski parayı avucuna alıp uyuyor. Sabah her şey bir milyon kat ucuzlamış, onun parası hariç.\n\nBir Milyon Kat, Fatih Çiziyor kanalının animasyon dizisi. Hikâye ve kişiler kurgudur.\n\n2. bölüm \"Bankada Bin Lira\" cuma 20.00'de.\n\nFatih sırrını birine söylemeli mi? Yorumlara yaz.\n\n@fatihciziyor",
+   "etiketler": [
+    "Bir Milyon Kat",
+    "animasyon dizi",
+    "çizgi dizi",
+    "kısa hikaye",
+    "animasyon hikaye",
+    "Fatih Çiziyor"
+   ],
+   "kategori": "24",
+   "cocuklara_ozel": false,
+   "onay": true
+  },
+  {
+   "id": "bmk1-shorts",
+   "yukle": "2026-12-26",
+   "yayin": "2026-12-26T20:00:00+03:00",
+   "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk1-shorts.mp4",
+   "kapak": null,
+   "baslik": "Koca apartman 60 lira! #shorts",
+   "aciklama": "Fatih bir sabah uyanıyor ve her şey bir milyon kat ucuz. Kendi parası hariç.\n\nBölümün tamamı kanalımda: Bir Milyon Kat 1. Bölüm, Eski Para. Hikâye ve kişiler kurgudur.\n\n@fatihciziyor",
+   "etiketler": [
+    "Bir Milyon Kat",
+    "animasyon dizi",
+    "animasyon hikaye",
+    "Fatih Çiziyor"
+   ],
+   "kategori": "24",
+   "cocuklara_ozel": false,
+   "onay": true
   }
  ]
 }
