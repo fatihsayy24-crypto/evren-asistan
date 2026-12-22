@@ -155,6 +155,45 @@
    "kategori": "24",
    "cocuklara_ozel": false,
    "onay": true
+  },
+  {
+   "id": "isipompasi",
+   "yukle": "2027-01-05",
+   "yayin": "2027-01-05T20:00:00+03:00",
+   "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/isipompasi.mp4",
+   "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/isipompasi-kapak.jpg",
+   "baslik": "Isı Pompası Nasıl Çalışır? Faturayı Düşürür mü?",
+   "aciklama": "Dışarısı eksi 5 derece ama bu kutu o havadan ısı çıkarıp evi ısıtıyor. Nasıl? Buzdolabından yola çıkıp çizerek anlattım.\n\nVideoda:\n• Isı pompasının dört durağı\n• 1 birim elektrikle 3-4 birim ısı nasıl oluyor\n• Soğuk havada verim neden düşer\n• Petekle mi, yerden ısıtmayla mı\n• Kombiyle karşılaştırırken faturada neye bakılır\n\nVerim değerleri yaklaşıktır, cihaza, havaya ve eve göre değişir. Almadan önce evine keşif yaptır.\n\nEvini neyle ısıtıyorsun? Yorumlara yaz.\n\n@fatihciziyor",
+   "etiketler": [
+    "ısı pompası",
+    "ısı pompası nasıl çalışır",
+    "ısı pompası nedir",
+    "ısı pompası kombi karşılaştırma",
+    "ısı pompası elektrik tüketimi",
+    "yerden ısıtma",
+    "Fatih Çiziyor"
+   ],
+   "kategori": "27",
+   "cocuklara_ozel": false,
+   "onay": true
+  },
+  {
+   "id": "isipompasi-shorts",
+   "yukle": "2027-01-06",
+   "yayin": "2027-01-06T20:00:00+03:00",
+   "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/isipompasi-shorts.mp4",
+   "kapak": null,
+   "baslik": "Buz gibi havadan ısı çıkarıyor! #shorts",
+   "aciklama": "Isı pompası aslında ters çevrilmiş bir buzdolabı. Nasıl çalıştığı ve faturaya etkisi kanalımda.\n\nEvini neyle ısıtıyorsun? Yorumlara yaz.\n\n@fatihciziyor",
+   "etiketler": [
+    "ısı pompası",
+    "ısı pompası nasıl çalışır",
+    "ısı pompası nedir",
+    "Fatih Çiziyor"
+   ],
+   "kategori": "27",
+   "cocuklara_ozel": false,
+   "onay": true
   }
  ]
 }
