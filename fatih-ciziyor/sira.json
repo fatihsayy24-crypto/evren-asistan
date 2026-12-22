@@ -564,6 +564,47 @@
       "kategori": "24",
       "cocuklara_ozel": false,
       "onay": true
+    },
+    {
+      "id": "ucak",
+      "yukle": "2027-02-09",
+      "yayin": "2027-02-09T20:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/ucak.mp4",
+      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/ucak-kapak.jpg",
+      "baslik": "Uçak Nasıl Uçar? Motor Durursa Ne Olur?",
+      "aciklama": "Tonlarca metal, yüzlerce insan, bavullar. Ve hepsi havada! Bu ağırlığı orada tutan ne? Motor mu? Değil.\n\nBu videoda kanadın havayı nasıl aşağı çevirdiğini, kaldırma kuvvetini ve herkesin korktuğu soruyu çizerek anlatıyorum: Motor durursa ne olur?\n\nBölümler\n00:00 Bu ağırlığı ne tutuyor?\n00:10 Arabanın camından elini çıkar\n00:20 Kanat ne yapar?\n00:39 Evde dene: kâğıt deneyi\n00:46 Motor ne işe yarar?\n00:54 Motor durursa ne olur?\n01:12 Türbülans tehlikeli mi?\n\nNot: Süzülme mesafesi uçağın tipine, ağırlığına ve rüzgâra göre değişir.\n\nSen uçakta cam kenarı mısın, koridor mu? Yorumlara yaz.\n\nBen Fatih. Siz merak edin, ben çizeyim.\nSeslendirme yapay zekâ ile hazırlandı, senaryo ve çizimler bu kanala özeldir.\n\n#uçak #nasılçalışır #türbülans",
+      "etiketler": [
+        "uçak nasıl uçar",
+        "kaldırma kuvveti",
+        "uçak kanadı",
+        "uçağın motoru durursa ne olur",
+        "türbülans tehlikeli mi",
+        "uçak düşer mi",
+        "uçak korkusu",
+        "uçak motoru",
+        "fatih çiziyor"
+      ],
+      "kategori": "27",
+      "cocuklara_ozel": false,
+      "onay": true
+    },
+    {
+      "id": "ucak-shorts",
+      "yukle": "2027-02-10",
+      "yayin": "2027-02-10T20:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/ucak-shorts.mp4",
+      "kapak": null,
+      "baslik": "Uçağı havada tutan motor değil! #shorts",
+      "aciklama": "Elini arabanın camından çıkardığında ne oluyorsa, kanatta da o oluyor.\n\nMotor durursa ne olduğu uzun videoda.\n\n@fatihciziyor",
+      "etiketler": [
+        "uçak nasıl uçar",
+        "kaldırma kuvveti",
+        "uçak kanadı",
+        "fatih çiziyor"
+      ],
+      "kategori": "27",
+      "cocuklara_ozel": false,
+      "onay": true
     }
   ]
 }
