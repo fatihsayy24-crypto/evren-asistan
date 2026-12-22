@@ -399,6 +399,46 @@
       "kategori": "24",
       "cocuklara_ozel": false,
       "onay": true
+    },
+    {
+      "id": "bmk7",
+      "yukle": "2027-02-05",
+      "yayin": "2027-02-05T20:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk7.mp4",
+      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk7-kapak.jpg",
+      "baslik": "Bir Milyon Kat 7. Bölüm (Final): Yeni Ev Sahibi",
+      "aciklama": "Yarış sabahı geldi. Fatih'in elinde 408 lira var, Yaman'ın çantasında ise tam 1.000 lira.\n\nTam her şey bitti derken Hacer Teyze yıllardır sakladığı bir anahtarı çıkarıyor.\n\nBir Milyon Kat final bölümü. Dizinin bütün bölümleri kanalda.\n\n2. sezon gelsin mi? Yorumlara \"ikinci kutu\" yaz.\n\nHikâye, çizimler ve animasyon bu kanala özeldir. Seslendirme yapay zekâ ile hazırlandı. Kişiler ve olaylar kurgudur.\n\n@fatihciziyor",
+      "etiketler": [
+        "bir milyon kat",
+        "bir milyon kat final",
+        "bir milyon kat 7. bölüm",
+        "animasyon dizi",
+        "türkçe animasyon",
+        "çizgi dizi",
+        "yerli animasyon",
+        "Fatih Çiziyor"
+      ],
+      "kategori": "24",
+      "cocuklara_ozel": false,
+      "onay": true
+    },
+    {
+      "id": "bmk7-shorts",
+      "yukle": "2027-02-06",
+      "yayin": "2027-02-06T20:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk7-shorts.mp4",
+      "kapak": null,
+      "baslik": "O anahtarı bunca yıl saklamış! #shorts",
+      "aciklama": "Yaman apartmanı yıkmaya gelmişti. Hacer Teyze ona bir anahtar uzattı.\n\nBir Milyon Kat final bölümü kanalda.\n\n@fatihciziyor",
+      "etiketler": [
+        "bir milyon kat",
+        "animasyon dizi",
+        "türkçe animasyon",
+        "Fatih Çiziyor"
+      ],
+      "kategori": "24",
+      "cocuklara_ozel": false,
+      "onay": true
     }
   ]
 }
