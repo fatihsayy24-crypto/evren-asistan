@@ -1,5 +1,5 @@
 {
-  "aciklama": "YouTube yükleme sırası. Yalnızca onay=true olan ve yukle tarihi bugün olan kayıt yüklenir.",
+  "aciklama": "YouTube yükleme sırası. Yalnızca onay=true olan ve yukle tarihi bugün olan kayıt otomatik yüklenir. elle=true olan Shorts kayıtlarını Fatih kendisi yükler.",
   "sira": [
     {
       "id": "kombi",
@@ -24,8 +24,8 @@
     },
     {
       "id": "kombi-shorts",
-      "yukle": "2026-12-24",
-      "yayin": "2026-12-24T20:00:00+03:00",
+      "yukle": "2026-12-23",
+      "yayin": "2026-12-23T21:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/kombi-shorts2.mp4",
       "kapak": null,
       "baslik": "Kombin kaç derecede? #shorts",
@@ -38,12 +38,13 @@
       ],
       "kategori": "27",
       "cocuklara_ozel": false,
-      "onay": true
+      "onay": false,
+      "elle": true
     },
     {
       "id": "bmk1",
-      "yukle": "2026-12-25",
-      "yayin": "2026-12-25T20:00:00+03:00",
+      "yukle": "2026-12-24",
+      "yayin": "2026-12-24T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk1.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk1-kapak2.jpg",
       "baslik": "Bir Milyon Kat 1. Bölüm: Eski Para",
@@ -62,8 +63,8 @@
     },
     {
       "id": "bmk1-shorts",
-      "yukle": "2026-12-26",
-      "yayin": "2026-12-26T20:00:00+03:00",
+      "yukle": "2026-12-24",
+      "yayin": "2026-12-24T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk1-shorts2.mp4",
       "kapak": null,
       "baslik": "Koca apartman 60 lira! #shorts",
@@ -76,12 +77,13 @@
       ],
       "kategori": "24",
       "cocuklara_ozel": false,
-      "onay": true
+      "onay": false,
+      "elle": true
     },
     {
       "id": "termostat",
-      "yukle": "2026-12-27",
-      "yayin": "2026-12-27T20:00:00+03:00",
+      "yukle": "2026-12-25",
+      "yayin": "2026-12-25T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/termostat.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/termostat-kapak.jpg",
       "baslik": "Oda Termostatı Faturayı Düşürür mü? En Sık 3 Hata",
@@ -101,8 +103,8 @@
     },
     {
       "id": "termostat-shorts",
-      "yukle": "2026-12-28",
-      "yayin": "2026-12-28T20:00:00+03:00",
+      "yukle": "2026-12-25",
+      "yayin": "2026-12-25T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/termostat-shorts.mp4",
       "kapak": null,
       "baslik": "Termostatı buraya takma! #shorts",
@@ -115,51 +117,13 @@
       ],
       "kategori": "27",
       "cocuklara_ozel": false,
-      "onay": true
-    },
-    {
-      "id": "isipompasi",
-      "yukle": "2026-12-29",
-      "yayin": "2026-12-29T20:00:00+03:00",
-      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/isipompasi.mp4",
-      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/isipompasi-kapak.jpg",
-      "baslik": "Isı Pompası Nasıl Çalışır? Faturayı Düşürür mü?",
-      "aciklama": "Dışarısı eksi 5 derece ama bu kutu o havadan ısı çıkarıp evi ısıtıyor. Nasıl? Buzdolabından yola çıkıp çizerek anlattım.\n\nVideoda:\n• Isı pompasının dört durağı\n• 1 birim elektrikle 3-4 birim ısı nasıl oluyor\n• Soğuk havada verim neden düşer\n• Petekle mi, yerden ısıtmayla mı\n• Kombiyle karşılaştırırken faturada neye bakılır\n\nVerim değerleri yaklaşıktır, cihaza, havaya ve eve göre değişir. Almadan önce evine keşif yaptır.\n\nEvini neyle ısıtıyorsun? Yorumlara yaz.\n\n@fatihciziyor",
-      "etiketler": [
-        "ısı pompası",
-        "ısı pompası nasıl çalışır",
-        "ısı pompası nedir",
-        "ısı pompası kombi karşılaştırma",
-        "ısı pompası elektrik tüketimi",
-        "yerden ısıtma",
-        "Fatih Çiziyor"
-      ],
-      "kategori": "27",
-      "cocuklara_ozel": false,
-      "onay": true
-    },
-    {
-      "id": "isipompasi-shorts",
-      "yukle": "2026-12-30",
-      "yayin": "2026-12-30T20:00:00+03:00",
-      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/isipompasi-shorts.mp4",
-      "kapak": null,
-      "baslik": "Buz gibi havadan ısı çıkarıyor! #shorts",
-      "aciklama": "Isı pompası aslında ters çevrilmiş bir buzdolabı. Nasıl çalıştığı ve faturaya etkisi kanalımda.\n\nEvini neyle ısıtıyorsun? Yorumlara yaz.\n\n@fatihciziyor",
-      "etiketler": [
-        "ısı pompası",
-        "ısı pompası nasıl çalışır",
-        "ısı pompası nedir",
-        "Fatih Çiziyor"
-      ],
-      "kategori": "27",
-      "cocuklara_ozel": false,
-      "onay": true
+      "onay": false,
+      "elle": true
     },
     {
       "id": "bmk2",
-      "yukle": "2026-12-31",
-      "yayin": "2027-01-01T20:00:00+03:00",
+      "yukle": "2026-12-26",
+      "yayin": "2026-12-26T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk2b.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk2-kapak.jpg",
       "baslik": "Bir Milyon Kat 2. Bölüm: Bankada Bin Lira",
@@ -179,8 +143,8 @@
     },
     {
       "id": "bmk2-shorts",
-      "yukle": "2027-01-01",
-      "yayin": "2027-01-02T20:00:00+03:00",
+      "yukle": "2026-12-26",
+      "yayin": "2026-12-26T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk2-shorts.mp4",
       "kapak": null,
       "baslik": "Bankadan bin lira istedi! #shorts",
@@ -193,12 +157,93 @@
       ],
       "kategori": "24",
       "cocuklara_ozel": false,
+      "onay": false,
+      "elle": true
+    },
+    {
+      "id": "isipompasi",
+      "yukle": "2026-12-27",
+      "yayin": "2026-12-27T16:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/isipompasi.mp4",
+      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/isipompasi-kapak.jpg",
+      "baslik": "Isı Pompası Nasıl Çalışır? Faturayı Düşürür mü?",
+      "aciklama": "Dışarısı eksi 5 derece ama bu kutu o havadan ısı çıkarıp evi ısıtıyor. Nasıl? Buzdolabından yola çıkıp çizerek anlattım.\n\nVideoda:\n• Isı pompasının dört durağı\n• 1 birim elektrikle 3-4 birim ısı nasıl oluyor\n• Soğuk havada verim neden düşer\n• Petekle mi, yerden ısıtmayla mı\n• Kombiyle karşılaştırırken faturada neye bakılır\n\nVerim değerleri yaklaşıktır, cihaza, havaya ve eve göre değişir. Almadan önce evine keşif yaptır.\n\nEvini neyle ısıtıyorsun? Yorumlara yaz.\n\n@fatihciziyor",
+      "etiketler": [
+        "ısı pompası",
+        "ısı pompası nasıl çalışır",
+        "ısı pompası nedir",
+        "ısı pompası kombi karşılaştırma",
+        "ısı pompası elektrik tüketimi",
+        "yerden ısıtma",
+        "Fatih Çiziyor"
+      ],
+      "kategori": "27",
+      "cocuklara_ozel": false,
       "onay": true
     },
     {
+      "id": "isipompasi-shorts",
+      "yukle": "2026-12-27",
+      "yayin": "2026-12-27T17:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/isipompasi-shorts.mp4",
+      "kapak": null,
+      "baslik": "Buz gibi havadan ısı çıkarıyor! #shorts",
+      "aciklama": "Isı pompası aslında ters çevrilmiş bir buzdolabı. Nasıl çalıştığı ve faturaya etkisi kanalımda.\n\nEvini neyle ısıtıyorsun? Yorumlara yaz.\n\n@fatihciziyor",
+      "etiketler": [
+        "ısı pompası",
+        "ısı pompası nasıl çalışır",
+        "ısı pompası nedir",
+        "Fatih Çiziyor"
+      ],
+      "kategori": "27",
+      "cocuklara_ozel": false,
+      "onay": false,
+      "elle": true
+    },
+    {
+      "id": "bmk3",
+      "yukle": "2026-12-28",
+      "yayin": "2026-12-28T16:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk3.mp4",
+      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk3-kapak.jpg",
+      "baslik": "Bir Milyon Kat 3. Bölüm: Gizli Alıcı",
+      "aciklama": "Fatih altmış lirayı buldu ama geç kaldı: apartmana siyah arabalı bir yabancı da talip. Üstelik Fatih'in adını biliyor ve avucunda aynı eski para var.\n\nBir Milyon Kat, Fatih Çiziyor kanalının animasyon dizisi. Hikâye ve kişiler kurgudur.\n\n1. ve 2. bölüm kanalımda. 4. bölüm \"Kim Bu Zengin?\" cuma 20.00'de.\n\nBir haftada kim kazanır, Fatih mi yabancı mı? Yorumlara yaz.\n\n@fatihciziyor",
+      "etiketler": [
+        "Bir Milyon Kat",
+        "Gizli Alıcı",
+        "animasyon dizi",
+        "çizgi dizi",
+        "kısa hikaye",
+        "animasyon hikaye",
+        "Fatih Çiziyor"
+      ],
+      "kategori": "24",
+      "cocuklara_ozel": false,
+      "onay": true
+    },
+    {
+      "id": "bmk3-shorts",
+      "yukle": "2026-12-28",
+      "yayin": "2026-12-28T17:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk3-shorts.mp4",
+      "kapak": null,
+      "baslik": "O da sırrı biliyor! #shorts",
+      "aciklama": "Apartman 60 lira. Fatih parayı buldu ama yabancı 100 lira dedi.\n\nBölümün tamamı kanalımda: Bir Milyon Kat 3. Bölüm, Gizli Alıcı. Hikâye ve kişiler kurgudur.\n\n@fatihciziyor",
+      "etiketler": [
+        "Bir Milyon Kat",
+        "animasyon dizi",
+        "animasyon hikaye",
+        "Fatih Çiziyor"
+      ],
+      "kategori": "24",
+      "cocuklara_ozel": false,
+      "onay": false,
+      "elle": true
+    },
+    {
       "id": "wifi",
-      "yukle": "2027-01-02",
-      "yayin": "2027-01-03T20:00:00+03:00",
+      "yukle": "2026-12-29",
+      "yayin": "2026-12-29T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/wifi.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/wifi-kapak.jpg",
       "baslik": "Wi-Fi Neden Çekmiyor? Evindeki 4 İnternet Hırsızı",
@@ -223,8 +268,8 @@
     },
     {
       "id": "wifi-shorts",
-      "yukle": "2027-01-03",
-      "yayin": "2027-01-04T20:00:00+03:00",
+      "yukle": "2026-12-29",
+      "yayin": "2026-12-29T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/wifi-shorts.mp4",
       "kapak": null,
       "baslik": "İnternetini akvaryum mu çalıyor? #shorts",
@@ -239,12 +284,54 @@
       ],
       "kategori": "27",
       "cocuklara_ozel": false,
+      "onay": false,
+      "elle": true
+    },
+    {
+      "id": "bmk4",
+      "yukle": "2026-12-30",
+      "yayin": "2026-12-30T16:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk4.mp4",
+      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk4-kapak.jpg",
+      "baslik": "Bir Milyon Kat 4. Bölüm: Kim Bu Zengin?",
+      "aciklama": "Fatih, apartmana 100 lira veren gizemli zenginin peşine düşüyor. Ama Hacer Teyze o gözleri tanıyor.\n\nAdamın apartmanla eski bir hesabı var. Ve onu oturmak için istemiyor.\n\nBir Milyon Kat: Her şey bir milyon kat ucuzlar, Fatih'in 30.000 lirası hariç. Yeni bölüm her cuma 20.00'de.\n\nSence Yaman haklı mı? Yorumlara yaz.\n\nHikâye, çizimler ve animasyon bu kanala özeldir. Seslendirme yapay zekâ ile hazırlandı. Kişiler ve olaylar kurgudur.\n\n@fatihciziyor",
+      "etiketler": [
+        "bir milyon kat",
+        "bir milyon kat 4. bölüm",
+        "animasyon dizi",
+        "türkçe animasyon",
+        "çizgi dizi",
+        "yerli animasyon",
+        "kim bu zengin",
+        "Fatih Çiziyor"
+      ],
+      "kategori": "24",
+      "cocuklara_ozel": false,
       "onay": true
     },
     {
+      "id": "bmk4-shorts",
+      "yukle": "2026-12-30",
+      "yayin": "2026-12-30T17:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk4-shorts.mp4",
+      "kapak": null,
+      "baslik": "Çay için 100 lira verdi! #shorts",
+      "aciklama": "100 lira, 5 milyon çay ediyor. Ama Hacer Teyze paraya değil, adamın gözlerine bakıyor.\n\nBir Milyon Kat 4. bölümün tamamı kanalda.\n\n@fatihciziyor",
+      "etiketler": [
+        "bir milyon kat",
+        "animasyon dizi",
+        "türkçe animasyon",
+        "Fatih Çiziyor"
+      ],
+      "kategori": "24",
+      "cocuklara_ozel": false,
+      "onay": false,
+      "elle": true
+    },
+    {
       "id": "telefon",
-      "yukle": "2027-01-04",
-      "yayin": "2027-01-05T20:00:00+03:00",
+      "yukle": "2026-12-31",
+      "yayin": "2026-12-31T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/telefon.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/telefon-kapak.jpg",
       "baslik": "Telefonun Şarjı Soğukta Neden Bitiyor? Aslında Bitmiyor",
@@ -267,8 +354,8 @@
     },
     {
       "id": "telefon-shorts",
-      "yukle": "2027-01-05",
-      "yayin": "2027-01-06T20:00:00+03:00",
+      "yukle": "2026-12-31",
+      "yayin": "2026-12-31T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/telefon-shorts.mp4",
       "kapak": null,
       "baslik": "Şarj %40 ama telefon kapandı! Neden? #shorts",
@@ -281,23 +368,25 @@
       ],
       "kategori": "27",
       "cocuklara_ozel": false,
-      "onay": true
+      "onay": false,
+      "elle": true
     },
     {
-      "id": "bmk3",
-      "yukle": "2027-01-06",
-      "yayin": "2027-01-08T20:00:00+03:00",
-      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk3.mp4",
-      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk3-kapak.jpg",
-      "baslik": "Bir Milyon Kat 3. Bölüm: Gizli Alıcı",
-      "aciklama": "Fatih altmış lirayı buldu ama geç kaldı: apartmana siyah arabalı bir yabancı da talip. Üstelik Fatih'in adını biliyor ve avucunda aynı eski para var.\n\nBir Milyon Kat, Fatih Çiziyor kanalının animasyon dizisi. Hikâye ve kişiler kurgudur.\n\n1. ve 2. bölüm kanalımda. 4. bölüm \"Kim Bu Zengin?\" cuma 20.00'de.\n\nBir haftada kim kazanır, Fatih mi yabancı mı? Yorumlara yaz.\n\n@fatihciziyor",
+      "id": "bmk5",
+      "yukle": "2027-01-01",
+      "yayin": "2027-01-01T16:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk5.mp4",
+      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk5-kapak.jpg",
+      "baslik": "Bir Milyon Kat 5. Bölüm: Sevgi Biliyor",
+      "aciklama": "Sevgi, Fatih'in cebinde parlayan parayı görüyor. İkisi motora atlayıp üç günde 40 banka şubesi geziyor ve tam 410 lira topluyor.\n\nHer şey yolunda. Ta ki Fatih kendine iki kuruşluk bir saat alana kadar.\n\nBir Milyon Kat: Her şey bir milyon kat ucuzlar, Fatih'in 30.000 lirası hariç. Yeni bölüm her cuma 20.00'de.\n\nSen olsan o saati alır mıydın? Yorumlara yaz.\n\nHikâye, çizimler ve animasyon bu kanala özeldir. Seslendirme yapay zekâ ile hazırlandı. Kişiler ve olaylar kurgudur.\n\n@fatihciziyor",
       "etiketler": [
-        "Bir Milyon Kat",
-        "Gizli Alıcı",
+        "bir milyon kat",
+        "bir milyon kat 5. bölüm",
         "animasyon dizi",
+        "türkçe animasyon",
         "çizgi dizi",
-        "kısa hikaye",
-        "animasyon hikaye",
+        "yerli animasyon",
+        "sevgi biliyor",
         "Fatih Çiziyor"
       ],
       "kategori": "24",
@@ -305,27 +394,28 @@
       "onay": true
     },
     {
-      "id": "bmk3-shorts",
-      "yukle": "2027-01-07",
-      "yayin": "2027-01-09T20:00:00+03:00",
-      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk3-shorts.mp4",
+      "id": "bmk5-shorts",
+      "yukle": "2027-01-01",
+      "yayin": "2027-01-01T17:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk5-shorts.mp4",
       "kapak": null,
-      "baslik": "O da sırrı biliyor! #shorts",
-      "aciklama": "Apartman 60 lira. Fatih parayı buldu ama yabancı 100 lira dedi.\n\nBölümün tamamı kanalımda: Bir Milyon Kat 3. Bölüm, Gizli Alıcı. Hikâye ve kişiler kurgudur.\n\n@fatihciziyor",
+      "baslik": "İki kuruşluk saat 27.000 liraya patladı! #shorts",
+      "aciklama": "Üç günde 40 şube gezdiler, 410 lira topladılar. Sonra Fatih kendine bir saat aldı.\n\nBir Milyon Kat 5. bölümün tamamı kanalda.\n\n@fatihciziyor",
       "etiketler": [
-        "Bir Milyon Kat",
+        "bir milyon kat",
         "animasyon dizi",
-        "animasyon hikaye",
+        "türkçe animasyon",
         "Fatih Çiziyor"
       ],
       "kategori": "24",
       "cocuklara_ozel": false,
-      "onay": true
+      "onay": false,
+      "elle": true
     },
     {
       "id": "arabamotoru",
-      "yukle": "2027-01-08",
-      "yayin": "2027-01-10T20:00:00+03:00",
+      "yukle": "2027-01-02",
+      "yayin": "2027-01-02T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/arabamotoru.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/arabamotoru-kapak.jpg",
       "baslik": "Araba Motoru Nasıl Çalışır? Saniyede 100 Patlama",
@@ -348,8 +438,8 @@
     },
     {
       "id": "arabamotoru-shorts",
-      "yukle": "2027-01-09",
-      "yayin": "2027-01-11T20:00:00+03:00",
+      "yukle": "2027-01-02",
+      "yayin": "2027-01-02T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/arabamotoru-shorts.mp4",
       "kapak": null,
       "baslik": "Arabanın içinde saniyede 100 patlama var! #shorts",
@@ -362,12 +452,54 @@
       ],
       "kategori": "27",
       "cocuklara_ozel": false,
+      "onay": false,
+      "elle": true
+    },
+    {
+      "id": "bmk6",
+      "yukle": "2027-01-03",
+      "yayin": "2027-01-03T16:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk6.mp4",
+      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk6-kapak.jpg",
+      "baslik": "Bir Milyon Kat 6. Bölüm: Para Soluyor",
+      "aciklama": "Kazan patlıyor, bütün apartman buz kesiyor. Yeni kazan yalnızca iki lira ama Rıfat Bey vermiyor.\n\nFatih bir kere daha para harcarsa sihirli parası tamamen silinebilir. Hacer Teyze'nin elleri ise titriyor.\n\nBir Milyon Kat: Her şey bir milyon kat ucuzlar, Fatih'in 30.000 lirası hariç. Final haftaya cuma 20.00'de.\n\nSen olsan kazanı alır mıydın? Yorumlara yaz.\n\nHikâye, çizimler ve animasyon bu kanala özeldir. Seslendirme yapay zekâ ile hazırlandı. Kişiler ve olaylar kurgudur.\n\n@fatihciziyor",
+      "etiketler": [
+        "bir milyon kat",
+        "bir milyon kat 6. bölüm",
+        "animasyon dizi",
+        "türkçe animasyon",
+        "çizgi dizi",
+        "yerli animasyon",
+        "para soluyor",
+        "Fatih Çiziyor"
+      ],
+      "kategori": "24",
+      "cocuklara_ozel": false,
       "onay": true
     },
     {
+      "id": "bmk6-shorts",
+      "yukle": "2027-01-03",
+      "yayin": "2027-01-03T17:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk6-shorts.mp4",
+      "kapak": null,
+      "baslik": "2 lira harcadı, parası parladı! #shorts",
+      "aciklama": "Kazan patladı, apartman buz kesti. Fatih son şansını komşuları için harcadı.\n\nBir Milyon Kat 6. bölümün tamamı kanalda.\n\n@fatihciziyor",
+      "etiketler": [
+        "bir milyon kat",
+        "animasyon dizi",
+        "türkçe animasyon",
+        "Fatih Çiziyor"
+      ],
+      "kategori": "24",
+      "cocuklara_ozel": false,
+      "onay": false,
+      "elle": true
+    },
+    {
       "id": "asansor",
-      "yukle": "2027-01-10",
-      "yayin": "2027-01-12T20:00:00+03:00",
+      "yukle": "2027-01-04",
+      "yayin": "2027-01-04T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/asansor.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/asansor-kapak.jpg",
       "baslik": "Asansörün Halatı Koparsa Ne Olur? Asansör Nasıl Çalışır",
@@ -389,8 +521,8 @@
     },
     {
       "id": "asansor-shorts",
-      "yukle": "2027-01-11",
-      "yayin": "2027-01-13T20:00:00+03:00",
+      "yukle": "2027-01-04",
+      "yayin": "2027-01-04T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/asansor-shorts.mp4",
       "kapak": null,
       "baslik": "Asansörün halatı koparsa ne olur? #shorts",
@@ -403,24 +535,25 @@
       ],
       "kategori": "27",
       "cocuklara_ozel": false,
-      "onay": true
+      "onay": false,
+      "elle": true
     },
     {
-      "id": "bmk4",
-      "yukle": "2027-01-12",
-      "yayin": "2027-01-15T20:00:00+03:00",
-      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk4.mp4",
-      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk4-kapak.jpg",
-      "baslik": "Bir Milyon Kat 4. Bölüm: Kim Bu Zengin?",
-      "aciklama": "Fatih, apartmana 100 lira veren gizemli zenginin peşine düşüyor. Ama Hacer Teyze o gözleri tanıyor.\n\nAdamın apartmanla eski bir hesabı var. Ve onu oturmak için istemiyor.\n\nBir Milyon Kat: Her şey bir milyon kat ucuzlar, Fatih'in 30.000 lirası hariç. Yeni bölüm her cuma 20.00'de.\n\nSence Yaman haklı mı? Yorumlara yaz.\n\nHikâye, çizimler ve animasyon bu kanala özeldir. Seslendirme yapay zekâ ile hazırlandı. Kişiler ve olaylar kurgudur.\n\n@fatihciziyor",
+      "id": "bmk7",
+      "yukle": "2027-01-05",
+      "yayin": "2027-01-05T16:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk7.mp4",
+      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk7-kapak.jpg",
+      "baslik": "Bir Milyon Kat 7. Bölüm (Final): Yeni Ev Sahibi",
+      "aciklama": "Yarış sabahı geldi. Fatih'in elinde 408 lira var, Yaman'ın çantasında ise tam 1.000 lira.\n\nTam her şey bitti derken Hacer Teyze yıllardır sakladığı bir anahtarı çıkarıyor.\n\nBir Milyon Kat final bölümü. Dizinin bütün bölümleri kanalda.\n\n2. sezon gelsin mi? Yorumlara \"ikinci kutu\" yaz.\n\nHikâye, çizimler ve animasyon bu kanala özeldir. Seslendirme yapay zekâ ile hazırlandı. Kişiler ve olaylar kurgudur.\n\n@fatihciziyor",
       "etiketler": [
         "bir milyon kat",
-        "bir milyon kat 4. bölüm",
+        "bir milyon kat final",
+        "bir milyon kat 7. bölüm",
         "animasyon dizi",
         "türkçe animasyon",
         "çizgi dizi",
         "yerli animasyon",
-        "kim bu zengin",
         "Fatih Çiziyor"
       ],
       "kategori": "24",
@@ -428,13 +561,13 @@
       "onay": true
     },
     {
-      "id": "bmk4-shorts",
-      "yukle": "2027-01-13",
-      "yayin": "2027-01-16T20:00:00+03:00",
-      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk4-shorts.mp4",
+      "id": "bmk7-shorts",
+      "yukle": "2027-01-05",
+      "yayin": "2027-01-05T17:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk7-shorts.mp4",
       "kapak": null,
-      "baslik": "Çay için 100 lira verdi! #shorts",
-      "aciklama": "100 lira, 5 milyon çay ediyor. Ama Hacer Teyze paraya değil, adamın gözlerine bakıyor.\n\nBir Milyon Kat 4. bölümün tamamı kanalda.\n\n@fatihciziyor",
+      "baslik": "O anahtarı bunca yıl saklamış! #shorts",
+      "aciklama": "Yaman apartmanı yıkmaya gelmişti. Hacer Teyze ona bir anahtar uzattı.\n\nBir Milyon Kat final bölümü kanalda.\n\n@fatihciziyor",
       "etiketler": [
         "bir milyon kat",
         "animasyon dizi",
@@ -443,12 +576,13 @@
       ],
       "kategori": "24",
       "cocuklara_ozel": false,
-      "onay": true
+      "onay": false,
+      "elle": true
     },
     {
       "id": "ucak",
-      "yukle": "2027-01-14",
-      "yayin": "2027-01-17T20:00:00+03:00",
+      "yukle": "2027-01-06",
+      "yayin": "2027-01-06T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/ucak.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/ucak-kapak.jpg",
       "baslik": "Uçak Nasıl Uçar? Motor Durursa Ne Olur?",
@@ -470,8 +604,8 @@
     },
     {
       "id": "ucak-shorts",
-      "yukle": "2027-01-15",
-      "yayin": "2027-01-18T20:00:00+03:00",
+      "yukle": "2027-01-06",
+      "yayin": "2027-01-06T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/ucak-shorts.mp4",
       "kapak": null,
       "baslik": "Uçağı havada tutan motor değil! #shorts",
@@ -484,12 +618,13 @@
       ],
       "kategori": "27",
       "cocuklara_ozel": false,
-      "onay": true
+      "onay": false,
+      "elle": true
     },
     {
       "id": "elektrik",
-      "yukle": "2027-01-16",
-      "yayin": "2027-01-19T20:00:00+03:00",
+      "yukle": "2027-01-08",
+      "yayin": "2027-01-08T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/elektrik.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/elektrik-kapak.jpg",
       "baslik": "Elektrik Motoru Nasıl Döner? İki Mıknatısın Kavgası",
@@ -511,8 +646,8 @@
     },
     {
       "id": "elektrik-shorts",
-      "yukle": "2027-01-17",
-      "yayin": "2027-01-20T20:00:00+03:00",
+      "yukle": "2027-01-08",
+      "yayin": "2027-01-08T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/elektrik-shorts.mp4",
       "kapak": null,
       "baslik": "Elektrik motoru neden durmadan döner? #shorts",
@@ -525,52 +660,13 @@
       ],
       "kategori": "27",
       "cocuklara_ozel": false,
-      "onay": true
-    },
-    {
-      "id": "bmk5",
-      "yukle": "2027-01-18",
-      "yayin": "2027-01-22T20:00:00+03:00",
-      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk5.mp4",
-      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk5-kapak.jpg",
-      "baslik": "Bir Milyon Kat 5. Bölüm: Sevgi Biliyor",
-      "aciklama": "Sevgi, Fatih'in cebinde parlayan parayı görüyor. İkisi motora atlayıp üç günde 40 banka şubesi geziyor ve tam 410 lira topluyor.\n\nHer şey yolunda. Ta ki Fatih kendine iki kuruşluk bir saat alana kadar.\n\nBir Milyon Kat: Her şey bir milyon kat ucuzlar, Fatih'in 30.000 lirası hariç. Yeni bölüm her cuma 20.00'de.\n\nSen olsan o saati alır mıydın? Yorumlara yaz.\n\nHikâye, çizimler ve animasyon bu kanala özeldir. Seslendirme yapay zekâ ile hazırlandı. Kişiler ve olaylar kurgudur.\n\n@fatihciziyor",
-      "etiketler": [
-        "bir milyon kat",
-        "bir milyon kat 5. bölüm",
-        "animasyon dizi",
-        "türkçe animasyon",
-        "çizgi dizi",
-        "yerli animasyon",
-        "sevgi biliyor",
-        "Fatih Çiziyor"
-      ],
-      "kategori": "24",
-      "cocuklara_ozel": false,
-      "onay": true
-    },
-    {
-      "id": "bmk5-shorts",
-      "yukle": "2027-01-19",
-      "yayin": "2027-01-23T20:00:00+03:00",
-      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk5-shorts.mp4",
-      "kapak": null,
-      "baslik": "İki kuruşluk saat 27.000 liraya patladı! #shorts",
-      "aciklama": "Üç günde 40 şube gezdiler, 410 lira topladılar. Sonra Fatih kendine bir saat aldı.\n\nBir Milyon Kat 5. bölümün tamamı kanalda.\n\n@fatihciziyor",
-      "etiketler": [
-        "bir milyon kat",
-        "animasyon dizi",
-        "türkçe animasyon",
-        "Fatih Çiziyor"
-      ],
-      "kategori": "24",
-      "cocuklara_ozel": false,
-      "onay": true
+      "onay": false,
+      "elle": true
     },
     {
       "id": "klima",
-      "yukle": "2027-01-20",
-      "yayin": "2027-01-24T20:00:00+03:00",
+      "yukle": "2027-01-10",
+      "yayin": "2027-01-10T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/klima.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/klima-kapak.jpg",
       "baslik": "Klima mı, Elektrikli Soba mı? Hangisi Daha Az Yakar?",
@@ -592,8 +688,8 @@
     },
     {
       "id": "klima-shorts",
-      "yukle": "2027-01-21",
-      "yayin": "2027-01-25T20:00:00+03:00",
+      "yukle": "2027-01-10",
+      "yayin": "2027-01-10T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/klima-shorts.mp4",
       "kapak": null,
       "baslik": "Klima mı, soba mı daha az yakar? #shorts",
@@ -607,12 +703,13 @@
       ],
       "kategori": "27",
       "cocuklara_ozel": false,
-      "onay": true
+      "onay": false,
+      "elle": true
     },
     {
       "id": "vites",
-      "yukle": "2027-01-22",
-      "yayin": "2027-01-26T20:00:00+03:00",
+      "yukle": "2027-01-12",
+      "yayin": "2027-01-12T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/vites.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/vites-kapak.jpg",
       "baslik": "Otomatik Vites Nasıl Çalışır? Vitesi Kim Değiştiriyor?",
@@ -633,8 +730,8 @@
     },
     {
       "id": "vites-shorts",
-      "yukle": "2027-01-23",
-      "yayin": "2027-01-27T20:00:00+03:00",
+      "yukle": "2027-01-12",
+      "yayin": "2027-01-12T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/vites-shorts.mp4",
       "kapak": null,
       "baslik": "Otomatik viteste vitesi kim değiştiriyor? #shorts",
@@ -648,52 +745,13 @@
       ],
       "kategori": "27",
       "cocuklara_ozel": false,
-      "onay": true
-    },
-    {
-      "id": "bmk6",
-      "yukle": "2027-01-24",
-      "yayin": "2027-01-29T20:00:00+03:00",
-      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk6.mp4",
-      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk6-kapak.jpg",
-      "baslik": "Bir Milyon Kat 6. Bölüm: Para Soluyor",
-      "aciklama": "Kazan patlıyor, bütün apartman buz kesiyor. Yeni kazan yalnızca iki lira ama Rıfat Bey vermiyor.\n\nFatih bir kere daha para harcarsa sihirli parası tamamen silinebilir. Hacer Teyze'nin elleri ise titriyor.\n\nBir Milyon Kat: Her şey bir milyon kat ucuzlar, Fatih'in 30.000 lirası hariç. Final haftaya cuma 20.00'de.\n\nSen olsan kazanı alır mıydın? Yorumlara yaz.\n\nHikâye, çizimler ve animasyon bu kanala özeldir. Seslendirme yapay zekâ ile hazırlandı. Kişiler ve olaylar kurgudur.\n\n@fatihciziyor",
-      "etiketler": [
-        "bir milyon kat",
-        "bir milyon kat 6. bölüm",
-        "animasyon dizi",
-        "türkçe animasyon",
-        "çizgi dizi",
-        "yerli animasyon",
-        "para soluyor",
-        "Fatih Çiziyor"
-      ],
-      "kategori": "24",
-      "cocuklara_ozel": false,
-      "onay": true
-    },
-    {
-      "id": "bmk6-shorts",
-      "yukle": "2027-01-25",
-      "yayin": "2027-01-30T20:00:00+03:00",
-      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk6-shorts.mp4",
-      "kapak": null,
-      "baslik": "2 lira harcadı, parası parladı! #shorts",
-      "aciklama": "Kazan patladı, apartman buz kesti. Fatih son şansını komşuları için harcadı.\n\nBir Milyon Kat 6. bölümün tamamı kanalda.\n\n@fatihciziyor",
-      "etiketler": [
-        "bir milyon kat",
-        "animasyon dizi",
-        "türkçe animasyon",
-        "Fatih Çiziyor"
-      ],
-      "kategori": "24",
-      "cocuklara_ozel": false,
-      "onay": true
+      "onay": false,
+      "elle": true
     },
     {
       "id": "fren",
-      "yukle": "2027-01-26",
-      "yayin": "2027-01-31T20:00:00+03:00",
+      "yukle": "2027-01-14",
+      "yayin": "2027-01-14T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/fren.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/fren-kapak.jpg",
       "baslik": "Araba Freni Nasıl Çalışır? Tek Ayakla Bir Tonu Durdurmak",
@@ -714,8 +772,8 @@
     },
     {
       "id": "fren-shorts",
-      "yukle": "2027-01-27",
-      "yayin": "2027-02-01T20:00:00+03:00",
+      "yukle": "2027-01-14",
+      "yayin": "2027-01-14T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/fren-shorts.mp4",
       "kapak": null,
       "baslik": "Tek ayakla bir tonluk arabayı nasıl durduruyorsun? #shorts",
@@ -729,12 +787,13 @@
       ],
       "kategori": "27",
       "cocuklara_ozel": false,
-      "onay": true
+      "onay": false,
+      "elle": true
     },
     {
       "id": "gps",
-      "yukle": "2027-01-28",
-      "yayin": "2027-02-02T20:00:00+03:00",
+      "yukle": "2027-01-16",
+      "yayin": "2027-01-16T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/gps.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/gps-kapak.jpg",
       "baslik": "GPS Nasıl Çalışır? Uydular Seni İzliyor mu?",
@@ -755,8 +814,8 @@
     },
     {
       "id": "gps-shorts",
-      "yukle": "2027-01-29",
-      "yayin": "2027-02-03T20:00:00+03:00",
+      "yukle": "2027-01-16",
+      "yayin": "2027-01-16T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/gps-shorts.mp4",
       "kapak": null,
       "baslik": "Uydular seni izliyor mu? #shorts",
@@ -770,52 +829,13 @@
       ],
       "kategori": "27",
       "cocuklara_ozel": false,
-      "onay": true
-    },
-    {
-      "id": "bmk7",
-      "yukle": "2027-01-30",
-      "yayin": "2027-02-05T20:00:00+03:00",
-      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk7.mp4",
-      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk7-kapak.jpg",
-      "baslik": "Bir Milyon Kat 7. Bölüm (Final): Yeni Ev Sahibi",
-      "aciklama": "Yarış sabahı geldi. Fatih'in elinde 408 lira var, Yaman'ın çantasında ise tam 1.000 lira.\n\nTam her şey bitti derken Hacer Teyze yıllardır sakladığı bir anahtarı çıkarıyor.\n\nBir Milyon Kat final bölümü. Dizinin bütün bölümleri kanalda.\n\n2. sezon gelsin mi? Yorumlara \"ikinci kutu\" yaz.\n\nHikâye, çizimler ve animasyon bu kanala özeldir. Seslendirme yapay zekâ ile hazırlandı. Kişiler ve olaylar kurgudur.\n\n@fatihciziyor",
-      "etiketler": [
-        "bir milyon kat",
-        "bir milyon kat final",
-        "bir milyon kat 7. bölüm",
-        "animasyon dizi",
-        "türkçe animasyon",
-        "çizgi dizi",
-        "yerli animasyon",
-        "Fatih Çiziyor"
-      ],
-      "kategori": "24",
-      "cocuklara_ozel": false,
-      "onay": true
-    },
-    {
-      "id": "bmk7-shorts",
-      "yukle": "2027-01-31",
-      "yayin": "2027-02-06T20:00:00+03:00",
-      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/bmk7-shorts.mp4",
-      "kapak": null,
-      "baslik": "O anahtarı bunca yıl saklamış! #shorts",
-      "aciklama": "Yaman apartmanı yıkmaya gelmişti. Hacer Teyze ona bir anahtar uzattı.\n\nBir Milyon Kat final bölümü kanalda.\n\n@fatihciziyor",
-      "etiketler": [
-        "bir milyon kat",
-        "animasyon dizi",
-        "türkçe animasyon",
-        "Fatih Çiziyor"
-      ],
-      "kategori": "24",
-      "cocuklara_ozel": false,
-      "onay": true
+      "onay": false,
+      "elle": true
     },
     {
       "id": "buzdolabi",
-      "yukle": "2027-02-01",
-      "yayin": "2027-02-07T20:00:00+03:00",
+      "yukle": "2027-01-18",
+      "yayin": "2027-01-18T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/buzdolabi.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/buzdolabi-kapak.jpg",
       "baslik": "Buzdolabı Nasıl Soğutur? Kapağını Açsan Oda Serinler mi?",
@@ -836,8 +856,8 @@
     },
     {
       "id": "buzdolabi-shorts",
-      "yukle": "2027-02-02",
-      "yayin": "2027-02-08T20:00:00+03:00",
+      "yukle": "2027-01-18",
+      "yayin": "2027-01-18T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/buzdolabi-shorts.mp4",
       "kapak": null,
       "baslik": "Buzdolabının kapağını açsan oda serinler mi? #shorts",
@@ -851,12 +871,13 @@
       ],
       "kategori": "27",
       "cocuklara_ozel": false,
-      "onay": true
+      "onay": false,
+      "elle": true
     },
     {
       "id": "mikrodalga",
-      "yukle": "2027-02-03",
-      "yayin": "2027-02-09T20:00:00+03:00",
+      "yukle": "2027-01-20",
+      "yayin": "2027-01-20T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/mikrodalga.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/mikrodalga-kapak.jpg",
       "baslik": "Mikrodalga Yemeği Nasıl Isıtır? Meşhur Yanlış",
@@ -876,8 +897,8 @@
     },
     {
       "id": "mikrodalga-shorts",
-      "yukle": "2027-02-04",
-      "yayin": "2027-02-10T20:00:00+03:00",
+      "yukle": "2027-01-20",
+      "yayin": "2027-01-20T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/mikrodalga-shorts.mp4",
       "kapak": null,
       "baslik": "Mikrodalgada ateş yok, yemek nasıl ısınıyor? #shorts",
@@ -891,7 +912,8 @@
       ],
       "kategori": "27",
       "cocuklara_ozel": false,
-      "onay": true
+      "onay": false,
+      "elle": true
     }
   ]
 }
