@@ -710,7 +710,7 @@
     {
       "id": "tercuman2",
       "yukle": "2027-01-09",
-      "yayin": "2027-01-09T20:00:00+03:00",
+      "yayin": "2027-01-09T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman2.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman2-kapak.jpg",
       "baslik": "TERCÜMAN 2. Bölüm: Kibar Hayır",
@@ -733,7 +733,7 @@
     {
       "id": "tercuman2-shorts",
       "yukle": "2027-01-09",
-      "yayin": "2027-01-09T20:00:00+03:00",
+      "yayin": "2027-01-09T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman2-shorts.mp4",
       "kapak": null,
       "baslik": "“Olumlu düşüneceğiz” aslında ne demek? #shorts",
@@ -748,8 +748,8 @@
       ],
       "kategori": "24",
       "cocuklara_ozel": false,
-      "onay": true,
-      "elle": null
+      "onay": false,
+      "elle": true
     },
     {
       "id": "klima",
