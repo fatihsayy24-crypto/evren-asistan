@@ -1000,6 +1000,49 @@
       "cocuklara_ozel": false,
       "onay": true,
       "elle": null
+    },
+    {
+      "id": "dokunmatik",
+      "yukle": "2027-01-23",
+      "yayin": "2027-01-23T20:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/dokunmatik.mp4",
+      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/dokunmatik-kapak.jpg",
+      "baslik": "Dokunmatik Ekran Parmağını Nasıl Anlıyor? Sosisle Bile Çalışır!",
+      "aciklama": "Telefona parmağınla dokun, çalışır. Kalemle dokun, çalışmaz. Ekran parmağını nereden tanıyor? Eldivenle neden çalışmadığını ve sosisle neden çalıştığını çizerek anlattım.\n\nSen telefona en son neyle dokundun? Yorumlara yaz.\n\nBen Fatih. Siz merak edin, ben çizeyim.\nSeslendirme yapay zekâ ile hazırlandı, senaryo ve çizimler bu kanala özeldir.\n\n#telefon #dokunmatikekran #nasılçalışır",
+      "etiketler": [
+        "dokunmatik ekran nasıl çalışır",
+        "telefon ekranı nasıl çalışır",
+        "eldivenle telefon kullanma",
+        "ıslak ekran kendi kendine basıyor",
+        "kapasitif ekran",
+        "telefon ekranı parmağı nasıl algılar",
+        "sosisle telefon",
+        "fatih çiziyor"
+      ],
+      "kategori": "27",
+      "cocuklara_ozel": false,
+      "onay": true,
+      "elle": null
+    },
+    {
+      "id": "dokunmatik-shorts",
+      "yukle": "2027-01-24",
+      "yayin": "2027-01-24T20:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/dokunmatik-shorts.mp4",
+      "kapak": null,
+      "baslik": "Telefonun ekranı parmağını nereden tanıyor? #shorts",
+      "aciklama": "Eldivenle çalışmaz ama sosisle çalışır! Nedeni uzun videoda.\n\n@fatihciziyor",
+      "etiketler": [
+        "dokunmatik ekran nasıl çalışır",
+        "telefon ekranı nasıl çalışır",
+        "eldivenle telefon kullanma",
+        "ıslak ekran kendi kendine basıyor",
+        "fatih çiziyor"
+      ],
+      "kategori": "27",
+      "cocuklara_ozel": false,
+      "onay": true,
+      "elle": null
     }
   ]
 }
