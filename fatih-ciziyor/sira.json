@@ -957,6 +957,49 @@
       "cocuklara_ozel": false,
       "onay": true,
       "elle": null
+    },
+    {
+      "id": "sayac",
+      "yukle": "2027-01-22",
+      "yayin": "2027-01-22T20:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/sayac.mp4",
+      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/sayac-kapak.jpg",
+      "baslik": "Elektrik Sayacı Nasıl Sayar? Gece Kim Harcıyor?",
+      "aciklama": "Gece herkes uyuyor, ışıklar kapalı ama sayaç hâlâ sayıyor. Kilovatsaat ne demek, su ısıtıcısı mı çok harcar, eski ampul mü? Çizerek anlattım.\n\nNot: Sayaca dokunma, sadece bak. Hesaplar yaklaşıktır.\n\nSizin evde gece hangi cihazlar açık kalıyor? Yorumlara yaz.\n\nBen Fatih. Siz merak edin, ben çizeyim.\nSeslendirme yapay zekâ ile hazırlandı, senaryo ve çizimler bu kanala özeldir.\n\n#elektrik #elektrikfaturası #tasarruf",
+      "etiketler": [
+        "elektrik sayacı nasıl çalışır",
+        "kilovatsaat nedir",
+        "kwh hesaplama",
+        "elektrik faturası neden yüksek",
+        "gece elektrik harcayan cihazlar",
+        "bekleme modu elektrik harcar mı",
+        "elektrik tasarrufu",
+        "fatih çiziyor"
+      ],
+      "kategori": "27",
+      "cocuklara_ozel": false,
+      "onay": true,
+      "elle": null
+    },
+    {
+      "id": "sayac-shorts",
+      "yukle": "2027-01-23",
+      "yayin": "2027-01-23T20:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/sayac-shorts.mp4",
+      "kapak": null,
+      "baslik": "Gece elektriği kim harcıyor? #shorts",
+      "aciklama": "Su ısıtıcısı mı çok harcar, eski ampul mü? Cevap uzun videoda.\n\n@fatihciziyor",
+      "etiketler": [
+        "elektrik sayacı nasıl çalışır",
+        "kilovatsaat nedir",
+        "kwh hesaplama",
+        "elektrik faturası neden yüksek",
+        "fatih çiziyor"
+      ],
+      "kategori": "27",
+      "cocuklara_ozel": false,
+      "onay": true,
+      "elle": null
     }
   ]
 }
