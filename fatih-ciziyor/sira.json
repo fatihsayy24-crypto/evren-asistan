@@ -1141,7 +1141,7 @@
     {
       "id": "tercuman7",
       "yukle": "2027-01-19",
-      "yayin": "2027-01-19T20:00:00+03:00",
+      "yayin": "2027-01-19T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman7.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman7-kapak.jpg",
       "baslik": "TERCÜMAN 7. Bölüm: Niyet (Final)",
@@ -1164,7 +1164,7 @@
     {
       "id": "tercuman7-shorts",
       "yukle": "2027-01-19",
-      "yayin": "2027-01-19T20:00:00+03:00",
+      "yayin": "2027-01-19T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman7-shorts.mp4",
       "kapak": null,
       "baslik": "Meğer her şeyi anlamış! #shorts",
@@ -1179,8 +1179,8 @@
       ],
       "kategori": "24",
       "cocuklara_ozel": false,
-      "onay": true,
-      "elle": null
+      "onay": false,
+      "elle": true
     },
     {
       "id": "mikrodalga",
