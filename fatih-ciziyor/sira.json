@@ -732,6 +732,47 @@
       "onay": true
     },
     {
+      "id": "gps",
+      "yukle": "2027-02-02",
+      "yayin": "2027-02-02T20:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/gps.mp4",
+      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/gps-kapak.jpg",
+      "baslik": "GPS Nasıl Çalışır? Uydular Seni İzliyor mu?",
+      "aciklama": "Telefonun nerede olduğunu biliyor. Peki uydular seni mi izliyor? Hayır, seni görmüyorlar bile. GPS'in nasıl çalıştığını çizerek anlattım.\n\nNavigasyon seni hiç yanlış sokağa soktu mu? Yorumlara yaz.\n\nBen Fatih. Siz merak edin, ben çizeyim.\nSeslendirme yapay zekâ ile hazırlandı, senaryo ve çizimler bu kanala özeldir.\n\n#gps #uydu #navigasyon",
+      "etiketler": [
+        "gps nasıl çalışır",
+        "uydular bizi izliyor mu",
+        "navigasyon nasıl çalışır",
+        "telefon konumu nasıl buluyor",
+        "gps uydusu",
+        "görelilik kuramı gps",
+        "konum neden yanlış",
+        "fatih çiziyor"
+      ],
+      "kategori": "27",
+      "cocuklara_ozel": false,
+      "onay": true
+    },
+    {
+      "id": "gps-shorts",
+      "yukle": "2027-02-03",
+      "yayin": "2027-02-03T20:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/gps-shorts.mp4",
+      "kapak": null,
+      "baslik": "Uydular seni izliyor mu? #shorts",
+      "aciklama": "Uydular seni görmüyor, sana saati söylüyor. Gerisi uzun videoda.\n\n@fatihciziyor",
+      "etiketler": [
+        "gps nasıl çalışır",
+        "uydular bizi izliyor mu",
+        "navigasyon nasıl çalışır",
+        "telefon konumu nasıl buluyor",
+        "fatih çiziyor"
+      ],
+      "kategori": "27",
+      "cocuklara_ozel": false,
+      "onay": true
+    },
+    {
       "id": "bmk7",
       "yukle": "2027-01-24",
       "yayin": "2027-02-05T20:00:00+03:00",
