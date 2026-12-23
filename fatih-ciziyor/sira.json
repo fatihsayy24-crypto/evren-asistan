@@ -811,6 +811,47 @@
       "kategori": "24",
       "cocuklara_ozel": false,
       "onay": true
+    },
+    {
+      "id": "buzdolabi",
+      "yukle": "2027-02-07",
+      "yayin": "2027-02-07T20:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/buzdolabi.mp4",
+      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/buzdolabi-kapak.jpg",
+      "baslik": "Buzdolabı Nasıl Soğutur? Kapağını Açsan Oda Serinler mi?",
+      "aciklama": "Hava çok sıcak. Buzdolabının kapağını açsam oda serinler mi? Serinlemez, üstelik daha da ısınır! Buzdolabının içine girip nedenini çizerek anlattım. Sonunda iki küçük tüyo var.\n\nKâğıt testini evde dene, sonucu yorumlara yaz.\n\nBen Fatih. Siz merak edin, ben çizeyim.\nSeslendirme yapay zekâ ile hazırlandı, senaryo ve çizimler bu kanala özeldir.\n\n#buzdolabı #nasılçalışır #elektrikfaturası",
+      "etiketler": [
+        "buzdolabı nasıl çalışır",
+        "buzdolabı nasıl soğutur",
+        "buzdolabı kapağı açık kalırsa",
+        "kompresör nedir",
+        "buzdolabı contası",
+        "buzdolabı çok elektrik yakıyor",
+        "buzdolabı duvardan uzaklık",
+        "fatih çiziyor"
+      ],
+      "kategori": "27",
+      "cocuklara_ozel": false,
+      "onay": true
+    },
+    {
+      "id": "buzdolabi-shorts",
+      "yukle": "2027-02-08",
+      "yayin": "2027-02-08T20:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/buzdolabi-shorts.mp4",
+      "kapak": null,
+      "baslik": "Buzdolabının kapağını açsan oda serinler mi? #shorts",
+      "aciklama": "Buzdolabı soğuk üretmez, ısıyı dışarı taşır. İki tüyo uzun videoda.\n\n@fatihciziyor",
+      "etiketler": [
+        "buzdolabı nasıl çalışır",
+        "buzdolabı nasıl soğutur",
+        "buzdolabı kapağı açık kalırsa",
+        "kompresör nedir",
+        "fatih çiziyor"
+      ],
+      "kategori": "27",
+      "cocuklara_ozel": false,
+      "onay": true
     }
   ]
 }
