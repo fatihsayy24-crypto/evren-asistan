@@ -918,7 +918,7 @@
     {
       "id": "camasir",
       "yukle": "2027-01-21",
-      "yayin": "2027-01-21T20:00:00+03:00",
+      "yayin": "2027-01-21T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/camasir.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/camasir-kapak.jpg",
       "baslik": "Çamaşır Makinesi Neden Zıplar? İçinde Beton Var!",
@@ -940,8 +940,8 @@
     },
     {
       "id": "camasir-shorts",
-      "yukle": "2027-01-22",
-      "yayin": "2027-01-22T20:00:00+03:00",
+      "yukle": "2027-01-21",
+      "yayin": "2027-01-21T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/camasir-shorts.mp4",
       "kapak": null,
       "baslik": "Çamaşır makinen neden yürüyor? #shorts",
@@ -955,13 +955,13 @@
       ],
       "kategori": "27",
       "cocuklara_ozel": false,
-      "onay": true,
-      "elle": null
+      "onay": false,
+      "elle": true
     },
     {
       "id": "sayac",
       "yukle": "2027-01-22",
-      "yayin": "2027-01-22T20:00:00+03:00",
+      "yayin": "2027-01-22T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/sayac.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/sayac-kapak.jpg",
       "baslik": "Elektrik Sayacı Nasıl Sayar? Gece Kim Harcıyor?",
@@ -983,8 +983,8 @@
     },
     {
       "id": "sayac-shorts",
-      "yukle": "2027-01-23",
-      "yayin": "2027-01-23T20:00:00+03:00",
+      "yukle": "2027-01-22",
+      "yayin": "2027-01-22T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/sayac-shorts.mp4",
       "kapak": null,
       "baslik": "Gece elektriği kim harcıyor? #shorts",
@@ -998,13 +998,13 @@
       ],
       "kategori": "27",
       "cocuklara_ozel": false,
-      "onay": true,
-      "elle": null
+      "onay": false,
+      "elle": true
     },
     {
       "id": "dokunmatik",
       "yukle": "2027-01-23",
-      "yayin": "2027-01-23T20:00:00+03:00",
+      "yayin": "2027-01-23T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/dokunmatik.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/dokunmatik-kapak.jpg",
       "baslik": "Dokunmatik Ekran Parmağını Nasıl Anlıyor? Sosisle Bile Çalışır!",
@@ -1026,8 +1026,8 @@
     },
     {
       "id": "dokunmatik-shorts",
-      "yukle": "2027-01-24",
-      "yayin": "2027-01-24T20:00:00+03:00",
+      "yukle": "2027-01-23",
+      "yayin": "2027-01-23T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/dokunmatik-shorts.mp4",
       "kapak": null,
       "baslik": "Telefonun ekranı parmağını nereden tanıyor? #shorts",
@@ -1041,8 +1041,8 @@
       ],
       "kategori": "27",
       "cocuklara_ozel": false,
-      "onay": true,
-      "elle": null
+      "onay": false,
+      "elle": true
     }
   ]
 }
