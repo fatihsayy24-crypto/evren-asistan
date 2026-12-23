@@ -797,7 +797,7 @@
     {
       "id": "tercuman3",
       "yukle": "2027-01-11",
-      "yayin": "2027-01-11T20:00:00+03:00",
+      "yayin": "2027-01-11T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman3.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman3-kapak.jpg",
       "baslik": "TERCÜMAN 3. Bölüm: On Bir Ay",
@@ -820,7 +820,7 @@
     {
       "id": "tercuman3-shorts",
       "yukle": "2027-01-11",
-      "yayin": "2027-01-11T20:00:00+03:00",
+      "yayin": "2027-01-11T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman3-shorts.mp4",
       "kapak": null,
       "baslik": "Eski mesajları açınca gerçeği gördü #shorts",
@@ -835,8 +835,8 @@
       ],
       "kategori": "24",
       "cocuklara_ozel": false,
-      "onay": true,
-      "elle": null
+      "onay": false,
+      "elle": true
     },
     {
       "id": "vites",
