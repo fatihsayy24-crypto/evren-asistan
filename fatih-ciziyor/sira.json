@@ -969,7 +969,7 @@
     {
       "id": "tercuman5",
       "yukle": "2027-01-15",
-      "yayin": "2027-01-15T20:00:00+03:00",
+      "yayin": "2027-01-15T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman5.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman5-kapak.jpg",
       "baslik": "TERCÜMAN 5. Bölüm: Özür",
@@ -992,7 +992,7 @@
     {
       "id": "tercuman5-shorts",
       "yukle": "2027-01-15",
-      "yayin": "2027-01-15T20:00:00+03:00",
+      "yayin": "2027-01-15T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman5-shorts.mp4",
       "kapak": null,
       "baslik": "Çeviri uygulamasıyla özür diledi, bakın ne gitti #shorts",
@@ -1007,8 +1007,8 @@
       ],
       "kategori": "24",
       "cocuklara_ozel": false,
-      "onay": true,
-      "elle": null
+      "onay": false,
+      "elle": true
     },
     {
       "id": "gps",
