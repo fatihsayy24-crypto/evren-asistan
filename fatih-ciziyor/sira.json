@@ -1055,7 +1055,7 @@
     {
       "id": "tercuman6",
       "yukle": "2027-01-17",
-      "yayin": "2027-01-17T20:00:00+03:00",
+      "yayin": "2027-01-17T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman6.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman6-kapak.jpg",
       "baslik": "TERCÜMAN 6. Bölüm: Son Çağrı",
@@ -1078,7 +1078,7 @@
     {
       "id": "tercuman6-shorts",
       "yukle": "2027-01-17",
-      "yayin": "2027-01-17T20:00:00+03:00",
+      "yayin": "2027-01-17T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman6-shorts.mp4",
       "kapak": null,
       "baslik": "Kovulduğu gün kapıyı açan adam... #shorts",
@@ -1093,8 +1093,8 @@
       ],
       "kategori": "24",
       "cocuklara_ozel": false,
-      "onay": true,
-      "elle": null
+      "onay": false,
+      "elle": true
     },
     {
       "id": "buzdolabi",
