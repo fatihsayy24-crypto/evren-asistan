@@ -852,6 +852,46 @@
       "kategori": "27",
       "cocuklara_ozel": false,
       "onay": true
+    },
+    {
+      "id": "mikrodalga",
+      "yukle": "2027-02-09",
+      "yayin": "2027-02-09T20:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/mikrodalga.mp4",
+      "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/mikrodalga-kapak.jpg",
+      "baslik": "Mikrodalga Yemeği Nasıl Isıtır? Meşhur Yanlış",
+      "aciklama": "Ateş yok, kızaran tel yok. Mikrodalga yemeği nasıl ısıtıyor? Neden kenarı yanıyor da ortası buz gibi kalıyor? Çizerek anlattım.\n\nSenin yemeğinin ortası da soğuk kalıyor mu? Yorumlara yaz.\n\nBen Fatih. Siz merak edin, ben çizeyim.\nSeslendirme yapay zekâ ile hazırlandı, senaryo ve çizimler bu kanala özeldir.\n\n#mikrodalga #mutfak #nasılçalışır",
+      "etiketler": [
+        "mikrodalga nasıl çalışır",
+        "mikrodalga nasıl ısıtır",
+        "mikrodalgada yemeğin ortası soğuk",
+        "mikrodalgaya metal konur mu",
+        "mikrodalga fırın",
+        "su molekülü",
+        "fatih çiziyor"
+      ],
+      "kategori": "27",
+      "cocuklara_ozel": false,
+      "onay": true
+    },
+    {
+      "id": "mikrodalga-shorts",
+      "yukle": "2027-02-10",
+      "yayin": "2027-02-10T20:00:00+03:00",
+      "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/mikrodalga-shorts.mp4",
+      "kapak": null,
+      "baslik": "Mikrodalgada ateş yok, yemek nasıl ısınıyor? #shorts",
+      "aciklama": "İçten dışa ısıttığı meşhur bir yanlış. Doğrusu uzun videoda.\n\n@fatihciziyor",
+      "etiketler": [
+        "mikrodalga nasıl çalışır",
+        "mikrodalga nasıl ısıtır",
+        "mikrodalgada yemeğin ortası soğuk",
+        "mikrodalgaya metal konur mu",
+        "fatih çiziyor"
+      ],
+      "kategori": "27",
+      "cocuklara_ozel": false,
+      "onay": true
     }
   ]
 }
