@@ -883,7 +883,7 @@
     {
       "id": "tercuman4",
       "yukle": "2027-01-13",
-      "yayin": "2027-01-13T20:00:00+03:00",
+      "yayin": "2027-01-13T16:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman4.mp4",
       "kapak": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman4-kapak.jpg",
       "baslik": "TERCÜMAN 4. Bölüm: Rakip Masa",
@@ -906,7 +906,7 @@
     {
       "id": "tercuman4-shorts",
       "yukle": "2027-01-13",
-      "yayin": "2027-01-13T20:00:00+03:00",
+      "yayin": "2027-01-13T17:00:00+03:00",
       "dosya": "https://raw.githubusercontent.com/fatihsayy24-crypto/evren-asistan/gece-sirlari-kapaklar/fatih-ciziyor/tercuman4-shorts.mp4",
       "kapak": null,
       "baslik": "Üç kat maaş verdiler, tek şartları vardı #shorts",
@@ -921,8 +921,8 @@
       ],
       "kategori": "24",
       "cocuklara_ozel": false,
-      "onay": true,
-      "elle": null
+      "onay": false,
+      "elle": true
     },
     {
       "id": "fren",
