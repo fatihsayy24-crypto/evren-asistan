@@ -792,7 +792,7 @@ $('sSave').addEventListener('click',()=>{
 
 /* ---------- Claude ve görüntü ---------- */
 async function bak(sys,msgs,b64,iyi){
-  const hizli=ui.hiz&&!iyi;
+  const hizli=ui.hiz&&iyi!==true;   // iyi='detay': görüntüyü daha iyi gören model, yine az düşünme
   while(msgs.length&&msgs[0].role!=='user')msgs=msgs.slice(1);if(!msgs.length)msgs=[{role:'user',content:'Merhaba'}];
   const son=msgs[msgs.length-1];if(son.role!=='user')msgs=msgs.concat({role:'user',content:'Devam et.'});
   const post=async(u,h,b)=>{const r=await fetch(u,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},h),body:JSON.stringify(b)});if(!r.ok){const e=new Error(r.status===401||r.status===403?'Anahtar geçersiz.':r.status===429?'Kullanım sınırı doldu, birazdan dene.':'Sunucu hatası '+r.status);e.st=r.status;throw e}return r.json()};
@@ -803,7 +803,7 @@ async function bak(sys,msgs,b64,iyi){
     let j;try{j=await istek(hizli?{output_config:{effort:'low'}}:{})}catch(e){if(e.st!==400||!hizli)throw e;j=await istek({})}
     const t=j.content.filter(x=>x.type==='text').map(x=>x.text).join('').trim();if(t)return t}catch(e){hata=e}}
   const gk=gemKey();
-  if(gk)for(const mod of hizli?['gemini-flash-lite-latest','gemini-flash-latest','gemini-2.5-flash']:['gemini-flash-latest','gemini-flash-lite-latest','gemini-2.5-flash']){try{
+  if(gk)for(const mod of hizli&&iyi!=='detay'?['gemini-flash-lite-latest','gemini-flash-latest','gemini-2.5-flash']:['gemini-flash-latest','gemini-flash-lite-latest','gemini-2.5-flash']){try{
     const j=await post('https://generativelanguage.googleapis.com/v1beta/models/'+mod+':generateContent',{'x-goog-api-key':gk},{systemInstruction:{parts:[{text:sys}]},
       contents:msgs.map((m,i)=>({role:m.role==='assistant'?'model':'user',parts:(i===msgs.length-1&&b64?[{inlineData:{mimeType:'image/jpeg',data:b64}}]:[]).concat({text:m.content})})),
       generationConfig:!hizli||/lite/.test(mod)?{}:{thinkingConfig:/2\.5/.test(mod)?{thinkingBudget:0}:{thinkingLevel:'low'}}});
@@ -824,21 +824,22 @@ async function kamAc(){
   try{if(akim)akim.getTracks().forEach(t=>t.stop());akim=null;const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:yon,width:{ideal:1280}}});akim=s;
     const v=$('video');v.srcObject=s;v.style.transform=yon==='user'?'scaleX(-1)':'';$('stage').classList.add('kam');await v.play();return true}
   catch(e){kamKapat();setSay('Kamera açılamadı. Ayarlar → Uygulamalar → Alex → İzinler → Kamera.');return false}}
-async function kare(){const v=$('video');if(!akim||!v.videoWidth)return null;const o=Math.min(1,(ui.hiz?720:900)/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=v.videoWidth*o;c.height=v.videoHeight*o;
+async function kare(en){const v=$('video');if(!akim||!v.videoWidth)return null;const o=Math.min(1,(en||(ui.hiz?720:900))/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=v.videoWidth*o;c.height=v.videoHeight*o;
   c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72).split(',')[1]}
 function setCanli(a){canli=a;$('kAnlat').classList.toggle('on',a);clearTimeout(gorT);if(a){gorSon=[];gorHata=0;gorBas=Date.now();gor()}}
 $('cIncele').addEventListener('click',async()=>{yon='user';if(await kamAc())setCanli(true)});
-$('cKam').addEventListener('click',()=>{if(akim)kamKapat();else{yon='environment';kamAc()}});
-$('kKapat').addEventListener('click',kamKapat);$('kCevir').addEventListener('click',()=>{yon=yon==='user'?'environment':'user';gorSon=[];kamAc().then(a=>{if(!a)return;if(canli)setCanli(true)})});$('kAnlat').addEventListener('click',()=>setCanli(!canli));
+$('cKam').addEventListener('click',async()=>{if(akim)kamKapat();else{yon='environment';if(await kamAc())setCanli(true)}});
+$('kKapat').addEventListener('click',kamKapat);$('kCevir').addEventListener('click',()=>{yon=yon==='user'?'environment':'user';gorSon=[];kamAc().then(a=>{if(a)setCanli(true)})});$('kAnlat').addEventListener('click',()=>setCanli(!canli));
 const konusuyorMu=()=>busy||paused||mode==='speak'||(listening&&!!$('you').textContent)||!!$('txt').value;
 async function gor(){
   if(!akim||!canli)return;
   if(Date.now()-gorBas>3e5){setCanli(false);setSay('Beş dakikadır sana bakıyorum ulan, sınırın bitmesin diye durdum. Canlı yorum düğmesine bas, devam edeyim.');return}
   let ara=listening?6000:3000;
-  if(!konusuyorMu())try{
+  if(konusuyorMu())ara=700;else try{
+    const ilk=!gorSon.length;
     const sys=(cfg.persona||DEF_PERSONA)+LVL_ADD[ui.lvl]+(LANG_ADD[ui.lang]||'')+'\n\nCANLI KAMERA. '+(yon==='user'?'Kullanıcı ön kamerayı açtı, seninle yüz yüze ve onu canlı canlı incelemeni istiyor. Yüz ifadesi, bakışı, saçı sakalı, kıyafeti, duruşu, elindeki, arkasındaki oda ve bir öncekine göre ne değişti, bunlara bak. Belirli bir ayrıntıya takıl, laf at, arada soru sor.':'Kullanıcı arka kamerayla etrafı gösteriyor. Belirli bir ayrıntıyı söyle, işine yarayacak bir şey varsa belirt.')
-      +' En çok iki kısa cümle, hikâye yok. Daha önce söylediğini tekrarlama. Yeni ya da değişen bir şey yoksa yalnızca BOŞ yaz. Görmediğini uydurma. Kilo, engel, hastalık, ırk ve din üzerine tahmin ya da şaka yapma. Görünen kişinin kim olduğunu tahmin etme. Üzgün görünüyorsa şakayı bırak, nasıl olduğunu sor.';
-    const t=await bak(sys,[{role:'user',content:'Son söylediklerin:\n'+(gorSon.map(x=>'- '+x).join('\n')||'- yok, ilk kez bakıyorsun')+'\nŞu anki kare ekte. Ne diyorsun?'}],await kare());gorHata=0;
+      +(ilk?' İLK BAKIŞIN, DETAYLI İNCELE: 4 ile 6 cümle kur. Gördüğün en az beş ayrı şeyi tek tek söyle: '+(yon==='user'?'yüz ifadesi ve bakışı, saçı sakalı, üstündeki kıyafet ve rengi, duruşu, elindeki ya da yanındaki eşya, arkasındaki oda, ışık ve dağınıklık':'ortadaki ana şey ve ne işe yaradığı, rengi, malzemesi ve durumu, üzerindeki yazı ya da marka, çevresindeki eşyalar, ortam ve ışık, göze çarpan tuhaflık')+'. Bunları liste gibi değil, sohbet eder gibi, takılarak anlat ve sonunda bir soru sor. Hikâye yok. ':' En çok iki kısa cümle, hikâye yok. ')+'Daha önce söylediğini tekrarlama. Yeni ya da değişen bir şey yoksa yalnızca BOŞ yaz. Görmediğini uydurma. Kilo, engel, hastalık, ırk ve din üzerine tahmin ya da şaka yapma. Görünen kişinin kim olduğunu tahmin etme. Üzgün görünüyorsa şakayı bırak, nasıl olduğunu sor.';
+    const t=await bak(sys,[{role:'user',content:'Son söylediklerin:\n'+(gorSon.map(x=>'- '+x).join('\n')||'- yok. İlk bakışın, BOŞ yazma, gördüğünü hemen yorumla.')+'\nŞu anki kare ekte. Ne diyorsun?'}],await kare(ilk?1100:0),ilk?'detay':false);gorHata=0;
     const m=t.replace(/\[\[[^\]]*\]\]/g,'').replace(TAGRE,'').trim();
     if(m&&!/^["'.]*boş["'.]*$/i.test(m)&&akim&&canli&&!konusuyorMu()){
       gorSon=gorSon.concat(m).slice(-6);busy=true;const my=++reqId;if(listening){listening=false;nativeStopListen()}
