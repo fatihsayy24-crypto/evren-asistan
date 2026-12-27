@@ -8,6 +8,7 @@ on:
       - '.github/workflows/vekil.yml'
       - '.github/workflows/apk.yml'
       - 'settings.gradle'
+      - '.gitignore'
   workflow_dispatch:
 permissions:
   contents: write
