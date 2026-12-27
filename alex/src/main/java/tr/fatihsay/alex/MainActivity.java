@@ -331,6 +331,7 @@ public class MainActivity extends Activity {
                 yerel.oku(no, c, ses, (float) hiz, dil);
             } catch (Exception e) { js("window.__alex&&window.__alex.yerel(" + no + ",'hata'," + JSONObject.quote(String.valueOf(e.getMessage())) + ")"); }
         }
+        @JavascriptInterface public String yerelBilgi() { return yerel.bilgi(); }
         @JavascriptInterface public void yerelSus() { yerel.sus(); }
         @JavascriptInterface public String ayarOku() { return Depo.ayar(MainActivity.this).toString(); }
         @JavascriptInterface public void ayarYaz(String j) { Depo.ayarYaz(MainActivity.this, j); }

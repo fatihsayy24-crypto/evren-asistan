@@ -353,6 +353,8 @@ function setSay(t){$('say').textContent=t}
 /* ---------- yüz hayatı ---------- */
 let blink=0,nextBlink=2200,eyeX=0,eyeY=0,tgtX=0,tgtY=0,nextSac=1200,brow=0,tgtBrow=0,last=performance.now();
 function frame(now){
+ // Ses hazırlanırken ve kamera açıkken yüz daha az çizilir, işlemci sese kalır
+ if(now-last<(mode==='think'?140:$('stage').classList.contains('kam')?60:0)){requestAnimationFrame(frame);return}
  const dt=Math.min(50,now-last);last=now;
  if(mode==='speak'&&sched){let el=now-sStart;
    if(el>sched.end){sStart=now;sIdx=0;el=0}
@@ -531,12 +533,20 @@ function okunus(t){
     .replace(/\b(\d{1,4})[.](?=\s+[a-zçğıöşü])/g,(m,a)=>sira(+a))
     .replace(/(^|\s)-(\d)/g,'$1eksi $2').replace(/\d+/g,m=>m.length>15?rakam(m):sayi(+m)).replace(/&/g,' ve ').replace(/\+/g,' artı ').replace(/\s*=\s*/g,' eşittir ')
     .replace(/'(?=[a-zçğıöşü])/g,'').replace(/\s+/g,' ').trim()}
+/* İlk parça kısa tutulur ki ses hemen başlasın */
+function parcala(t){const out=[];
+  for(const c of t.match(/[^.!?…]+[.!?…]*\s*/g)||[t]){let b='';
+    for(const w of(c.match(/[^,;:]+[,;:]*\s*/g)||[c])){const en=out.length?70:32;if(b&&(b+w).length>en){out.push(b);b=w}else b+=w}
+    if(b.trim())out.push(b)}
+  const r=[];for(let p of out.map(x=>x.trim()).filter(x=>/[a-zçğıöşü]/i.test(x))){   // virgülsüz uzun parça kelime arasından bölünür
+    while(p.length>(r.length?90:45)){const h=r.length?70:32,k=p.lastIndexOf(' ',h);if(k<12)break;r.push(p.slice(0,k)+',');p=p.slice(k+1)}r.push(p)}
+  return r.length?r:[t]}
 let yerNo=0,yerBek=null;
 function yerelBitir(e){const b=yerBek;yerBek=null;if(b)e?b.j(e):b.r()}
 function speakYer(text,raw,onStart){
   ++elTok;const no=++yerNo,m=ui.lang==='tr'?okunus(text):text;
   return new Promise((r,j)=>{yerBek={no,r,j,on:()=>{startMouth(text,ui.rate);if(onStart)onStart()}};
-    try{AlexNative.yerelOku(no,JSON.stringify(m.match(/[^.!?…]+[.!?…]*\s*/g)||[m]),cfg.yerVoice,Math.max(.7,Math.min(1.4,ui.rate))*1.05,ui.lang)}catch(e){yerelBitir(new Error('Yerel '+e))}})}
+    try{AlexNative.yerelOku(no,JSON.stringify(parcala(m)),cfg.yerVoice,Math.max(.7,Math.min(1.4,ui.rate))*1.05,ui.lang)}catch(e){yerelBitir(new Error('Yerel '+e))}})}
 
 const VOICES={
   yer:{name:'İNTERNETSİZ SES',ok:()=>!!(window.AlexNative&&AlexNative.yerelOku),run:speakYer},
@@ -794,7 +804,7 @@ function closeAll(){['sheet','hist','sAlarm','sPeople','sLang','sMesaj','sKarar'
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeAll));
 $('scrim').addEventListener('click',closeAll);$('shClose').addEventListener('click',closeAll);$('histClose').addEventListener('click',closeAll);$('histClear').addEventListener('click',()=>{history=[];store.set('a_hist','[]');$('histList').textContent='Geçmiş silindi.'});
 $('bSet').addEventListener('click',()=>{
-  $('sProv').value=cfg.prov;$('sUrl').value=cfg.url;$('sModel').value=cfg.model;$('sKey').value=cfg.key;$('sElKey').value=cfg.elKey;$('sElVoice').value=cfg.elVoice;$('sElModel').value=cfg.elModel;$('sPersona').value=cfg.persona;$('sOrder').value=cfg.order;$('sYerVoice').value=cfg.yerVoice;$('sGemKey').value=cfg.gemKey;$('sGemVoice').value=cfg.gemVoice;$('sAzKey').value=cfg.azKey;$('sAzRegion').value=cfg.azRegion;$('sAzVoice').value=cfg.azVoice;sheet('sheet',true)});
+  $('sProv').value=cfg.prov;$('sUrl').value=cfg.url;$('sModel').value=cfg.model;$('sKey').value=cfg.key;$('sElKey').value=cfg.elKey;$('sElVoice').value=cfg.elVoice;$('sElModel').value=cfg.elModel;$('sPersona').value=cfg.persona;$('sOrder').value=cfg.order;$('sYerVoice').value=cfg.yerVoice;if(window.AlexNative&&AlexNative.yerelBilgi){const b=AlexNative.yerelBilgi();if(b)$('sYerMsg').textContent='Bu telefonda: '+b}$('sGemKey').value=cfg.gemKey;$('sGemVoice').value=cfg.gemVoice;$('sAzKey').value=cfg.azKey;$('sAzRegion').value=cfg.azRegion;$('sAzVoice').value=cfg.azVoice;sheet('sheet',true)});
 $('bHist').addEventListener('click',()=>{const L=$('histList');L.textContent='';if(!history.length)L.textContent='Henüz sohbet yok.';
   history.forEach(m=>{const d=document.createElement('div');d.style.cssText='margin:8px 0;font-size:14px;line-height:1.4';const b=document.createElement('b');b.style.color=m.role==='user'?'#9b7bff':'#22e4ff';b.textContent=m.role==='user'?'Sen: ':'Alex: ';d.appendChild(b);d.appendChild(document.createTextNode(m.content.replace(/\[\[EYLEM[\s\S]*?\]\]/g,'').replace(/\[[A-Za-z ]{2,20}\]/g,'').trim()));L.appendChild(d)});
   sheet('hist',true)});
