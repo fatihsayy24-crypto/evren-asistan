@@ -6,13 +6,15 @@ import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioTrack;
 import android.os.Process;
-import com.k2fsa.sherpa.onnx.GenerationConfig;
 import com.k2fsa.sherpa.onnx.OfflineTts;
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig;
-import com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig;
+import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig;
 import java.io.BufferedReader;
 import java.io.FileReader;
-import java.util.Collections;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.ExecutorService;
@@ -20,11 +22,15 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
-/** Alex'in uygulamaya gömülü, internetsiz sesi (Supertonic 3, sherpa-onnx ile). */
+/** Alex'in uygulamaya gömülü, internetsiz sesi (Piper Türkçe sesleri, sherpa-onnx ile). Kalite sabittir, hız için düşürülmez. */
 final class YerelSes {
     interface Dinleyen { void basladi(int no); void bitti(int no, String hata); }
 
     private static final String K = "ses/";
+    private static final String[] SES = {"fettah", "fahrettin"};
+    private static final String[] OKUNUS = {"phondata", "phonindex", "phontab", "intonations", "tr_dict", "lang/trk/tr"};
+    private int yuklu = -1;
+    private volatile int secili = 0;
     private final Context c;
     private final Dinleyen d;
     private final ExecutorService uret = Executors.newSingleThreadExecutor();
@@ -41,39 +47,38 @@ final class YerelSes {
     private SharedPreferences p() { return c.getSharedPreferences("yerel_ses", Context.MODE_PRIVATE); }
 
     String bilgi() {
-        return oran == 0 ? "" : String.format(new Locale("tr"), "%d çekirdek, %d adım, 1 saniyelik ses %.1f saniyede hazırlanıyor.", cekirdek, adim(), oran);
+        return oran == 0 ? "" : String.format(new Locale("tr"), "%d çekirdek, 1 saniyelik ses %.2f saniyede hazırlanıyor.", cekirdek, oran);
     }
-    /** Yavaş telefonda bir adım eksilir; 3'ün altı anlaşılmaz olduğu için inilmez. */
-    private int adim() { return oran > 1.1f ? 3 : oran > 0 && oran < 0.45f ? 5 : 4; }
 
     /** Modeli önceden yükler. Bir kez de bu telefonda kaç çekirdeğin en hızlı olduğunu ölçer. */
-    void hazirla() {
+    void hazirla(int ses) {
+        secili = ses;
         uret.execute(() -> {
             try {
-                if (tts != null) return;
-                int kayitli = p().getInt("cekirdek", 0);
-                oran = p().getFloat("oran", 0);
-                yukle(kayitli > 0 ? kayitli : gucluCekirdek());
+                if (tts != null) { yukle(cekirdek, secili); return; }
+                int kayitli = p().getInt("cekirdek2", 0);
+                oran = p().getFloat("oran2", 0);
+                yukle(kayitli > 0 ? kayitli : gucluCekirdek(), secili);
                 olc();
                 if (kayitli > 0) return;
                 int en = cekirdek; float enIyi = olc();
                 for (int n : new int[]{2, 3, 4}) {
                     if (n == gucluCekirdek() || n > Runtime.getRuntime().availableProcessors()) continue;
-                    if (bekleyen.get() > 0) { yukle(en); return; }   // kullanıcı bekliyor, ölçüm sonraki açılışa kalsın
-                    yukle(n); olc();
+                    if (bekleyen.get() > 0) { yukle(en, secili); return; }   // kullanıcı bekliyor, ölçüm sonraki açılışa kalsın
+                    yukle(n, secili); olc();
                     float o = olc();
                     if (o < enIyi * 0.92f) { enIyi = o; en = n; }
                 }
-                yukle(en);
+                yukle(en, secili);
                 oran = enIyi;
-                p().edit().putInt("cekirdek", en).putFloat("oran", enIyi).apply();
+                p().edit().putInt("cekirdek2", en).putFloat("oran2", enIyi).apply();
             } catch (Throwable ignored) { }
         });
     }
 
     private float olc() {
         long t0 = System.nanoTime();
-        float[] x = uretim("Merhaba, nasılsın bugün?", 9, 1.05f, "tr", 4);
+        float[] x = uretim("Merhaba, nasılsın bugün? İyi misin?", 1f);
         return (System.nanoTime() - t0) / 1e9f / Math.max(0.1f, x.length / (float) tts.sampleRate());
     }
 
@@ -89,12 +94,7 @@ final class YerelSes {
         return Math.max(2, Math.min(4, guclu));
     }
 
-    private float[] uretim(String metin, int ses, float hiz, String dil, int adim) {
-        GenerationConfig g = new GenerationConfig();
-        g.setSid(ses); g.setSpeed(hiz); g.setNumSteps(adim);
-        g.setExtra(Collections.singletonMap("lang", dil));
-        return tts.generateWithConfig(metin, g).getSamples();
-    }
+    private float[] uretim(String metin, float hiz) { return tts.generate(metin, 0, hiz).getSamples(); }
 
     /** Baştaki ve sondaki boşluğu kısaltır; parçalar arasında uzun sessizlik kalmaz. */
     private static short[] kirp(float[] x, int sr, boolean cumleSonu) {
@@ -108,23 +108,38 @@ final class YerelSes {
         return p;
     }
 
-    private void yukle(int n) {
-        if (tts != null) { if (cekirdek == n) return; tts.release(); tts = null; }
+    /** Okunuş verisi dosya sisteminden okunmak zorunda; ilk seferde uygulamanın özel alanına kopyalanır. */
+    private String okunusVerisi() throws Exception {
+        File k = new File(c.getFilesDir(), "okunus1");
+        for (String ad : OKUNUS) {
+            File f = new File(k, ad);
+            if (f.length() > 0) continue;
+            f.getParentFile().mkdirs();
+            File g = new File(f.getPath() + ".yeni");
+            try (InputStream in = c.getAssets().open(K + "okunus/" + ad); OutputStream out = new FileOutputStream(g)) {
+                byte[] b = new byte[65536]; int n;
+                while ((n = in.read(b)) > 0) out.write(b, 0, n);
+            }
+            if (!g.renameTo(f)) throw new IllegalStateException("okunuş verisi yazılamadı");
+        }
+        return k.getPath();
+    }
+
+    private void yukle(int n, int ses) throws Exception {
+        int hangi = ses == 1 ? 1 : 0;
+        if (tts != null) { if (cekirdek == n && yuklu == hangi) return; tts.release(); tts = null; }
         cekirdek = n;
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO);   // açılan işçi iplikler de bu önceliği alır
-        OfflineTtsSupertonicModelConfig s = new OfflineTtsSupertonicModelConfig();
-        s.setDurationPredictor(K + "duration_predictor.int8.onnx");
-        s.setTextEncoder(K + "text_encoder.int8.onnx");
-        s.setVectorEstimator(K + "vector_estimator.int8.onnx");
-        s.setVocoder(K + "vocoder.int8.onnx");
-        s.setTtsJson(K + "tts.json");
-        s.setUnicodeIndexer(K + "unicode_indexer.bin");
-        s.setVoiceStyle(K + "voice.bin");
+        OfflineTtsVitsModelConfig v = new OfflineTtsVitsModelConfig();
+        v.setModel(K + SES[hangi] + ".onnx");
+        v.setTokens(K + SES[hangi] + ".txt");
+        v.setDataDir(okunusVerisi());
         OfflineTtsConfig a = new OfflineTtsConfig();
-        a.getModel().setSupertonic(s);
+        a.getModel().setVits(v);
         a.getModel().setNumThreads(n);
         a.getModel().setProvider("cpu");
         tts = new OfflineTts(c.getAssets(), a);
+        yuklu = hangi;
     }
 
     /** Çalma ayrı iplikte ve küçük tamponla yapılır. Android, akış tamponu dolmadan sesi başlatmaz; büyük tampon konuşmayı sona kadar bekletir. */
@@ -144,7 +159,7 @@ final class YerelSes {
                 t = new AudioTrack.Builder()
                         .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
                         .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(sr).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                        .setBufferSizeInBytes(Math.max(enAz, sr / 5 * 2)).setTransferMode(AudioTrack.MODE_STREAM).build();   // 0,2 saniye
+                        .setBufferSizeInBytes(Math.max(enAz, sr * 3 / 10 * 2)).setTransferMode(AudioTrack.MODE_STREAM).build();   // 0,3 saniye
                 calan = t;
                 t.play();
                 boolean bildirildi = false; long yazilan = 0;
@@ -177,7 +192,7 @@ final class YerelSes {
     }
 
     /** Parça parça üretir. Telefon yetişiyorsa ilk parçayla, yetişemiyorsa en çok birkaç saniyelik ses biriktirip başlar. */
-    void oku(final int no, final String[] parcalar, final int ses, final float hiz, final String dil) {
+    void oku(final int no, final String[] parcalar, final int ses, final float hiz) {
         sus();
         gecerli = no;
         bekleyen.incrementAndGet();
@@ -186,12 +201,13 @@ final class YerelSes {
             for (String x : parcalar) toplam += x.length();
             try {
                 if (gecerli != no) return;
-                if (tts == null) { int k = p().getInt("cekirdek", 0); yukle(k > 0 ? k : gucluCekirdek()); }
-                final int sr = tts.sampleRate(), adim = adim();
+                if (tts == null) { int k = p().getInt("cekirdek2", 0); cekirdek = k > 0 ? k : gucluCekirdek(); }
+                yukle(cekirdek, ses);
+                final int sr = tts.sampleRate();
                 calar = new Calar(no, sr);
                 for (int k = 0; k < parcalar.length && gecerli == no; k++) {
                     long t0 = System.nanoTime();
-                    float[] x = uretim(parcalar[k], ses, hiz, dil, adim);
+                    float[] x = uretim(parcalar[k], hiz);
                     if (gecerli != no) break;
                     if (x.length == 0) continue;
                     short[] p = kirp(x, sr, parcalar[k].trim().matches(".*[.!?…]$"));
@@ -202,7 +218,7 @@ final class YerelSes {
                         if (k == parcalar.length - 1 || acik <= sesSn * 0.8 || sesSn > 3) { calar.start(); basladi = true; }
                     }
                 }
-                if (sesSn > 1.5) { float o = (float) (uretSn / sesSn); oran = oran == 0 ? o : oran * 0.6f + o * 0.4f; p().edit().putFloat("oran", oran).apply(); }
+                if (sesSn > 1.5) { float o = (float) (uretSn / sesSn); oran = oran == 0 ? o : oran * 0.6f + o * 0.4f; p().edit().putFloat("oran2", oran).apply(); }
             } catch (Throwable e) {
                 String h = e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage());
                 if (!basladi && gecerli == no) d.bitti(no, h);

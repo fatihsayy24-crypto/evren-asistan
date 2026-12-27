@@ -322,13 +322,13 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
-        @JavascriptInterface public void yerelHazirla() { yerel.hazirla(); }
-        @JavascriptInterface public void yerelOku(int no, String cumleler, int ses, double hiz, String dil) {
+        @JavascriptInterface public void yerelHazirla(int ses) { yerel.hazirla(ses); }
+        @JavascriptInterface public void yerelOku(int no, String cumleler, int ses, double hiz) {
             try {
                 JSONArray a = new JSONArray(cumleler);
                 String[] c = new String[a.length()];
                 for (int i = 0; i < c.length; i++) c[i] = a.getString(i);
-                yerel.oku(no, c, ses, (float) hiz, dil);
+                yerel.oku(no, c, ses, (float) hiz);
             } catch (Exception e) { js("window.__alex&&window.__alex.yerel(" + no + ",'hata'," + JSONObject.quote(String.valueOf(e.getMessage())) + ")"); }
         }
         @JavascriptInterface public String yerelBilgi() { return yerel.bilgi(); }

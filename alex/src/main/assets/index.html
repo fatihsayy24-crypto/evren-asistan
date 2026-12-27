@@ -233,9 +233,9 @@ input[type=range]{width:100%;accent-color:#22e4ff}
       </select>
       <div class="note">Biri kredisi biterse ya da hata verirse Alex sıradakine geçer.</div>
       <label>İnternetsiz ses</label>
-      <select id="sYerVoice"><option value="9">Beş numara: kalın, sakin</option><option value="7">Üç numara</option></select>
+      <select id="sYerVoice"><option value="0">Fettah</option><option value="1">Fahrettin</option></select>
       <div style="display:flex;gap:8px;margin-top:8px"><button class="btn2" id="sYerTest">İnternetsiz sesi dene</button></div>
-      <div class="note" id="sYerMsg">Ses telefonda üretilir. Ücreti, sınırı ve kredisi yoktur.</div>
+      <div class="note" id="sYerMsg">Ses telefonda üretilir. Ücreti, sınırı ve kredisi yoktur. Yalnızca Türkçe konuşur.</div>
       <label>Gemini ses anahtarı (boşsa yukarıdaki Gemini anahtarı kullanılır)</label><input id="sGemKey" type="password" placeholder="AIza…">
       <label>Gemini sesi</label>
       <select id="sGemVoice"><option value="Algenib">Algenib — kalın, boğuk erkek</option><option value="Charon">Charon — sakin erkek</option><option value="Fenrir">Fenrir — heyecanlı erkek</option><option value="Orus">Orus — sert erkek</option><option value="Puck">Puck — neşeli erkek</option><option value="Kore">Kore — kadın</option></select>
@@ -289,7 +289,7 @@ const LVL_ADD=[
 ];
 const PROV={claude:['https://api.anthropic.com/v1/messages','claude-haiku-5-5'],gemini:['https://generativelanguage.googleapis.com/v1beta/openai/chat/completions','gemini-flash-latest'],groq:['https://api.groq.com/openai/v1/chat/completions','llama-3.3-70b-versatile'],openrouter:['https://openrouter.ai/api/v1/chat/completions','google/gemini-2.0-flash-001']};
 if(store.get('a_yer_goc','')!=='1'){store.set('a_yer_goc','1');store.set('a_order','yer,gem,az,el')}   // 5.0: internetsiz ses varsayılan
-let cfg={yerVoice:store.get('a_yervoice','9')==='7'?7:9,persona:store.get('a_persona4',DEF_PERSONA),prov:store.get('a_prov','gemini'),url:store.get('a_url',PROV.gemini[0]),model:store.get('a_model',PROV.gemini[1]),key:store.get('a_key',''),elKey:store.get('a_elkey',''),elVoice:store.get('a_elvoice',''),elModel:store.get('a_elmodel','eleven_multilingual_v2'),order:store.get('a_order','el,gem,az'),gemKey:store.get('a_gemkey',''),gemVoice:store.get('a_gemvoice','Algenib'),azKey:store.get('a_azkey',''),azRegion:store.get('a_azregion','westeurope'),azVoice:store.get('a_azvoice','tr-TR-AhmetNeural')};
+let cfg={yerVoice:store.get('a_yerses','0')==='1'?1:0,persona:store.get('a_persona4',DEF_PERSONA),prov:store.get('a_prov','gemini'),url:store.get('a_url',PROV.gemini[0]),model:store.get('a_model',PROV.gemini[1]),key:store.get('a_key',''),elKey:store.get('a_elkey',''),elVoice:store.get('a_elvoice',''),elModel:store.get('a_elmodel','eleven_multilingual_v2'),order:store.get('a_order','el,gem,az'),gemKey:store.get('a_gemkey',''),gemVoice:store.get('a_gemvoice','Algenib'),azKey:store.get('a_azkey',''),azRegion:store.get('a_azregion','westeurope'),azVoice:store.get('a_azvoice','tr-TR-AhmetNeural')};
 let ui={hiz:store.get('a_hiz','1')==='1',lvl:parseInt(store.get('a_lvl','2'),10),rate:parseFloat(store.get('a_rate','1')),hands:store.get('a_hands','1')==='1',search:store.get('a_search','1')==='1',beep:store.get('a_beep','1')==='1',lang:store.get('a_lang','tr'),night:store.get('a_night','0')==='1',phone:store.get('a_phone','1')==='1',cmd:store.get('a_cmd','1')==='1'};
 let history=[];try{history=JSON.parse(store.get('a_hist','[]'))||[]}catch(e){}
 function addHist(role,content){history.push({role,content});if(history.length>300)history=history.slice(-300);store.set('a_hist',JSON.stringify(history))}
@@ -533,23 +533,19 @@ function okunus(t){
     .replace(/\b(\d{1,4})[.](?=\s+[a-zçğıöşü])/g,(m,a)=>sira(+a))
     .replace(/(^|\s)-(\d)/g,'$1eksi $2').replace(/\d+/g,m=>m.length>15?rakam(m):sayi(+m)).replace(/&/g,' ve ').replace(/\+/g,' artı ').replace(/\s*=\s*/g,' eşittir ')
     .replace(/'(?=[a-zçğıöşü])/g,'').replace(/\s+/g,' ').trim()}
-/* İlk parça kısa tutulur ki ses hemen başlasın */
-function parcala(t){const out=[];
-  for(const c of t.match(/[^.!?…]+[.!?…]*\s*/g)||[t]){let b='';
-    for(const w of(c.match(/[^,;:]+[,;:]*\s*/g)||[c])){const en=out.length?70:32;if(b&&(b+w).length>en){out.push(b);b=w}else b+=w}
-    if(b.trim())out.push(b)}
-  const r=[];for(let p of out.map(x=>x.trim()).filter(x=>/[a-zçğıöşü]/i.test(x))){   // virgülsüz uzun parça kelime arasından bölünür
-    while(p.length>(r.length?90:45)){const h=r.length?70:32,k=p.lastIndexOf(' ',h);if(k<12)break;r.push(p.slice(0,k)+',');p=p.slice(k+1)}r.push(p)}
-  return r.length?r:[t]}
+/* Cümleler bütün okunur (tonlama bozulmasın). Yalnızca ilk cümle uzunsa ilk virgülden bölünür ki ses hemen başlasın */
+function parcala(t){const c=(t.match(/[^.!?…]+[.!?…]*\s*/g)||[t]).map(x=>x.trim()).filter(x=>/[a-zçğıöşü]/i.test(x));if(!c.length)return[t];
+  if(c[0].length>60){const k=c[0].slice(14).search(/[,;:]\s/);if(k>=0){const n=k+15;c.splice(0,1,c[0].slice(0,n),c[0].slice(n).trim())}}
+  return c}
 let yerNo=0,yerBek=null;
 function yerelBitir(e){const b=yerBek;yerBek=null;if(b)e?b.j(e):b.r()}
 function speakYer(text,raw,onStart){
   ++elTok;const no=++yerNo,m=ui.lang==='tr'?okunus(text):text;
   return new Promise((r,j)=>{yerBek={no,r,j,on:()=>{startMouth(text,ui.rate);if(onStart)onStart()}};
-    try{AlexNative.yerelOku(no,JSON.stringify(parcala(m)),cfg.yerVoice,Math.max(.7,Math.min(1.4,ui.rate))*1.05,ui.lang)}catch(e){yerelBitir(new Error('Yerel '+e))}})}
+    try{AlexNative.yerelOku(no,JSON.stringify(parcala(m)),cfg.yerVoice,Math.max(.7,Math.min(1.4,ui.rate)))}catch(e){yerelBitir(new Error('Yerel '+e))}})}
 
 const VOICES={
-  yer:{name:'İNTERNETSİZ SES',ok:()=>!!(window.AlexNative&&AlexNative.yerelOku),run:speakYer},
+  yer:{name:'İNTERNETSİZ SES',ok:()=>!!(window.AlexNative&&AlexNative.yerelOku)&&ui.lang==='tr',run:speakYer},
   el:{name:'ELEVENLABS',ok:()=>!!(cfg.elKey&&cfg.elVoice),run:speakEL},
   gem:{name:'GEMİNİ',ok:()=>!!gemKey(),run:speakGem},
   az:{name:'AZURE',ok:()=>!!cfg.azKey,run:speakAz}};
@@ -835,7 +831,7 @@ $('sGemTest').addEventListener('click',()=>tryVoice('sGemMsg',{gemKey:$('sGemKey
 $('sAzTest').addEventListener('click',()=>tryVoice('sAzMsg',{azKey:$('sAzKey').value.trim(),azRegion:$('sAzRegion').value.trim()||'westeurope',azVoice:$('sAzVoice').value},t=>speakAz(t)));
 $('sSave').addEventListener('click',()=>{
   cfg.prov=$('sProv').value;cfg.url=$('sUrl').value.trim();cfg.model=$('sModel').value.trim();cfg.key=$('sKey').value.trim();cfg.elKey=$('sElKey').value.trim();cfg.elVoice=$('sElVoice').value.trim();cfg.elModel=$('sElModel').value;cfg.persona=$('sPersona').value.trim()||DEF_PERSONA;
-  store.set('a_prov',cfg.prov);store.set('a_url',cfg.url);store.set('a_model',cfg.model);store.set('a_key',cfg.key);store.set('a_elkey',cfg.elKey);store.set('a_elvoice',cfg.elVoice);store.set('a_elmodel',cfg.elModel);store.set('a_persona4',cfg.persona);cfg.order=$('sOrder').value;cfg.yerVoice=Number($('sYerVoice').value);store.set('a_yervoice',String(cfg.yerVoice));cfg.gemKey=$('sGemKey').value.trim();cfg.gemVoice=$('sGemVoice').value;cfg.azKey=$('sAzKey').value.trim();cfg.azRegion=$('sAzRegion').value.trim()||'westeurope';cfg.azVoice=$('sAzVoice').value;store.set('a_order',cfg.order);store.set('a_gemkey',cfg.gemKey);store.set('a_gemvoice',cfg.gemVoice);store.set('a_azkey',cfg.azKey);store.set('a_azregion',cfg.azRegion);store.set('a_azvoice',cfg.azVoice);['el','gem','az'].forEach(k=>store.set('a_block_'+k,'0'));store.set('a_elblock','0');depoYaz();closeAll()});
+  store.set('a_prov',cfg.prov);store.set('a_url',cfg.url);store.set('a_model',cfg.model);store.set('a_key',cfg.key);store.set('a_elkey',cfg.elKey);store.set('a_elvoice',cfg.elVoice);store.set('a_elmodel',cfg.elModel);store.set('a_persona4',cfg.persona);cfg.order=$('sOrder').value;cfg.yerVoice=Number($('sYerVoice').value);store.set('a_yerses',String(cfg.yerVoice));if(window.AlexNative&&AlexNative.yerelHazirla)AlexNative.yerelHazirla(cfg.yerVoice);cfg.gemKey=$('sGemKey').value.trim();cfg.gemVoice=$('sGemVoice').value;cfg.azKey=$('sAzKey').value.trim();cfg.azRegion=$('sAzRegion').value.trim()||'westeurope';cfg.azVoice=$('sAzVoice').value;store.set('a_order',cfg.order);store.set('a_gemkey',cfg.gemKey);store.set('a_gemvoice',cfg.gemVoice);store.set('a_azkey',cfg.azKey);store.set('a_azregion',cfg.azRegion);store.set('a_azvoice',cfg.azVoice);['el','gem','az'].forEach(k=>store.set('a_block_'+k,'0'));store.set('a_elblock','0');depoYaz();closeAll()});
 
 /* ---------- Claude ve görüntü ---------- */
 let gorKes=null;
@@ -953,7 +949,7 @@ $('kTart').addEventListener('click',async()=>{const m=$('kKonu').value.trim(),b=
     yazD('karar',[{i:Date.now(),m,h,d:j.hukum||''}].concat(oku('karar')));kararCiz()}
   catch(e){$('kHukum').textContent='Olmadı: '+(e.message||e)}b.disabled=false;b.textContent='Tart ve karar ver'});
 depoYaz();
-if(/^yer/.test(cfg.order)&&VOICES.yer.ok())try{AlexNative.yerelHazirla()}catch(e){}
+if(/^yer/.test(cfg.order)&&VOICES.yer.ok())try{AlexNative.yerelHazirla(cfg.yerVoice)}catch(e){}
 
 setLvl(ui.lvl);setRate(ui.rate);applyLang(false);applyNight(false);$('tHiz').classList.toggle('on',ui.hiz);$('tHands').classList.toggle('on',ui.hands);$('tCmd').classList.toggle('on',ui.cmd);$('tPhone').classList.toggle('on',ui.phone);$('tBeep').classList.toggle('on',ui.beep);$('tSearch').classList.toggle('on',ui.search);setMode('idle');
 if(window.AlexNative){setTimeout(()=>{if(ui.hands){session=true;startListen()}},500)}
