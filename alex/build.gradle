@@ -6,9 +6,8 @@ android {
         applicationId 'tr.fatihsay.alex'
         minSdk 24
         targetSdk 34
-        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
-        versionCode 52
-        versionName '5.7'
+        versionCode 53
+        versionName '5.8'
     }
     signingConfigs {
         alex {
@@ -22,13 +21,5 @@ android {
         release { minifyEnabled false; signingConfig signingConfigs.alex }
         hafif { initWith release }
     }
-    androidResources { noCompress 'onnx', 'bin' }   // ses modeli olduğu gibi okunur
-    packaging { jniLibs { excludes += ['**/libsherpa-onnx-c-api.so', '**/libsherpa-onnx-cxx-api.so'] } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-}
-
-// sherpa-onnx.aar ve src/main/assets/ses, alex/ses-indir.sh ile gelir (depoya konmaz, çok büyük)
-dependencies {
-    implementation files('libs/sherpa-onnx.aar')
-    implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.0.21'
 }

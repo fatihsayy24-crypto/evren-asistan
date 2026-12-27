@@ -72,7 +72,6 @@ public class MainActivity extends Activity {
     private SpeechRecognizer sr;
     private TextToSpeech tts;
     private boolean ttsReady = false;
-    private YerelSes yerel;
     private boolean wantListen = false;
     private boolean recognizing = false;
     private String lang = "tr-TR";
@@ -131,10 +130,6 @@ public class MainActivity extends Activity {
         });
 
         ben = new java.lang.ref.WeakReference<>(this);
-        yerel = new YerelSes(this, new YerelSes.Dinleyen() {
-            @Override public void basladi(int no) { js("window.__alex&&window.__alex.yerel(" + no + ",'basladi')"); }
-            @Override public void bitti(int no, String hata) { js("window.__alex&&window.__alex.yerel(" + no + "," + (hata == null ? "'bitti'" : "'hata'," + JSONObject.quote(hata)) + ")"); }
-        });
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/index.html");
     }
@@ -356,17 +351,6 @@ public class MainActivity extends Activity {
                 else fotoAc();
             });
         }
-        @JavascriptInterface public void yerelHazirla(int ses) { yerel.hazirla(ses); }
-        @JavascriptInterface public void yerelOku(int no, String cumleler, int ses, double hiz) {
-            try {
-                JSONArray a = new JSONArray(cumleler);
-                String[] c = new String[a.length()];
-                for (int i = 0; i < c.length; i++) c[i] = a.getString(i);
-                yerel.oku(no, c, ses, (float) hiz);
-            } catch (Exception e) { js("window.__alex&&window.__alex.yerel(" + no + ",'hata'," + JSONObject.quote(String.valueOf(e.getMessage())) + ")"); }
-        }
-        @JavascriptInterface public String yerelBilgi() { return yerel.bilgi(); }
-        @JavascriptInterface public void yerelSus() { yerel.sus(); }
         @JavascriptInterface public String ayarOku() { return Depo.ayar(MainActivity.this).toString(); }
         @JavascriptInterface public void ayarYaz(String j) { Depo.ayarYaz(MainActivity.this, j); }
         @JavascriptInterface public String kutuOku() { return Depo.kutu(MainActivity.this).toString(); }
@@ -543,7 +527,6 @@ public class MainActivity extends Activity {
         recognizing = false;
         if (sr != null) sr.cancel();
         if (tts != null) tts.stop();
-        yerel.sus();
         js("window.__alex&&window.__alex.pause&&window.__alex.pause()");
     }
 
@@ -560,7 +543,6 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (sr != null) sr.destroy();
         if (tts != null) tts.shutdown();
-        yerel.kapat();
         super.onDestroy();
     }
 
