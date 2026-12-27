@@ -17,6 +17,8 @@ import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 
 /** Alex'in uygulamaya gömülü, internetsiz sesi (Supertonic 3, sherpa-onnx ile). */
 final class YerelSes {
@@ -125,20 +127,68 @@ final class YerelSes {
         tts = new OfflineTts(c.getAssets(), a);
     }
 
-    /** Parça parça üretir. Telefon yetişiyorsa ilk parçayla, yetişemiyorsa arada susmayacak kadar biriktirip başlar. */
+    /** Çalma ayrı iplikte ve küçük tamponla yapılır. Android, akış tamponu dolmadan sesi başlatmaz; büyük tampon konuşmayı sona kadar bekletir. */
+    private final class Calar extends Thread {
+        final int no, sr;
+        final LinkedBlockingQueue<short[]> sira = new LinkedBlockingQueue<>();
+        volatile boolean tamam = false;
+        volatile String hata = null;
+
+        Calar(int no, int sr) { super("alex-ses"); this.no = no; this.sr = sr; }
+
+        @Override public void run() {
+            Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO);
+            AudioTrack t = null;
+            try {
+                int enAz = AudioTrack.getMinBufferSize(sr, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
+                t = new AudioTrack.Builder()
+                        .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                        .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(sr).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                        .setBufferSizeInBytes(Math.max(enAz, sr / 5 * 2)).setTransferMode(AudioTrack.MODE_STREAM).build();   // 0,2 saniye
+                calan = t;
+                t.play();
+                boolean bildirildi = false; long yazilan = 0;
+                while (gecerli == no) {
+                    short[] p = sira.poll(30, TimeUnit.MILLISECONDS);
+                    if (p == null) { if (tamam && sira.isEmpty()) break; continue; }
+                    for (int y = 0; y < p.length && gecerli == no; ) {
+                        int n = t.write(p, y, Math.min(1024, p.length - y));
+                        if (n < 0) throw new IllegalStateException("ses yazılamadı " + n);
+                        y += n; yazilan += n;
+                        if (!bildirildi && t.getPlaybackHeadPosition() > 0) { bildirildi = true; d.basladi(no); }   // gerçekten duyulmaya başladı
+                    }
+                }
+                if (gecerli == no && yazilan > 0) {
+                    long kalan = Math.max(0, yazilan - (t.getPlaybackHeadPosition() & 0xffffffffL));
+                    t.stop();
+                    if (!bildirildi) d.basladi(no);
+                    long son = System.currentTimeMillis() + kalan * 1000 / sr + 150;
+                    while (gecerli == no && System.currentTimeMillis() < son) Thread.sleep(20);
+                }
+                if (yazilan == 0 && hata == null) hata = "ses üretilemedi";
+            } catch (Throwable e) {
+                hata = e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage());
+            } finally {
+                if (calan == t) calan = null;
+                if (t != null) try { t.release(); } catch (Exception ignored) { }
+                if (gecerli == no) d.bitti(no, hata);
+            }
+        }
+    }
+
+    /** Parça parça üretir. Telefon yetişiyorsa ilk parçayla, yetişemiyorsa en çok birkaç saniyelik ses biriktirip başlar. */
     void oku(final int no, final String[] parcalar, final int ses, final float hiz, final String dil) {
         sus();
         gecerli = no;
         bekleyen.incrementAndGet();
         uret.execute(() -> {
-            AudioTrack t = null; String hata = null; long yazilan = 0; int sr = 44100; boolean caliyor = false;
-            double uretSn = 0, sesSn = 0; int harf = 0, toplam = 0;
+            Calar calar = null; double uretSn = 0, sesSn = 0; int harf = 0, toplam = 0; boolean basladi = false;
             for (String x : parcalar) toplam += x.length();
             try {
                 if (gecerli != no) return;
                 if (tts == null) { int k = p().getInt("cekirdek", 0); yukle(k > 0 ? k : gucluCekirdek()); }
-                sr = tts.sampleRate();
-                final int adim = adim();
+                final int sr = tts.sampleRate(), adim = adim();
+                calar = new Calar(no, sr);
                 for (int k = 0; k < parcalar.length && gecerli == no; k++) {
                     long t0 = System.nanoTime();
                     float[] x = uretim(parcalar[k], ses, hiz, dil, adim);
@@ -146,39 +196,23 @@ final class YerelSes {
                     if (x.length == 0) continue;
                     short[] p = kirp(x, sr, parcalar[k].trim().matches(".*[.!?…]$"));
                     uretSn += (System.nanoTime() - t0) / 1e9; sesSn += p.length / (double) sr; harf += parcalar[k].length();
-                    if (t == null) {
-                        t = new AudioTrack.Builder()
-                                .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-                                .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(sr).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                                .setBufferSizeInBytes(sr * 2 * 30).setTransferMode(AudioTrack.MODE_STREAM).build();
-                        calan = t;
-                    }
-                    if (!caliyor) {
-                        double kalanSes = sesSn / harf * (toplam - harf), acik = kalanSes * (uretSn / sesSn - 1);
-                        if (k == parcalar.length - 1 || acik <= sesSn * 0.8 || sesSn + p.length / (double) sr > 20) { t.play(); caliyor = true; d.basladi(no); }
-                    }
-                    int y = 0;
-                    while (y < p.length && gecerli == no) {
-                        int n = t.write(p, y, Math.min(4096, p.length - y));
-                        if (n < 0) throw new IllegalStateException("ses yazılamadı " + n);
-                        y += n; yazilan += n;
+                    calar.sira.add(p);
+                    if (!basladi) {
+                        double acik = sesSn / harf * (toplam - harf) * (uretSn / sesSn - 1);
+                        if (k == parcalar.length - 1 || acik <= sesSn * 0.8 || sesSn > 3) { calar.start(); basladi = true; }
                     }
                 }
                 if (sesSn > 1.5) { float o = (float) (uretSn / sesSn); oran = oran == 0 ? o : oran * 0.6f + o * 0.4f; p().edit().putFloat("oran", oran).apply(); }
-                if (t != null && gecerli == no) {
-                    long kalan = Math.max(0, yazilan - (t.getPlaybackHeadPosition() & 0xffffffffL));
-                    t.stop();   // tampondaki ses sonuna kadar çalar
-                    long son = System.currentTimeMillis() + kalan * 1000 / sr + 150;
-                    while (gecerli == no && System.currentTimeMillis() < son) Thread.sleep(30);
-                }
-                if (t == null && gecerli == no) hata = "ses üretilemedi";
             } catch (Throwable e) {
-                hata = e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage());
+                String h = e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage());
+                if (!basladi && gecerli == no) d.bitti(no, h);
+                calar = basladi ? calar : null;
             } finally {
                 bekleyen.decrementAndGet();
-                calan = null;
-                if (t != null) try { t.release(); } catch (Exception ignored) { }
-                if (gecerli == no) d.bitti(no, hata);
+                if (calar != null) {
+                    calar.tamam = true;
+                    if (!basladi && gecerli == no) calar.start();   // hiç ses çıkmadıysa hatayı bildirir
+                }
             }
         });
     }
