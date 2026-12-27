@@ -233,7 +233,7 @@ input[type=range]{width:100%;accent-color:#22e4ff}
       </select>
       <div class="note">Biri kredisi biterse ya da hata verirse Alex sıradakine geçer.</div>
       <label>İnternetsiz ses</label>
-      <select id="sYerVoice"><option value="9">Beş: kalın, sakin erkek (önerilen)</option><option value="6">İki: en kalın erkek</option><option value="7">Üç: erkek</option><option value="8">Dört: erkek</option><option value="5">Bir: ince erkek</option><option value="4">Kadın 1</option><option value="2">Kadın 2</option><option value="0">Kadın 3</option><option value="3">Kadın 4</option><option value="1">Kadın 5</option></select>
+      <select id="sYerVoice"><option value="9">Beş numara: kalın, sakin</option><option value="7">Üç numara</option></select>
       <div style="display:flex;gap:8px;margin-top:8px"><button class="btn2" id="sYerTest">İnternetsiz sesi dene</button></div>
       <div class="note" id="sYerMsg">Ses telefonda üretilir. Ücreti, sınırı ve kredisi yoktur.</div>
       <label>Gemini ses anahtarı (boşsa yukarıdaki Gemini anahtarı kullanılır)</label><input id="sGemKey" type="password" placeholder="AIza…">
@@ -289,7 +289,7 @@ const LVL_ADD=[
 ];
 const PROV={claude:['https://api.anthropic.com/v1/messages','claude-haiku-5-5'],gemini:['https://generativelanguage.googleapis.com/v1beta/openai/chat/completions','gemini-flash-latest'],groq:['https://api.groq.com/openai/v1/chat/completions','llama-3.3-70b-versatile'],openrouter:['https://openrouter.ai/api/v1/chat/completions','google/gemini-2.0-flash-001']};
 if(store.get('a_yer_goc','')!=='1'){store.set('a_yer_goc','1');store.set('a_order','yer,gem,az,el')}   // 5.0: internetsiz ses varsayılan
-let cfg={yerVoice:Number(store.get('a_yervoice','9')),persona:store.get('a_persona4',DEF_PERSONA),prov:store.get('a_prov','gemini'),url:store.get('a_url',PROV.gemini[0]),model:store.get('a_model',PROV.gemini[1]),key:store.get('a_key',''),elKey:store.get('a_elkey',''),elVoice:store.get('a_elvoice',''),elModel:store.get('a_elmodel','eleven_multilingual_v2'),order:store.get('a_order','el,gem,az'),gemKey:store.get('a_gemkey',''),gemVoice:store.get('a_gemvoice','Algenib'),azKey:store.get('a_azkey',''),azRegion:store.get('a_azregion','westeurope'),azVoice:store.get('a_azvoice','tr-TR-AhmetNeural')};
+let cfg={yerVoice:store.get('a_yervoice','9')==='7'?7:9,persona:store.get('a_persona4',DEF_PERSONA),prov:store.get('a_prov','gemini'),url:store.get('a_url',PROV.gemini[0]),model:store.get('a_model',PROV.gemini[1]),key:store.get('a_key',''),elKey:store.get('a_elkey',''),elVoice:store.get('a_elvoice',''),elModel:store.get('a_elmodel','eleven_multilingual_v2'),order:store.get('a_order','el,gem,az'),gemKey:store.get('a_gemkey',''),gemVoice:store.get('a_gemvoice','Algenib'),azKey:store.get('a_azkey',''),azRegion:store.get('a_azregion','westeurope'),azVoice:store.get('a_azvoice','tr-TR-AhmetNeural')};
 let ui={hiz:store.get('a_hiz','1')==='1',lvl:parseInt(store.get('a_lvl','2'),10),rate:parseFloat(store.get('a_rate','1')),hands:store.get('a_hands','1')==='1',search:store.get('a_search','1')==='1',beep:store.get('a_beep','1')==='1',lang:store.get('a_lang','tr'),night:store.get('a_night','0')==='1',phone:store.get('a_phone','1')==='1',cmd:store.get('a_cmd','1')==='1'};
 let history=[];try{history=JSON.parse(store.get('a_hist','[]'))||[]}catch(e){}
 function addHist(role,content){history.push({role,content});if(history.length>300)history=history.slice(-300);store.set('a_hist',JSON.stringify(history))}
