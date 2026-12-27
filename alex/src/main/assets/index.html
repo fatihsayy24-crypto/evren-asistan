@@ -468,25 +468,25 @@ let sesDur=null;
 /* Parça parça gelen sesi gelir gelmez çalar */
 async function sesCalar(text,onStart,kesince){
   _ac=_ac||new (window.AudioContext||window.webkitAudioContext)();const ctx=_ac;if(ctx.state==='suspended')await ctx.resume();
-  let t=0,artik=null,bit=()=>{};const kaynak=[],o={basladi:false,dur:false};
-  o.sus=()=>{if(o.dur)return;o.dur=true;kaynak.forEach(k=>{try{k.stop()}catch(e){}});if(kesince)kesince();bit()};
+  let t=0,artik=null,bit=()=>{};const kaynak=[],o={basladi:false,dur:false,sn:0,sonSes:0,kesince};
+  o.sus=()=>{if(o.dur)return;o.dur=true;kaynak.forEach(k=>{try{k.stop()}catch(e){}});if(o.kesince)o.kesince();bit()};
   o.ekle=(b64,mt)=>{if(o.dur)return;let u=b64bytes(b64);if(!o.basladi&&u[0]===82&&u[1]===73&&u[2]===70)u=u.slice(44);
     if(artik){const x=new Uint8Array(artik.length+u.length);x.set(artik);x.set(u,artik.length);u=x;artik=null}
     if(u.length%2){artik=u.slice(-1);u=u.slice(0,-1)}if(!u.length)return;
     const rate=Number((/rate=(\d+)/.exec(mt||'')||[])[1])||24000,n=u.length/2,v=new DataView(u.buffer,u.byteOffset),b=ctx.createBuffer(1,n,rate),c=b.getChannelData(0);
     for(let i=0;i<n;i++)c[i]=v.getInt16(i*2,true)/32768;
-    const k=ctx.createBufferSource();k.buffer=b;k.connect(ctx.destination);t=Math.max(t,ctx.currentTime+(o.basladi?.02:.12));k.start(t);t+=b.duration;kaynak.push(k);
+    const k=ctx.createBufferSource();k.buffer=b;k.connect(ctx.destination);t=Math.max(t,ctx.currentTime+(o.basladi?.02:.12));k.start(t);t+=b.duration;o.sn+=b.duration;o.sonSes=Date.now();kaynak.push(k);
     if(!o.basladi){o.basladi=true;startMouth(text,1);if(onStart)onStart()}};
-  o.bekle=()=>o.dur?Promise.resolve():new Promise(z=>{bit=z;setTimeout(z,Math.max(0,(t-ctx.currentTime)*1000)+60)});
+  o.bekle=()=>o.dur?Promise.resolve():new Promise(z=>{bit=z;setTimeout(z,Math.max(0,(t-ctx.currentTime+(ctx.outputLatency||0))*1000)+300)});   // hoparlör gecikmesi: son hece yutulmasın
   sesDur=o.sus;return o}
 const gemNot=m=>store.set('a_gemson',new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+' · '+String(m).slice(0,220));
 
 /* Ses modeli: her cümle ayrı istek. Modellerin ücretsiz hakkı ayrıdır, biri dolunca sıradakine geçilir */
-async function gemAkis(text,onStart){
+async function gemAkis(text,o){
   const key=gemKey();if(!key)throw new Error('Gemini anahtar yok');
   const hazir=['gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts','gemini-3.1-flash-tts-preview'].filter(m=>Date.now()>=Number(store.get('a_gm_'+m,'0')));
   if(!hazir.length)throw new Error('Gemini 429');
-  const kes=new AbortController(),o=await sesCalar(text,onStart,()=>kes.abort()),gec=setTimeout(()=>{if(!o.basladi)kes.abort()},9000);
+  const kes=new AbortController(),once=o.sn;o.kesince=()=>kes.abort();const gec=setTimeout(()=>{if(o.sn===once)kes.abort()},9000);
   try{
     let r=null,dolu=false;
     for(const m of hazir){
@@ -507,10 +507,14 @@ async function gemAkis(text,onStart){
     for(;;){const{done,value}=await rd.read();if(value)ham+=dc.decode(value,{stream:true});const sat=ham.split('\n');ham=done?'':sat.pop();
       for(const x of sat)if(x.startsWith('data:')){const j=JSON.parse(x.slice(5));((((j.candidates||[])[0]||{}).content||{}).parts||[]).forEach(p=>{const d=p.inlineData||p.inline_data;if(d&&d.data)o.ekle(d.data,String(d.mimeType||d.mime_type||''))})}
       if(done)break}
-    if(!o.basladi)throw new Error('akış yok');
-  }catch(e){if(o.dur)return;if(!o.basladi){if(e.name==='AbortError')throw new Error('Gemini sesi gecikti');throw e}}
+    if(o.sn===once)throw new Error('akış yok');
+  }catch(e){if(o.dur)return '';if(o.sn===once)throw e.name==='AbortError'?new Error('Gemini sesi gecikti'):e;gemNot('ses yarıda kesildi: '+(e.message||e))}
   finally{clearTimeout(gec)}
-  await o.bekle();sesDur=null}
+  // Ses metne göre çok kısaysa yarıda kalmıştır: söylenmeyen cümleleri geri ver
+  const sn=o.sn-once;if(text.length<70||sn>text.length/19*.75)return '';
+  let gecen=0;const c=cumleler(text);while(c.length&&gecen+c[0].length*.6<sn*15){gecen+=c[0].length;c.shift()}
+  return c.join(' ')}
+const cumleler=t=>(t.match(/[^.!?…]+[.!?…]*[\s"')]*/g)||[t]).map(x=>x.trim()).filter(Boolean);
 
 /* Canlı hat: bağlantı bir kez açılır, bütün cümleler aynı oturumda okunur */
 let hat=null;
@@ -529,34 +533,49 @@ function hatAc(model){
     h.ws.onmessage=e=>{let j;try{j=JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data))}catch(x){return}
       if(j.setupComplete){clearTimeout(sure);coz(h);return}
       const c=j.serverContent,w=h.is;if(!c||!w)return;
-      ((c.modelTurn||{}).parts||[]).forEach(p=>{if(p.inlineData&&p.inlineData.data)w.o.ekle(p.inlineData.data,p.inlineData.mimeType)});
+      ((c.modelTurn||{}).parts||[]).forEach(p=>{if(p.inlineData&&p.inlineData.data){clearTimeout(w.sayac);w.o.ekle(p.inlineData.data,p.inlineData.mimeType)}});
       if(c.outputTranscription&&c.outputTranscription.text)w.yazi+=c.outputTranscription.text;
-      if(c.turnComplete&&(c.interactionStatus||j.interactionStatus)!=='IN_PROGRESS'){h.is=null;w.coz()}};
+      // "Bitti" işareti cümle ortasında da gelebiliyor; ardından ses gelirse sayaç durur, beklemeye devam edilir
+      if(c.turnComplete){clearTimeout(w.sayac);const surer=(c.interactionStatus||j.interactionStatus)==='IN_PROGRESS';w.sayac=setTimeout(()=>{if(h.is===w)h.is=null;w.coz()},surer?4000:450)}};
     h.ws.onclose=e=>{clearTimeout(sure);if(hat===h)hat=null;const x=new Error('hat kapandı '+e.code+' '+(e.reason||''));at(x);const w=h.is;h.is=null;if(w)w.at(x)};
     h.ws.onerror=()=>{}});
   h.hazir.catch(()=>{});return h.hazir}
-async function gemCanli(text,onStart){
+async function gemCanli(text,o){
   if(!gemKey())throw new Error('Gemini anahtar yok');
-  let son=new Error('canlı hat dolu');
+  o.kesince=hatKapat;let sira=cumleParca(text),son=new Error('canlı hat dolu');
   for(const model of HATLAR){
     if(Date.now()<Number(store.get('a_gl_'+model,'0')))continue;
-    let o=null;
+    let tekrar=0,once=o.sn,w=null;
     try{
-      const once=elTok,h=await hatAc(model);if(once!==elTok)return;   // beklerken susturulduysa hiç başlama
-      if(h.is){hatKapat();throw new Error('hat meşgul')}
-      o=await sesCalar(text,onStart,hatKapat);   // susturulunca oturum kapanır, kalan ses gelmez
-      const w={o,yazi:''},bitti=new Promise((coz,at)=>{w.coz=coz;w.at=at});h.is=w;
-      const gec=setTimeout(()=>{if(!o.basladi){w.at(new Error('ses gecikti'));hatKapat()}},8000);
-      h.ws.send(JSON.stringify({realtimeInput:{text:'<oku>'+text+'</oku>'}}));
-      try{await Promise.race([bitti,new Promise(z=>{const k=setInterval(()=>{if(o.dur){clearInterval(k);z()}},100);bitti.then(()=>clearInterval(k),()=>clearInterval(k))})])}finally{clearTimeout(gec)}
-      if(o.dur)return;if(!o.basladi)throw new Error('ses gelmedi');
-      hatDenetle(model,text,w.yazi);
-      await o.bekle();sesDur=null;return
+      while(sira.length){
+        w=null;
+        const h=await hatAc(model);if(o.dur)return '';
+        if(h.is){hatKapat();throw new Error('hat meşgul')}
+        const parca=sira[0];once=o.sn;const is=w={o,yazi:'',sayac:0},bitti=new Promise((coz,at)=>{is.coz=coz;is.at=at});h.is=w;
+        const gec=setTimeout(()=>{if(o.sn===once){w.at(new Error('ses gecikti'));hatKapat()}},8000);
+        const nabiz=setInterval(()=>{if(o.dur||(o.sn>once&&Date.now()-o.sonSes>6000))w.coz()},150);
+        h.ws.send(JSON.stringify({realtimeInput:{text:'<oku>'+parca+'</oku>'}}));
+        try{await bitti}finally{clearTimeout(gec);clearInterval(nabiz);clearTimeout(w.sayac);if(h.is===w)h.is=null}
+        if(o.dur)return '';if(o.sn===once)throw new Error('ses gelmedi');
+        hatDenetle(model,parca,w.yazi);
+        const kalan=soylenmeyen(parca,w.yazi,o.sn-once);
+        if(kalan&&!tekrar){tekrar=1;sira[0]=kalan;gemNot(model+' yarıda kesti, tamamlandı')}else{tekrar=0;sira.shift()}
+      }
+      return ''
     }catch(e){
-      if(o&&o.dur)return;son=e;gemNot(model+' '+e.message);
-      if(o&&o.basladi){await o.bekle();sesDur=null;return}   // yarıda kesildi: geleni bitir, baştan okuma
+      if(o.dur)return '';son=e;gemNot(model+' '+e.message);
+      if(w&&o.sn>once&&sira.length){const k=soylenmeyen(sira[0],w.yazi,o.sn-once);if(k)sira[0]=k;else if(w.yazi||o.sn-once>sira[0].length/19*.75)sira.shift()}
+      if(!sira.length)return '';
       store.set('a_gl_'+model,String(Date.now()+(/quota|exhaust|limit/i.test(e.message)?30*60e3:/1008|not found|invalid|unsupported/i.test(e.message)?6*3600e3:60e3)))}}
-  throw son}
+  son.kalan=sira.join(' ');throw son}
+/* Canlı hatta uzun metin cümle cümle gider; kısa cümleler birleşir */
+function cumleParca(t){const r=[];for(const c of cumleler(t)){if(r.length&&(r[r.length-1]+' '+c).length<=130)r[r.length-1]+=' '+c;else r.push(c)}return r}
+/* Okunan yazıyı metinle karşılaştırır, söylenmeyen son kısmı döndürür. Yalnızca ses de belirgin kısaysa inanır */
+function soylenmeyen(text,yazi,sn){
+  if(!yazi||text.length<40||sn>text.length/19*.85)return '';
+  const n=x=>x.toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]/g,''),a=text.split(/\s+/),b=yazi.split(/\s+/).map(n).filter(Boolean);let i=0;
+  for(const w of b)for(let k=0;k<4&&i+k<a.length;k++)if(n(a[i+k])===w){i+=k+1;break}
+  return a.length-i>=3?a.slice(i).join(' '):''}
 /* Metni okumak yerine cevap uydurmaya başlarsa bu hat bir saat kapatılır */
 let hatSapma=0;
 function hatDenetle(model,text,yazi){if(!yazi)return;const k=t=>t.toLocaleLowerCase('tr').match(/[a-zçğıöşü]{3,}/g)||[],a=k(text),b=new Set(k(yazi));if(a.length<4)return;
@@ -564,8 +583,15 @@ function hatDenetle(model,text,yazi){if(!yazi)return;const k=t=>t.toLocaleLowerC
 let canliYorum=false;   // canlı yorumlar canlı hattı kullanır, cümle başı ses hakkı cevaplara kalır
 async function speakGem(text,raw,onStart){
   const t=text.replace(TAGRE,' ').replace(/\s+/g,' ').trim(),yollar=canliYorum?[gemCanli,gemAkis]:[gemAkis,gemCanli];canliYorum=false;++elTok;
-  let hata=null;
-  for(const y of yollar){const once=elTok;try{return await y(t,onStart)}catch(e){if(once!==elTok)return;if(y===gemAkis||!hata)hata=e}}
+  const o=await sesCalar(t,onStart);let hata=null,kalan=t;
+  for(const y of yollar){
+    try{for(let k=0;k<3&&kalan&&!o.dur;k++)kalan=await y(kalan,o)}
+    catch(e){if(o.dur)return;if(e.kalan)kalan=e.kalan;if(y===gemAkis||!hata)hata=e}
+    if(o.dur)return;if(!kalan)break}
+  if(o.basladi){await o.bekle();if(o.dur)return;sesDur=null;
+    if(kalan){startMouth(kalan,ui.rate*.95);await speakNative(kalan)}   // iki yol da yarıda kaldıysa gerisini telefon söyler
+    return}
+  sesDur=null;
   if(hata.message!=='akış yok')throw /^Gemini/.test(hata.message)?hata:new Error('Gemini '+hata.message);
   await speakChunks(gemFetch,[text.replace(TAGRE,' ').replace(/\s+/g,' ').trim()],onStart)}
 
@@ -658,7 +684,7 @@ async function llm(extra,allowSearch){
   msgs=msgs.map(m=>m.role==='assistant'&&typeof m.content==='string'?{role:'assistant',content:m.content.replace(/\s*(Bu arada|Aklıma geldi)[\s\S]*$/i,'').trim()||m.content}:m);
   const gem=/generativelanguage/.test(cfg.url);let azDusun=ui.hiz;
   const dusuk=m=>gem&&azDusun&&!/lite/.test(m||'');   // lite zaten en az düşünür
-  const call=m=>fetch(cfg.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify(Object.assign({model:m||'gemini-flash-latest',messages:[{role:'system',content:sys},...msgs],max_tokens:maxTok,temperature:0.85},dusuk(m)?{reasoning_effort:'low'}:{}))});
+  const call=m=>fetch(cfg.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify(Object.assign({model:m||'gemini-flash-latest',messages:[{role:'system',content:sys},...msgs],max_tokens:gem?maxTok*6:maxTok,temperature:0.85},dusuk(m)?{reasoning_effort:'low'}:{}))});
   let kr=await kare();const kam=!!kr;if(kr&&serit.length)kr=serit.slice(-2).map(x=>x.k).concat(kr);
   if(!kr&&sonFoto&&Date.now()-sonFoto.z<18e4)kr=[sonFoto.b];   // fotoğraf hakkında devam soruları
   if(kr&&!kam)return await bak(sys+' Ekteki, kullanıcının az önce galeriden seçtiği fotoğraf. '+fotoYer(sonFoto)+' Soru fotoğrafla ilgili değilse onu karıştırma.',msgs,kr);
@@ -679,6 +705,7 @@ async function llm(extra,allowSearch){
     throw new Error('Adres hata verdi: '+r.status+(d?' — '+d:''))}
   const clean=j=>String((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();
   const j=await r.json();let txt=clean(j);
+  if(((j.choices||[])[0]||{}).finish_reason==='length'&&/[.!?…]/.test(txt))txt=txt.replace(/([.!?…])[^.!?…]*$/,'$1');   // sınıra takıldıysa yarım cümleyi okuma
   if(!txt){ // düşünen model cevabı boş bıraktı: düşünmeyen bir modelle bir kez daha dene
     const list=(await pickModels()).filter(m=>m!==cfg.model&&!/gpt-oss|qwen|r1|reason|think|deepseek/i.test(m)).slice(0,2);
     for(const m of list){try{const r2=await call(m);if(r2.ok){txt=clean(await r2.json());if(txt){cfg.model=m;store.set('a_model',m);break}}}catch(e){}}
@@ -890,7 +917,7 @@ async function bak(sys,msgs,b64,iyi,sig){
   if(gk)for(const mod of hizli&&iyi!=='detay'?['gemini-flash-lite-latest','gemini-flash-latest','gemini-2.5-flash']:['gemini-flash-latest','gemini-flash-lite-latest','gemini-2.5-flash']){try{
     const j=await post('https://generativelanguage.googleapis.com/v1beta/models/'+mod+':generateContent',{'x-goog-api-key':gk},{systemInstruction:{parts:[{text:sys}]},
       contents:msgs.map((m,i)=>({role:m.role==='assistant'?'model':'user',parts:(i===msgs.length-1&&b64?kareler.map(k=>({inlineData:{mimeType:'image/jpeg',data:k}})):[]).concat({text:m.content})})),
-      generationConfig:!hizli?{}:/lite/.test(mod)?{maxOutputTokens:600}:{thinkingConfig:/2\.5/.test(mod)?{thinkingBudget:0}:{thinkingLevel:'low'}}});
+      generationConfig:!hizli?{}:/lite/.test(mod)?{maxOutputTokens:2000}:{thinkingConfig:/2\.5/.test(mod)?{thinkingBudget:0}:{thinkingLevel:'low'}}});
     const t=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.filter(x=>!x.thought).map(x=>x.text||'').join('').trim();if(t)return t}catch(e){if(e.name==='AbortError')throw e;hata=e;if(e.st===401||e.st===403)break}}
   if(b64&&!gk&&cfg.prov!=='claude')throw new Error('Kamerayı görmem için Gelişmiş bölümünde Gemini ya da Claude anahtarı lazım.');
   throw hata||new Error('Yapay zekâ anahtarı yok. Kontroller → Gelişmiş bölümünden gir.')}
