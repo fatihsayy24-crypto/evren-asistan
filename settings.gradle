@@ -3,3 +3,4 @@ dependencyResolutionManagement { repositories { google(); mavenCentral() } }
 rootProject.name = "EvrenAsistan"
 include ':app'
 include ':alex'
+include ':vekil'

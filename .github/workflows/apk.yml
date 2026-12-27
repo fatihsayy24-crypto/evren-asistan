@@ -4,6 +4,10 @@ on:
     paths-ignore:
       - 'alex/**'
       - '.github/workflows/alex.yml'
+      - 'vekil/**'
+      - '.github/workflows/vekil.yml'
+      - '.github/workflows/apk.yml'
+      - 'settings.gradle'
   workflow_dispatch:
 permissions:
   contents: write
