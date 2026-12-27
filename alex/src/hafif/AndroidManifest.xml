@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hafif sürüm: SMS izni, mesaj okuma ve arama karşılama yok. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.SEND_SMS" tools:node="remove" />
+    <application>
+        <service android:name=".MesajDinleyici" tools:node="remove" />
+        <service android:name=".CagriKarsilayici" tools:node="remove" />
+    </application>
+</manifest>

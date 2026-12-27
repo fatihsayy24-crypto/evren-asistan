@@ -22,9 +22,11 @@ jobs:
       - name: APK derle
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          gradle :alex:assembleRelease --no-daemon
+          gradle :alex:assembleRelease :alex:assembleHafif --no-daemon
       - name: Dosyayı adlandır
-        run: cp alex/build/outputs/apk/release/alex-release.apk Alex.apk
+        run: |
+          cp alex/build/outputs/apk/release/alex-release.apk Alex.apk
+          cp alex/build/outputs/apk/hafif/alex-hafif.apk Alex-hafif.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Alex-APK
@@ -35,4 +37,6 @@ jobs:
           tag_name: alex-${{ github.run_number }}
           name: Alex (sürüm ${{ github.run_number }})
           make_latest: false
-          files: Alex.apk
+          files: |
+            Alex.apk
+            Alex-hafif.apk

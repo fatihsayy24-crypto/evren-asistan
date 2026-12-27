@@ -55,6 +55,10 @@ public class MainActivity extends Activity {
     static void haber() { MainActivity a = ben.get(); if (a != null) a.js("window.__alex&&window.__alex.kutu()"); }
 
     private boolean var(String izin) { return checkSelfPermission(izin) == PackageManager.PERMISSION_GRANTED; }
+    /** Hafif sürümde mesaj ve arama servisleri yoktur. */
+    private boolean mesajVar() {
+        try { getPackageManager().getServiceInfo(new android.content.ComponentName(this, MesajDinleyici.class), 0); return true; } catch (PackageManager.NameNotFoundException e) { return false; }
+    }
     private boolean dinleyiciAcik() {
         String l = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
         return l != null && l.contains(getPackageName() + "/");
@@ -325,7 +329,7 @@ public class MainActivity extends Activity {
             try { Depo.guncelle(MainActivity.this, id, new JSONObject().put("durum", "kapandi")); } catch (Exception ignored) {}
         }
         @JavascriptInterface public String izinler() {
-            try { return new JSONObject().put("bildirim", dinleyiciAcik()).put("cagri", cagriRolu()).put("sms", var(Manifest.permission.SEND_SMS))
+            try { return new JSONObject().put("mesajVar", mesajVar()).put("bildirim", dinleyiciAcik()).put("cagri", cagriRolu()).put("sms", var(Manifest.permission.SEND_SMS))
                     .put("rehber", var(Manifest.permission.READ_CONTACTS)).put("cagriVar", Build.VERSION.SDK_INT >= 29).toString(); } catch (Exception e) { return "{}"; }
         }
         @JavascriptInterface public void izinIste(final String ne) {
