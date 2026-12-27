@@ -47,7 +47,7 @@ import java.util.Locale;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
-    private static final int MIC_REQ = 51, KAM_REQ = 53, SMS_REQ = 54, ROL_REQ = 55;
+    private static final int MIC_REQ = 51, KAM_REQ = 53, SMS_REQ = 54, ROL_REQ = 55, KONUM_REQ = 56, FOTO_IZIN_REQ = 57, FOTO_REQ = 58;
     private static java.lang.ref.WeakReference<MainActivity> ben = new java.lang.ref.WeakReference<>(null);
     private PermissionRequest kameraIstegi;
 
@@ -321,7 +321,41 @@ public class MainActivity extends Activity {
         return r.length() > 3000 ? r.substring(0, 3000) : r;
     }
 
+    private boolean konumIzniVar() { return var(Manifest.permission.ACCESS_FINE_LOCATION) || var(Manifest.permission.ACCESS_COARSE_LOCATION); }
+
+    private void fotoAc() {
+        try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), FOTO_REQ); }
+        catch (Exception e) { js("window.__alex&&window.__alex.foto(null,'Galeri açılamadı.')"); }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int sonuc, Intent veri) {
+        super.onActivityResult(req, sonuc, veri);
+        if (req != FOTO_REQ) return;
+        final Uri u = sonuc == RESULT_OK && veri != null ? veri.getData() : null;
+        if (u == null) { js("window.__alex&&window.__alex.foto(null,'')"); return; }
+        new Thread(() -> {
+            try { js("window.__alex&&window.__alex.foto(" + Konum.foto(this, u) + ",'')"); }
+            catch (Exception e) { js("window.__alex&&window.__alex.foto(null," + JSONObject.quote("Fotoğrafı okuyamadım.") + ")"); }
+        }).start();
+    }
+
     private class Bridge {
+        /** Sonuç __alex.konum(json ya da null, sebep) ile döner. */
+        @JavascriptInterface public void konumAl() {
+            if (!konumIzniVar()) { js("window.__alex&&window.__alex.konum(null,'izin')"); return; }
+            Konum.bul(MainActivity.this, k -> js("window.__alex&&window.__alex.konum(" + k + "," + (k == null ? "'kapali'" : "''") + ")"));
+        }
+        @JavascriptInterface public boolean konumIzni() { return konumIzniVar(); }
+        @JavascriptInterface public void konumIzniIste() {
+            runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, KONUM_REQ));
+        }
+        @JavascriptInterface public void fotoSec() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 29 && !var(Manifest.permission.ACCESS_MEDIA_LOCATION)) requestPermissions(new String[]{Manifest.permission.ACCESS_MEDIA_LOCATION}, FOTO_IZIN_REQ);
+                else fotoAc();
+            });
+        }
         @JavascriptInterface public void yerelHazirla(int ses) { yerel.hazirla(ses); }
         @JavascriptInterface public void yerelOku(int no, String cumleler, int ses, double hiz) {
             try {
@@ -491,6 +525,8 @@ public class MainActivity extends Activity {
             kameraIstegi = null;
             return;
         }
+        if (req == KONUM_REQ) { js("window.__alex&&window.__alex.konumIzin()"); return; }
+        if (req == FOTO_IZIN_REQ) { fotoAc(); return; }   // izin verilmese de fotoğraf seçilebilir, yalnızca konumu okunamaz
         if (req != MIC_REQ) { js("window.__alex&&window.__alex.izin()"); return; }
         if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED && wantListen) {
             wantListen = false;
