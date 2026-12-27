@@ -244,8 +244,8 @@ public class MainActivity extends Activity {
 
     private String http(String u) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
-        c.setConnectTimeout(6000);
-        c.setReadTimeout(8000);
+        c.setConnectTimeout(2500);
+        c.setReadTimeout(3500);
         c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36");
         c.setRequestProperty("Accept-Language", "tr-TR,tr;q=0.9,en;q=0.5");
         InputStream in = c.getInputStream();
@@ -305,7 +305,9 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) { }
         });
         t1.start(); t2.start(); t3.start();
-        try { t1.join(9000); t2.join(9000); t3.join(9000); } catch (InterruptedException ignored) { }
+        // Üçü birden en çok 4 saniye beklenir; yetişen sonuçlarla cevap verilir.
+        long son = System.currentTimeMillis() + 4000;
+        try { for (Thread t : new Thread[]{t1, t2, t3}) t.join(Math.max(1, son - System.currentTimeMillis())); } catch (InterruptedException ignored) { }
         StringBuilder out = new StringBuilder();
         if (!part[0].isEmpty()) out.append("Web sonuçları:\n").append(part[0]);
         if (!part[2].isEmpty()) out.append("Haberler (tarihli):\n").append(part[2]);
