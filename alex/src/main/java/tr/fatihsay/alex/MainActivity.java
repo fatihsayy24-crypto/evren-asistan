@@ -19,6 +19,10 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
+import android.app.role.RoleManager;
+import android.os.Build;
 import android.content.Context;
 import android.content.pm.ResolveInfo;
 import android.database.Cursor;
@@ -43,7 +47,23 @@ import java.util.Locale;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
-    private static final int MIC_REQ = 51;
+    private static final int MIC_REQ = 51, KAM_REQ = 53, SMS_REQ = 54, ROL_REQ = 55;
+    private static java.lang.ref.WeakReference<MainActivity> ben = new java.lang.ref.WeakReference<>(null);
+    private PermissionRequest kameraIstegi;
+
+    /** Arka plan servisleri gelen kutusu değişince ekrana haber verir. */
+    static void haber() { MainActivity a = ben.get(); if (a != null) a.js("window.__alex&&window.__alex.kutu()"); }
+
+    private boolean var(String izin) { return checkSelfPermission(izin) == PackageManager.PERMISSION_GRANTED; }
+    private boolean dinleyiciAcik() {
+        String l = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
+        return l != null && l.contains(getPackageName() + "/");
+    }
+    private boolean cagriRolu() {
+        if (Build.VERSION.SDK_INT < 29) return false;
+        RoleManager r = getSystemService(RoleManager.class);
+        return r != null && r.isRoleHeld(RoleManager.ROLE_CALL_SCREENING);
+    }
     private WebView web;
     private SpeechRecognizer sr;
     private TextToSpeech tts;
@@ -69,6 +89,18 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
 
         web.addJavascriptInterface(new Bridge(), "AlexNative");
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(final PermissionRequest r) {
+                runOnUiThread(() -> {
+                    boolean kamera = false;
+                    for (String k : r.getResources()) if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(k)) kamera = true;
+                    if (!kamera || !"file".equals(r.getOrigin().getScheme())) { r.deny(); return; }
+                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+                        r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                    else { kameraIstegi = r; requestPermissions(new String[]{Manifest.permission.CAMERA}, KAM_REQ); }
+                });
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -93,6 +125,7 @@ public class MainActivity extends Activity {
             }
         });
 
+        ben = new java.lang.ref.WeakReference<>(this);
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/index.html");
     }
@@ -278,6 +311,35 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface public String ayarOku() { return Depo.ayar(MainActivity.this).toString(); }
+        @JavascriptInterface public void ayarYaz(String j) { Depo.ayarYaz(MainActivity.this, j); }
+        @JavascriptInterface public String kutuOku() { return Depo.kutu(MainActivity.this).toString(); }
+        @JavascriptInterface public void kutuSil() { Depo.kutuSil(MainActivity.this); }
+        @JavascriptInterface public boolean cevapAcik(String id) { return MesajDinleyici.acikMi(id); }
+        @JavascriptInterface public boolean cevapla(String id, String metin) {
+            boolean ok = MesajDinleyici.gonder(MainActivity.this, id, metin);
+            if (ok) try { Depo.guncelle(MainActivity.this, id, new JSONObject().put("durum", "gonderildi").put("cevap", metin).put("oto", false)); } catch (Exception ignored) {}
+            return ok;
+        }
+        @JavascriptInterface public void gizle(String id) {
+            try { Depo.guncelle(MainActivity.this, id, new JSONObject().put("durum", "kapandi")); } catch (Exception ignored) {}
+        }
+        @JavascriptInterface public String izinler() {
+            try { return new JSONObject().put("bildirim", dinleyiciAcik()).put("cagri", cagriRolu()).put("sms", var(Manifest.permission.SEND_SMS))
+                    .put("rehber", var(Manifest.permission.READ_CONTACTS)).put("cagriVar", Build.VERSION.SDK_INT >= 29).toString(); } catch (Exception e) { return "{}"; }
+        }
+        @JavascriptInterface public void izinIste(final String ne) {
+            runOnUiThread(() -> {
+                try {
+                    if (ne.equals("bildirim")) startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
+                    else if (ne.equals("uygulama")) startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
+                    else if (ne.equals("sms")) requestPermissions(new String[]{Manifest.permission.SEND_SMS}, SMS_REQ);
+                    else if (ne.equals("rehber")) requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, 52);
+                    else if (ne.equals("cagri") && Build.VERSION.SDK_INT >= 29)
+                        startActivityForResult(getSystemService(RoleManager.class).createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING), ROL_REQ);
+                } catch (Exception ignored) { }
+            });
+        }
         @JavascriptInterface public void startListen() { runOnUiThread(() -> beginListen()); }
         @JavascriptInterface public void stopListen() { runOnUiThread(() -> { recognizing = false; if (sr != null) sr.cancel(); }); }
         @JavascriptInterface public void speak(String text, double rate) { runOnUiThread(() -> doSpeak(text, rate)); }
@@ -401,7 +463,13 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
         super.onRequestPermissionsResult(req, perms, res);
-        if (req != MIC_REQ) return;
+        if (req == KAM_REQ && kameraIstegi != null) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) kameraIstegi.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+            else kameraIstegi.deny();
+            kameraIstegi = null;
+            return;
+        }
+        if (req != MIC_REQ) { js("window.__alex&&window.__alex.izin()"); return; }
         if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED && wantListen) {
             wantListen = false;
             beginListen();
