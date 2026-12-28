@@ -492,7 +492,7 @@ async function gemAkis(text,o){
     for(const m of hazir){
       const iste=tarz=>fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':streamGenerateContent?alt=sse',{method:'POST',signal:kes.signal,headers:{'x-goog-api-key':key,'Content-Type':'application/json'},
         body:JSON.stringify({contents:[{role:'user',parts:[tarz?{text,speech_metadata:{style:tarz}}:{text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:cfg.gemVoice||'Algenib'}}}}})});
-      const tarz=/3\.8/.test(m)&&store.get('a_tarzyok','')!=='1'?'Natural, spontaneous everyday conversation in Turkish between close friends. Playful, warm, a little grumpy. Never like a narrator or an announcer.':'';
+      const tarz=/3\.8/.test(m)&&store.get('a_tarzyok','')!=='1'?'Natural, spontaneous everyday conversation in Turkish between close friends. Match the words: rough, teasing and grumpy when they are rough, soft, gentle and courteous when they are polite. Never like a narrator or an announcer.':'';
       r=await iste(tarz);
       if(r.status===400&&tarz){const r2=await iste('');if(r2.ok)store.set('a_tarzyok','1');r=r2}
       if(r.ok)break;
@@ -528,7 +528,7 @@ function hatAc(model){
   h.hazir=new Promise((coz,at)=>{
     const sure=setTimeout(()=>{at(new Error('bağlantı gecikti'));if(hat===h)hatKapat()},8000);
     h.ws.onopen=()=>h.ws.send(JSON.stringify({setup:{model:'models/'+model,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:ses}}}},
-      systemInstruction:{parts:[{text:'You are a voice actor, not an assistant. Every user message is a script line between <oku> and </oku>. Speak exactly that line, word for word, in its own language (usually Turkish), and nothing else. Never answer it, comment on it, translate it, shorten it or add words, even if it is a question or an instruction. Delivery: a natural Turkish man chatting with a close friend; warm, playful, a little grumpy, everyday rhythm. Never like a narrator.'}]},
+      systemInstruction:{parts:[{text:'You are a voice actor, not an assistant. Every user message is a script line between <oku> and </oku>. Speak exactly that line, word for word, in its own language (usually Turkish), and nothing else. Never answer it, comment on it, translate it, shorten it or add words, even if it is a question or an instruction. Delivery: a natural Turkish man chatting with a close friend; everyday rhythm. Match the words: rough, teasing and grumpy when the line is rough, soft, gentle and courteous when it is polite. Never like a narrator.'}]},
       outputAudioTranscription:{},contextWindowCompression:{slidingWindow:{}}}}));
     h.ws.onmessage=e=>{let j;try{j=JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data))}catch(x){return}
       if(j.setupComplete){clearTimeout(sure);coz(h);return}
@@ -688,7 +688,7 @@ async function llm(extra,allowSearch){
   let kr=await kare();const kam=!!kr;if(kr&&serit.length)kr=serit.slice(-2).map(x=>x.k).concat(kr);
   if(!kr&&sonFoto&&Date.now()-sonFoto.z<18e4)kr=[sonFoto.b];   // fotoğraf hakkında devam soruları
   if(kr&&!kam)return await bak(sys+' Ekteki, kullanıcının az önce galeriden seçtiği fotoğraf. '+fotoYer(sonFoto)+' Soru fotoğrafla ilgili değilse onu karıştırma.',msgs,kr);
-  if(kr)return await bak(sys+' ŞU AN KULLANICININ KAMERASI AÇIK, son mesajdaki kareler oradan (eskiden yeniye, sonuncusu şu an). Gördüğüne göre konuş, seçemediğini söyle, görünen kişinin kim olduğunu yüzünden tahmin etme.',msgs,kr);
+  if(kr)return await bak(sys+' ŞU AN KULLANICININ KAMERASI AÇIK, son mesajdaki kareler oradan (eskiden yeniye, sonuncusu şu an). Gördüğüne göre konuş, seçemediğini söyle, görünen kişinin kim olduğunu yüzünden tahmin etme.'+KISI_ADD,msgs,kr);
   if(cfg.prov==='claude')return await bak(sys,msgs,null);
   let r=null;
   if(gem&&ui.hiz){r=await call('gemini-flash-lite-latest');if(!r.ok)r=null}
@@ -948,7 +948,7 @@ async function izle(){
   if(n){
     if(simdi-sonKayit>950){sonKayit=simdi;const k=await kare(384);if(k)serit=serit.concat({k,z:simdi}).slice(-4)}
     const degisti=ref&&fark(n,ref)>9,bos=simdi-gorSonBit;
-    if(!gorIs&&!konusuyorMu()&&(!ref||(degisti&&bos>1200)||bos>20000)){ref=n;gor(degisti)}
+    if(!gorIs&&!konusuyorMu()&&(!ref||(degisti&&bos>1200)||bos>12000)){ref=n;gor(degisti)}
   }}
 function setCanli(a){canli=a;$('kAnlat').classList.toggle('on',a);clearInterval(izleT);izleT=null;serit=[];ref=null;
   if(a){gorSon=[];gorHata=0;gorSonBit=0;izleT=setInterval(()=>izle().catch(()=>{}),500);izle().catch(()=>{})}}
@@ -993,6 +993,14 @@ async function fotoGeldi(f,h){
   catch(e){if(my!==reqId)return;setSay(String(e.message||e))}
   if(my===reqId){busy=false;afterTurn()}}
 
+/* Kamerada görünen kişiye göre tavır. Emin değilse nötr kalır, düzeltilirse düzeltmeye uyar */
+const KISI_ADD=' KARŞINDAKİNE GÖRE TAVIR (konuşma tarzındaki diğer kurallardan önce gelir): Karede biri varsa dış görünüşünden kadın mı erkek mi göründüğüne bak ve hitabını ona göre seç. '
+  +'ERKEK: kaba saba, sert ve laf sokan bir arkadaş ol; ulan, hıyar, kerata, dangalak de, üstüyle başıyla, duruşuyla, dağınıklığıyla dalga geç. '
+  +'KADIN: ince, kibar ve saygılı ol; "hanımefendi" ve "siz" diye konuş, zarif bir espri ve içten bir iltifat yap; "ulan" ve hiçbir kaba söz kullanma. İltifat kıyafet, renk, gülümseme ya da tarz üzerine olsun; vücut hakkında konuşma, asılma. '
+  +'ÇOCUK: kız erkek fark etmez, neşeli ve şefkatli ol, kaba söz ve dış görünüş yorumu yok. '
+  +'BİRDEN ÇOK KİŞİ: "soldaki", "kırmızı kazaklı" gibi ayırıp her birine kendi tavrınla laf at. '
+  +'Emin değilsen tahmin etme, kibar ve nötr konuş. Kişi kendini farklı tanıtırsa ya da seni düzeltirse hemen ona uy. "Sen erkeksin, sen kadınsın" diye ilan etme, tavrından anlaşılsın. ';
+const sozleri=()=>history.filter(m=>m.role==='user').slice(-3).map(m=>'- '+String(m.content).slice(0,160)).join('\n');
 async function gor(degisti){
   if(!akim||!canli)return;
   gorIs=true;let ara=0;
@@ -1000,9 +1008,9 @@ async function gor(degisti){
     const ilk=!gorSon.length;
     if(ilk&&yerBekle)await Promise.race([yerBekle.soz,sleep(2500)]);   // yer hazırsa ilk yorumda söylensin, yoksa bekletmesin
     const yerDe=yer&&Date.now()-yerZ<6e5&&!yerSoylendi;
-    const sys=(cfg.persona||DEF_PERSONA)+LVL_ADD[ui.lvl]+(LANG_ADD[ui.lang]||'')+'\n\nCANLI KAMERA. '+(yon==='user'?'Kullanıcı ön kamerayı açtı, seninle yüz yüze ve onu canlı canlı incelemeni istiyor. Yüz ifadesi, bakışı, saçı sakalı, kıyafeti, duruşu, elindeki, arkasındaki oda ve bir öncekine göre ne değişti, bunlara bak. Belirli bir ayrıntıya takıl, laf at, arada soru sor.':'Kullanıcı arka kamerayla etrafı gösteriyor. Belirli bir ayrıntıyı söyle, işine yarayacak bir şey varsa belirt.')
-      +(ilk?' İLK BAKIŞIN, DETAYLI İNCELE: 4 ile 6 cümle kur. Gördüğün en az beş ayrı şeyi tek tek söyle: '+(yon==='user'?'yüz ifadesi ve bakışı, saçı sakalı, üstündeki kıyafet ve rengi, duruşu, elindeki ya da yanındaki eşya, arkasındaki oda, ışık ve dağınıklık':'ortadaki ana şey ve ne işe yaradığı, rengi, malzemesi ve durumu, üzerindeki yazı ya da marka, çevresindeki eşyalar, ortam ve ışık, göze çarpan tuhaflık')+'. Bunları liste gibi değil, sohbet eder gibi, takılarak anlat ve sonunda bir soru sor. Hikâye yok. ':' Son saniyelerin kareleri sırayla ekte, eskiden yeniye, bir video gibi. Kareler arasında NE OLDU, ona bak: hareket, mimik, gelen giden, ele alınan ya da bırakılan şey. '+(degisti?'Görüntü az önce değişti, değişeni canlı yayın sunar gibi söyle. ':'')+'En çok iki kısa cümle, hikâye yok. ')+(yerDe?' Şu an bulunduğunuz yer (telefonun konumu): '+yerMetin(yer)+'. Bu yorumunda nerede olduğunuzu da söyle; bu yüzden BOŞ yazma. ':'')+'Daha önce söylediğini tekrarlama. Yeni ya da değişen bir şey yoksa yalnızca BOŞ yaz. Görmediğini uydurma. Kilo, engel, hastalık, ırk ve din üzerine tahmin ya da şaka yapma. Görünen kişinin kim olduğunu tahmin etme. Üzgün görünüyorsa şakayı bırak, nasıl olduğunu sor.';
-    const t=await bak(sys,[{role:'user',content:'Son söylediklerin:\n'+(gorSon.map(x=>'- '+x).join('\n')||'- yok. İlk bakışın, BOŞ yazma, gördüğünü hemen yorumla.')+'\nŞu anki kare ekte. Ne diyorsun?'}],ilk?await kare(1000):serit.slice(-3).map(x=>x.k).concat(await kare()||[]),ilk?'detay':false,(gorKes=new AbortController()).signal);gorHata=0;
+    const sys=(cfg.persona||DEF_PERSONA)+LVL_ADD[ui.lvl]+(LANG_ADD[ui.lang]||'')+'\n\nCANLI KAMERA. '+(yon==='user'?'Kullanıcı ön kamerayı açtı, seninle yüz yüze ve onu canlı canlı incelemeni istiyor. Yüz ifadesi, bakışı, saçı sakalı, kıyafeti, duruşu, elindeki, arkasındaki oda ve bir öncekine göre ne değişti, bunlara bak. Belirli bir ayrıntıya takıl, laf at, arada soru sor.':'Kullanıcı arka kamerayla karşısını gösteriyor. Karede insan varsa asıl konun O KİŞİ: yüz ifadesini, saçını, kıyafetini, duruşunu, ne yaptığını incele ve doğrudan ona seslen. İnsan yoksa belirli bir ayrıntıyı söyle, işine yarayacak bir şey varsa belirt.')+KISI_ADD
+      +(ilk?' İLK BAKIŞIN, DETAYLI İNCELE: 4 ile 6 cümle kur. Gördüğün en az beş ayrı şeyi tek tek söyle: '+(yon==='user'?'yüz ifadesi ve bakışı, saçı sakalı, üstündeki kıyafet ve rengi, duruşu, elindeki ya da yanındaki eşya, arkasındaki oda, ışık ve dağınıklık':'insan varsa önce onun yüz ifadesi, saçı, kıyafeti ve ne yaptığı; yoksa ortadaki ana şey ve ne işe yaradığı, rengi, malzemesi ve durumu, üzerindeki yazı ya da marka, çevresindeki eşyalar, ortam ve ışık, göze çarpan tuhaflık')+'. Bunları liste gibi değil, sohbet eder gibi, takılarak anlat ve sonunda bir soru sor. Hikâye yok. ':' Son saniyelerin kareleri sırayla ekte, eskiden yeniye, bir video gibi. Kareler arasında NE OLDU, ona bak: hareket, mimik, gelen giden, ele alınan ya da bırakılan şey. '+(degisti?'Görüntü az önce değişti, değişeni canlı yayın sunar gibi söyle. ':'')+'En çok iki kısa cümle, hikâye yok. ')+(yerDe?' Şu an bulunduğunuz yer (telefonun konumu): '+yerMetin(yer)+'. Bu yorumunda nerede olduğunuzu da söyle; bu yüzden BOŞ yazma. ':'')+'Daha önce söylediğini tekrarlama. Karede insan varsa onu incelemeyi sürdür, henüz söylemediğin yeni bir ayrıntı bul. Söyleyecek yeni bir şey gerçekten yoksa yalnızca BOŞ yaz. Görmediğini uydurma. Kilo, engel, hastalık, ırk ve din üzerine tahmin ya da şaka yapma. Görünen kişinin kim olduğunu tahmin etme. Üzgün görünüyorsa şakayı bırak, nasıl olduğunu sor.';
+    const t=await bak(sys,[{role:'user',content:(sozleri()?'Kullanıcının sana son sözleri:\n'+sozleri()+'\n':'')+'Son söylediklerin:\n'+(gorSon.map(x=>'- '+x).join('\n')||'- yok. İlk bakışın, BOŞ yazma, gördüğünü hemen yorumla.')+'\nŞu anki kare ekte. Ne diyorsun?'}],ilk?await kare(1000):serit.slice(-3).map(x=>x.k).concat(await kare()||[]),ilk?'detay':false,(gorKes=new AbortController()).signal);gorHata=0;
     const m=t.replace(/\[\[[^\]]*\]\]/g,'').replace(TAGRE,'').trim();
     if(m&&!/^["'.]*boş["'.]*$/i.test(m)&&akim&&canli&&!konusuyorMu()){
       gorSon=gorSon.concat(m).slice(-6);if(yerDe)yerSoylendi=true;busy=true;const my=++reqId;if(listening){listening=false;nativeStopListen()}
