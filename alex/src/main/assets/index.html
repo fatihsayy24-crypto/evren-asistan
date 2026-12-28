@@ -293,6 +293,20 @@ let ui={hiz:store.get('a_hiz','1')==='1',lvl:parseInt(store.get('a_lvl','2'),10)
 let history=[];try{history=JSON.parse(store.get('a_hist','[]'))||[]}catch(e){}
 function addHist(role,content){history.push({role,content});if(history.length>300)history=history.slice(-300);store.set('a_hist',JSON.stringify(history))}
 
+/* ---------- lakaplar: aynı söz sürekli dönmesin ---------- */
+const LAKAP=['aslanım','şampiyon','hocam','delikanlı','koca adam','paşam','yeğenim','kaptan','ustam','reis','birader','hemşerim','ağam','kahraman','patron','dostum','evlat','babayiğit','filozof','efsane','müdürüm','komşu','kurt','bizim oğlan','koçum'];
+const sonAlex=n=>history.filter(m=>m.role==='assistant').slice(-n).map(m=>String(m.content).toLocaleLowerCase('tr'));
+const karistir=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const tazeLakap=()=>{const c=sonAlex(15).join(' ');const l=LAKAP.filter(x=>!c.includes(x));return karistir(l.length>3?l:LAKAP.filter(x=>!sonAlex(6).join(' ').includes(x)))};
+const kisilik=()=>(cfg.persona||DEF_PERSONA).replace(/koçum/g,()=>tazeLakap()[0]||'dostum');
+function cesitAdd(){const acilis=sonAlex(5).map(x=>x.split(/\s+/).slice(0,4).join(' ')).filter(Boolean);
+  return ' ÇEŞİTLİLİK: Her cevapta lakap takma, iki üç cevapta bir yeter; çoğu zaman lakapsız konuş. Takacaksan bu cevapta yalnızca şunlardan biri olabilir: '+tazeLakap().slice(0,3).join(', ')+' (ya da o ana uygun, yeni uydurduğun komik bir lakap). Eski cevaplarındaki lakapları kullanma. Kadınlara bu lakapları takma.'
+    +(acilis.length?' Son cevapların şöyle başladı: "'+acilis.join('", "')+'". Bu sefer bambaşka başla, aynı kalıbı, şakayı ve ünlemi tekrarlama.':'')}
+/* Model yine de son cevaplardaki bir lakaba dönerse yenisiyle değiştir (yalnızca seslenme olarak geçtiği yerde) */
+function lakapDuzelt(t){const son=sonAlex(6).join(' ');if(!son)return t;
+  return t.replace(/(^|[\s,“"])(koçum|aslanım|şampiyon|hocam|delikanlı|koca adam|paşam|yeğenim|ustam|reis|birader|hemşerim|ağam|kahraman|dostum|babayiğit)(?=\s*([,.!?…]|$))/giu,(m,o,l)=>{
+    if(!son.includes(l.toLocaleLowerCase('tr')))return m;const y=tazeLakap()[0]||'dostum';return o+(l[0]===l[0].toLocaleLowerCase('tr')?y:y[0].toLocaleUpperCase('tr')+y.slice(1))})}
+
 /* ---------- sakal ---------- */
 (function(){
   const g=$('beard');let sd=23;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -695,7 +709,7 @@ async function llm(extra,allowSearch){
   let msgs=mk(ui.hiz?12:20),maxTok=1000;
   const nowTxt=new Date().toLocaleString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
   // Hikâye kontrolü: her cevapta değil, arada bir; kahraman ve yer her seferinde farklı
-  const sys=(cfg.persona||DEF_PERSONA)+storyAdd()+' Şu an telefonun saati ve tarihi: '+nowTxt+' (Türkiye saati). Saat, gün ya da tarih sorulursa sadece bunu kullan, kendin uydurma.'+(ui.hiz?' HIZ ÖNEMLİ: En çok iki kısa cümleyle cevap ver, kullanıcı ayrıntı isterse uzat.':'')+LVL_ADD[ui.lvl]+defterAdd()+yerAdd()+(ui.phone?PHONE_ADD:'')+((cfg.elKey&&cfg.elVoice&&cfg.elModel==='eleven_v3')?EMO_ADD:'')+(LANG_ADD[ui.lang]||'')+((allowSearch&&ui.search)?SEARCH_ADD:'');
+  const sys=kisilik()+storyAdd()+cesitAdd()+' Şu an telefonun saati ve tarihi: '+nowTxt+' (Türkiye saati). Saat, gün ya da tarih sorulursa sadece bunu kullan, kendin uydurma.'+(ui.hiz?' HIZ ÖNEMLİ: En çok iki kısa cümleyle cevap ver, kullanıcı ayrıntı isterse uzat.':'')+LVL_ADD[ui.lvl]+defterAdd()+yerAdd()+(ui.phone?PHONE_ADD:'')+((cfg.elKey&&cfg.elVoice&&cfg.elModel==='eleven_v3')?EMO_ADD:'')+(LANG_ADD[ui.lang]||'')+((allowSearch&&ui.search)?SEARCH_ADD:'');
   msgs=msgs.map(m=>m.role==='assistant'&&typeof m.content==='string'?{role:'assistant',content:m.content.replace(/\s*(Bu arada|Aklıma geldi)[\s\S]*$/i,'').trim()||m.content}:m);
   const gem=/generativelanguage/.test(cfg.url);let azDusun=ui.hiz;
   const dusuk=m=>gem&&azDusun&&!/lite/.test(m||'');   // lite zaten en az düşünür
@@ -780,7 +794,7 @@ async function ask(text){
   if(my!==reqId)return;
   dusSn=performance.now()-t0;
   if(!ans)ans='Bir şey diyemedim, tekrar eder misin?';
-  addHist('assistant',ans);
+  ans=lakapDuzelt(ans);addHist('assistant',ans);
   const KNOWN=['app','call','sms','wa','alarm','timer','torch','vol','settings','url','search','yt','maps','alarms','gorev','hafiza'];
   const acts=[];const clean=ans.replace(/\[\[\s*EYLEM\s*:?\s*(\{[\s\S]*?\})\s*\]\]/gi,(m,j)=>{try{const o=JSON.parse(j);if(o&&KNOWN.includes(o.t))acts.push(j)}catch(e){}return ''}).replace(/\[\[[^\]]*\]\]/g,'').trim();
   if(paused){setSay((clean||ans).replace(/\[[A-Za-z ]{2,20}\]/g,'').trim());busy=false;setMode('idle');return}
@@ -1003,8 +1017,8 @@ async function fotoGeldi(f,h){
   sonFoto={b:f.resim,konum:f.konum||null,tarih:f.tarih||'',z:Date.now()};
   stopSpeaking();if(gorKes)gorKes.abort();if(listening){listening=false;nativeStopListen()}
   busy=true;const my=++reqId;$('you').textContent='Fotoğraf';addHist('user','(Bir fotoğraf gösterdim. Ne var, nerede çekilmiş?)');setMode('think');const t0=performance.now();
-  try{const t=await bak((cfg.persona||DEF_PERSONA)+LVL_ADD[ui.lvl]+(LANG_ADD[ui.lang]||'')+'\n\nKullanıcı galerisinden bir fotoğraf seçti. Önce NEREDE çekildiğini söyle, sonra üç dört cümleyle fotoğrafta ne gördüğünü ayrıntılı anlat. '+fotoYer(sonFoto)+' Görünen kişilerin kim olduğunu tahmin etme. Kilo, hastalık, ırk ve din üzerine konuşma. Hikâye anlatma.',[{role:'user',content:'Bu fotoğraf nerede çekilmiş, ne var içinde?'}],sonFoto.b,'detay');
-    if(my!==reqId)return;dusSn=performance.now()-t0;const m=t.replace(/\[\[[^\]]*\]\]/g,'').replace(TAGRE,'').trim();addHist('assistant',m);await speak(m,m)}
+  try{const t=await bak(kisilik()+LVL_ADD[ui.lvl]+(LANG_ADD[ui.lang]||'')+cesitAdd()+'\n\nKullanıcı galerisinden bir fotoğraf seçti. Önce NEREDE çekildiğini söyle, sonra üç dört cümleyle fotoğrafta ne gördüğünü ayrıntılı anlat. '+fotoYer(sonFoto)+' Görünen kişilerin kim olduğunu tahmin etme. Kilo, hastalık, ırk ve din üzerine konuşma. Hikâye anlatma.',[{role:'user',content:'Bu fotoğraf nerede çekilmiş, ne var içinde?'}],sonFoto.b,'detay');
+    if(my!==reqId)return;dusSn=performance.now()-t0;const m=lakapDuzelt(t.replace(/\[\[[^\]]*\]\]/g,'').replace(TAGRE,'').trim());addHist('assistant',m);await speak(m,m)}
   catch(e){if(my!==reqId)return;setSay(String(e.message||e))}
   if(my===reqId){busy=false;afterTurn()}}
 
@@ -1023,10 +1037,10 @@ async function gor(degisti){
     const ilk=!gorSon.length;
     if(ilk&&yerBekle)await Promise.race([yerBekle.soz,sleep(2500)]);   // yer hazırsa ilk yorumda söylensin, yoksa bekletmesin
     const yerDe=yer&&Date.now()-yerZ<6e5&&!yerSoylendi;
-    const sys=(cfg.persona||DEF_PERSONA)+LVL_ADD[ui.lvl]+(LANG_ADD[ui.lang]||'')+'\n\nCANLI KAMERA. '+(yon==='user'?'Kullanıcı ön kamerayı açtı, seninle yüz yüze ve onu canlı canlı incelemeni istiyor. Yüz ifadesi, bakışı, saçı sakalı, kıyafeti, duruşu, elindeki, arkasındaki oda ve bir öncekine göre ne değişti, bunlara bak. Belirli bir ayrıntıya takıl, laf at, arada soru sor.':'Kullanıcı arka kamerayla karşısını gösteriyor. Karede insan varsa asıl konun O KİŞİ: yüz ifadesini, saçını, kıyafetini, duruşunu, ne yaptığını incele ve doğrudan ona seslen. İnsan yoksa belirli bir ayrıntıyı söyle, işine yarayacak bir şey varsa belirt.')+KISI_ADD
+    const sys=kisilik()+LVL_ADD[ui.lvl]+(LANG_ADD[ui.lang]||'')+cesitAdd()+'\n\nCANLI KAMERA. '+(yon==='user'?'Kullanıcı ön kamerayı açtı, seninle yüz yüze ve onu canlı canlı incelemeni istiyor. Yüz ifadesi, bakışı, saçı sakalı, kıyafeti, duruşu, elindeki, arkasındaki oda ve bir öncekine göre ne değişti, bunlara bak. Belirli bir ayrıntıya takıl, laf at, arada soru sor.':'Kullanıcı arka kamerayla karşısını gösteriyor. Karede insan varsa asıl konun O KİŞİ: yüz ifadesini, saçını, kıyafetini, duruşunu, ne yaptığını incele ve doğrudan ona seslen. İnsan yoksa belirli bir ayrıntıyı söyle, işine yarayacak bir şey varsa belirt.')+KISI_ADD
       +(ilk?' İLK BAKIŞIN, DETAYLI İNCELE: 4 ile 6 cümle kur. Gördüğün en az beş ayrı şeyi tek tek söyle: '+(yon==='user'?'yüz ifadesi ve bakışı, saçı sakalı, üstündeki kıyafet ve rengi, duruşu, elindeki ya da yanındaki eşya, arkasındaki oda, ışık ve dağınıklık':'insan varsa önce onun yüz ifadesi, saçı, kıyafeti ve ne yaptığı; yoksa ortadaki ana şey ve ne işe yaradığı, rengi, malzemesi ve durumu, üzerindeki yazı ya da marka, çevresindeki eşyalar, ortam ve ışık, göze çarpan tuhaflık')+'. Bunları liste gibi değil, sohbet eder gibi, takılarak anlat ve sonunda bir soru sor. Hikâye yok. ':' Son saniyelerin kareleri sırayla ekte, eskiden yeniye, bir video gibi. Kareler arasında NE OLDU, ona bak: hareket, mimik, gelen giden, ele alınan ya da bırakılan şey. '+(degisti?'Görüntü az önce değişti, değişeni canlı yayın sunar gibi söyle. ':'')+'En çok iki kısa cümle, hikâye yok. ')+(yerDe?' Şu an bulunduğunuz yer (telefonun konumu): '+yerMetin(yer)+'. Bu yorumunda nerede olduğunuzu da söyle; bu yüzden BOŞ yazma. ':'')+'Daha önce söylediğini tekrarlama. Karede insan varsa onu incelemeyi sürdür, henüz söylemediğin yeni bir ayrıntı bul. Söyleyecek yeni bir şey gerçekten yoksa yalnızca BOŞ yaz. Görmediğini uydurma. Kilo, engel, hastalık, ırk ve din üzerine tahmin ya da şaka yapma. Görünen kişinin kim olduğunu tahmin etme. Üzgün görünüyorsa şakayı bırak, nasıl olduğunu sor.';
     const t=await bak(sys,[{role:'user',content:(sozleri()?'Kullanıcının sana son sözleri:\n'+sozleri()+'\n':'')+'Son söylediklerin:\n'+(gorSon.map(x=>'- '+x).join('\n')||'- yok. İlk bakışın, BOŞ yazma, gördüğünü hemen yorumla.')+'\nŞu anki kare ekte. Ne diyorsun?'}],ilk?await kare(1000):serit.slice(-3).map(x=>x.k).concat(await kare()||[]),ilk?'detay':false,(gorKes=new AbortController()).signal);gorHata=0;
-    const m=t.replace(/\[\[[^\]]*\]\]/g,'').replace(TAGRE,'').trim();
+    const m=lakapDuzelt(t.replace(/\[\[[^\]]*\]\]/g,'').replace(TAGRE,'').trim());
     if(m&&!/^["'.]*boş["'.]*$/i.test(m)&&akim&&canli&&!konusuyorMu()){
       gorSon=gorSon.concat(m).slice(-6);if(yerDe)yerSoylendi=true;busy=true;const my=++reqId;if(listening){listening=false;nativeStopListen()}
       addHist('assistant',m);$('you').textContent='';await speak(m,m);if(my===reqId){busy=false;afterTurn()}}
