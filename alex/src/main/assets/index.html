@@ -474,17 +474,24 @@ function sesOlc(parcalar){
   const ani=son>=g.length-2&&Math.max(...g.slice(-2))>tepe*.3;
   return{v:v.slice(Math.max(0,ilk-3)*F,Math.min(L,(son+8)*F)),sn,ani}}
 /* Alex'in kendi konuşma hızı (harf/sn) öğrenilir; parça bundan belirgin kısa sürüyorsa yarım gelmiştir */
-const pcmF=u=>{const L=u.length>>1,d=new DataView(u.buffer,u.byteOffset),v=new Float32Array(L);for(let i=0;i<L;i++)v[i]=d.getInt16(i*2,true)/32768;return v};
+const pcmF=u=>{const d=new Int16Array(u.slice().buffer),v=new Float32Array(d.length);for(let i=0;i<v.length;i++)v[i]=d[i]/32768;return v};
 /* Gelen sesi tutar. Çalınacak ses azaldıysa beklemeden akıtır, bolca varsa parça bitip denetlenene kadar saklar */
+let sesPay=.3;   // başlamadan biriktirilen ses (sn): internet yavaşsa kendiliğinden uzar, düzelince kısalır
 function akitici(o){
-  const a={ses:[],verilen:0,ilk:-1,akti:false},ham=()=>{let n=0;for(const x of a.ses)n+=x.length;const u=new Uint8Array(n);n=0;for(const x of a.ses){u.set(x,n);n+=x.length}return u};
-  let artik=null;
-  a.ekle=u=>{if(artik){const x=new Uint8Array(u.length+1);x[0]=artik[0];x.set(u,1);u=x;artik=null}if(!a.ses.length&&u[0]===82&&u[1]===73&&u[2]===70)u=u.slice(44);if(u.length%2){artik=u.slice(-1);u=u.slice(0,-1)}if(u.length){a.ses.push(u);a.bak()}};
-  a.bak=()=>{if(o.dur||!a.ses.length||(!a.akti&&o.basladi&&o.kalan()>.5))return;
-    const v=pcmF(ham());if(a.ilk<0){const i=v.findIndex(x=>Math.abs(x)>.012);if(i<0)return;a.ilk=a.verilen=Math.max(0,i-960)}   // baştaki sessizliği atla
-    if(v.length-a.verilen<(a.akti?1200:7200))return;   // başlarken 0,3 sn'lik pay: takılmasın
-    a.akti=true;o.cal(v.slice(a.verilen));a.verilen=v.length};
-  a.bitir=()=>{const v=pcmF(ham());if(v.length>a.verilen)o.cal(v.slice(a.verilen));a.verilen=v.length};
+  const a={ses:[],verilen:0,ilk:-1,akti:false};let artik=null,sira=[],bekler=0,toplam=0,kuru=false;
+  const ver=()=>{const v=new Float32Array(bekler);let n=0;for(const x of sira){v.set(x,n);n+=x.length}sira=[];bekler=0;a.verilen=toplam;if(v.length)o.cal(v)};
+  a.ekle=u=>{
+    if(artik){const x=new Uint8Array(u.length+1);x[0]=artik[0];x.set(u,1);u=x;artik=null}
+    if(!a.ses.length&&u[0]===82&&u[1]===73&&u[2]===70)u=u.slice(44);
+    if(u.length%2){artik=u.slice(-1);u=u.slice(0,-1)}if(!u.length)return;
+    a.ses.push(u);let v=pcmF(u);toplam+=v.length;
+    if(a.ilk<0){const i=v.findIndex(x=>Math.abs(x)>.012);if(i<0)return;const k=Math.max(0,i-960);a.ilk=toplam-v.length+k;v=v.slice(k)}   // baştaki sessizliği atla
+    sira.push(v);bekler+=v.length;a.bak()};
+  a.bak=()=>{if(o.dur||!bekler||(!a.akti&&o.basladi&&o.kalan()>.5))return;
+    if(a.akti&&o.kalan()<=.03&&!kuru){kuru=true;sesPay=Math.min(1.2,sesPay*2)}   // ses kurudu: damla damla değil, toplayıp çal
+    if(bekler<(a.akti&&!kuru?1200:sesPay*24000))return;
+    a.akti=true;kuru=false;ver()};
+  a.bitir=ver;
   return a}
 /* Yarım kalan parçanın yeni alımında kaldığı yeri bulur: çalınan süreye en yakın duraklamadan devam eder */
 function devamYeri(v,calinan){
@@ -535,7 +542,7 @@ const HATLAR=['gemini-3.8-live','gemini-4-live'];
 function hatKapat(){const h=hat;hat=null;if(h)try{h.ws.close()}catch(e){}}
 function hatAc(model){
   const key=gemKey(),ses=cfg.gemVoice||'Algenib',im=model+'|'+ses+'|'+key;
-  if(hat&&hat.im===im&&hat.ws.readyState<2)return hat.hazir;
+  if(hat&&hat.im===im&&hat.ws.readyState<2&&(hat.is||!hat.mesgul))return hat.hazir;
   hatKapat();const h={im,model,is:null};hat=h;
   h.ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(key));h.ws.binaryType='arraybuffer';
   h.hazir=new Promise((coz,at)=>{
@@ -545,14 +552,15 @@ function hatAc(model){
       outputAudioTranscription:{},contextWindowCompression:{slidingWindow:{}}}}));
     h.ws.onmessage=e=>{let j;try{j=JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data))}catch(x){return}
       if(j.setupComplete){clearTimeout(sure);coz(h);return}
-      const c=j.serverContent,w=h.is;if(!c||!w)return;
-      ((c.modelTurn||{}).parts||[]).forEach(p=>{if(p.inlineData&&p.inlineData.data){clearTimeout(w.sayac);w.ak.ekle(b64bytes(p.inlineData.data));w.son=Date.now()}});
+      const c=j.serverContent,w=h.is;if(!c)return;
+      if(!w){if(c.turnComplete&&(c.interactionStatus||'')!=='IN_PROGRESS')h.mesgul=false;return}
+      ((c.modelTurn||{}).parts||[]).forEach(p=>{if(p.inlineData&&p.inlineData.data){clearTimeout(w.sayac);w.ak.ekle(b64bytes(p.inlineData.data));w.son=Date.now();w.bakti=false}});
       if(c.outputTranscription&&c.outputTranscription.text)w.yazi+=c.outputTranscription.text;
       if(c.interrupted)w.neden='söz kesildi';
-      // Tur bitse de iş sürüyor olabilir; asıl son, durumun IDLE olmasıdır. Durum gelmezse biraz daha beklenir
-      const d=c.interactionStatus||j.interactionStatus||'';
-      if(c.generationComplete)w.uretti=true;
-      if(c.turnComplete||d==='IDLE'){clearTimeout(w.sayac);w.sayac=setTimeout(()=>{if(h.is===w)h.is=null;w.coz()},d==='IN_PROGRESS'?6000:d==='IDLE'||w.uretti?150:700)}};
+      // Parçanın sonu "üretim bitti" işaretidir. "Tur bitti" ancak ses gerçek zamanda çalınınca gelir; onu beklemek cümleler arasına saniyelerce sessizlik koyuyordu
+      const d=c.interactionStatus||j.interactionStatus||'',bitir=ms=>{clearTimeout(w.sayac);w.sayac=setTimeout(()=>{if(h.is===w)h.is=null;w.coz()},ms)};
+      if(c.turnComplete&&d!=='IN_PROGRESS'){h.mesgul=false;bitir(w.son?60:0)}
+      else if(c.generationComplete&&w.son)bitir(60)};
     h.ws.onclose=e=>{clearTimeout(sure);if(hat===h)hat=null;const x=new Error('hat kapandı '+e.code+' '+(e.reason||''));at(x);const w=h.is;h.is=null;if(w)w.at(x)};
     h.ws.onerror=()=>{}});
   h.hazir.catch(()=>{});return h.hazir}
@@ -565,15 +573,16 @@ async function canliAl(parca,o,ak){
       o.kes=hatKapat;const h=await hatAc(model);if(o.dur)return null;
       if(h.is){hatKapat();throw new Error('hat meşgul')}
       const w={ak,yazi:'',neden:'',sayac:0,son:0},bas=Date.now(),bitti=new Promise((coz,at)=>{w.coz=coz;w.at=at});h.is=w;
-      nabiz=setInterval(()=>{ak.bak();if(o.dur)w.coz();else if(!w.son&&Date.now()-bas>4500){w.at(new Error('ses gecikti'));hatKapat()}else if(w.son&&Date.now()-w.son>4000){w.neden='yarıda sustu';w.coz();hatKapat()}},150);
-      h.ws.send(JSON.stringify({realtimeInput:{text:'<oku>'+parca+'</oku>'}}));
+      nabiz=setInterval(()=>{ak.bak();if(o.dur)w.coz();else if(!w.son&&Date.now()-bas>4500){w.at(new Error('ses gecikti'));hatKapat()}else if(w.son&&!w.bakti&&Date.now()-w.son>900){w.bakti=true;if(!eksikMi(parca,sesOlc(ak.ses),w.neden))w.coz()}
+        else if(w.son&&Date.now()-w.son>2500){w.neden='yarıda sustu';w.coz()}else if(!w.son&&w.yazi&&Date.now()-bas>2800){w.at(new Error('ses gecikti'));hatKapat()}},150);
+      h.mesgul=true;h.ws.send(JSON.stringify({realtimeInput:{text:'<oku>'+parca+'</oku>'}}));
       try{await bitti}catch(e){if(!ak.ses.length||/quota|exhaust|limit/i.test(e.message))throw e;w.neden='bağlantı koptu'}
       finally{clearTimeout(w.sayac);if(h.is===w)h.is=null}
       if(o.dur)return null;if(!ak.ses.length)throw new Error('ses gelmedi');
       return{neden:w.neden||(hatDenetle(model,parca,w.yazi)?'metni okumadı':''),yol:model}
     }catch(e){
       if(o.dur)return null;son=e;gemNot(model+' '+e.message);
-      store.set('a_gl_'+model,String(Date.now()+(/quota|exhaust|limit/i.test(e.message)?30*60e3:/1008|not found|invalid|unsupported/i.test(e.message)?6*3600e3:/gecikti/.test(e.message)?5*60e3:60e3)))}
+      store.set('a_gl_'+model,String(Date.now()+(/quota|exhaust|limit/i.test(e.message)?30*60e3:/1008|not found|invalid|unsupported/i.test(e.message)?6*3600e3:/ses gecikti|ses gelmedi/.test(e.message)?20e3:/gecikti/.test(e.message)?5*60e3:60e3)))}
     finally{clearInterval(nabiz)}}
   throw son}
 /* Metni kısa parçalara böler: ilk parça tek cümle (çabuk başlasın), sonrakiler birleşir, çok uzun cümle virgülden bölünür */
@@ -616,9 +625,10 @@ async function speakGem(text,raw,onStart){
   if(!gemKey())throw new Error('Gemini anahtar yok');
   const t=text.replace(TAGRE,' ').replace(/\s+/g,' ').trim(),sira=cumleParca(t),hepsi=sira.length;++elTok;
   const o=await sesCalar(t,onStart),rapor={tekrar:0,neden:'',yol:''};let hata=null;
-  const t0=performance.now();let ilkSn=0;const asil=o.cal;o.cal=v=>{asil(v);if(!ilkSn&&o.basladi)ilkSn=performance.now()-t0};
+  const t0=performance.now();let ilkSn=0,bosluk=0;const asil=o.cal;o.cal=v=>{if(o.basladi)bosluk=Math.max(bosluk,-o.kalan());asil(v);if(!ilkSn&&o.basladi)ilkSn=performance.now()-t0};
   while(sira.length&&!o.dur){try{if(!await parcaSoyle(sira[0],o,rapor))break;sira.shift()}catch(e){hata=e;break}}
-  store.set('a_sesrapor',(hepsi-sira.length)+'/'+hepsi+' parça · ilk ses '+(ilkSn/1000).toFixed(1).replace('.',',')+' sn'+(o.dur?', susturuldu':'')+(rapor.yol?' · '+rapor.yol:'')+(rapor.tekrar?' · '+rapor.tekrar+' kez yeniden alındı ('+rapor.neden+')':'')+(hizlar.length?' · hız '+hizlar[hizlar.length-1]:''));
+  if(bosluk<.15)sesPay=Math.max(.3,sesPay*.7);
+  store.set('a_sesrapor',(hepsi-sira.length)+'/'+hepsi+' parça · ilk ses '+(ilkSn/1000).toFixed(1).replace('.',',')+' sn · en uzun boşluk '+bosluk.toFixed(1).replace('.',',')+' sn'+(o.dur?', susturuldu':'')+(rapor.yol?' · '+rapor.yol:'')+(rapor.tekrar?' · '+rapor.tekrar+' kez yeniden alındı ('+rapor.neden+')':'')+(hizlar.length?' · hız '+hizlar[hizlar.length-1]:''));
   if(o.dur)return;
   if(!o.basladi){sesDur=null;throw /^Gemini/.test(hata.message)?hata:new Error('Gemini '+hata.message)}
   await o.bekle();if(o.dur)return;sesDur=null;
