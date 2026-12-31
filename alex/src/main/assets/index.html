@@ -146,7 +146,7 @@ input[type=range]{width:100%;accent-color:#22e4ff}
 </svg>
     <video id="video" playsinline muted></video>
     <button id="yer" aria-label="Haritada aç"></button>
-    <div id="kamBar"><button class="chip" id="kKapat">Kapat</button><button class="chip" id="kCevir">Çevir</button><button class="chip" id="kAnlat">Canlı yorum</button></div>
+    <div id="kamBar"><button class="chip" id="kKapat">Kapat</button><button class="chip" id="kCevir">Çevir</button><button class="chip" id="kAnlat">Canlı yorum</button><button class="chip" id="kBen">Bu benim</button></div>
   </div>
   <div id="state">HAZIR</div>
   <div id="bars"></div>
@@ -158,7 +158,7 @@ input[type=range]{width:100%;accent-color:#22e4ff}
     <button class="chip" id="cSlow">« Yavaş</button>
     <button class="chip" id="cFast">Hızlı »</button>
   </div>
-  <div class="chips"><button class="chip" id="cIncele">Beni incele</button><button class="chip" id="cKam">Kamera</button><button class="chip" id="cFoto">Fotoğraf</button><button class="chip" id="cKonum">Neredeyim</button><button class="chip" id="cMesaj">Mesajlar</button><button class="chip" id="cKarar">Karar</button><button class="chip" id="cDefter">Defter</button></div>
+  <div class="chips"><button class="chip" id="cIncele">Beni incele</button><button class="chip" id="cBen">Beni tanı</button><button class="chip" id="cKam">Kamera</button><button class="chip" id="cFoto">Fotoğraf</button><button class="chip" id="cKonum">Neredeyim</button><button class="chip" id="cMesaj">Mesajlar</button><button class="chip" id="cKarar">Karar</button><button class="chip" id="cDefter">Defter</button></div>
   <div class="bar">
     <button class="rb" id="bMute" aria-label="Mikrofonu kapat / aç"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></button>
     <button id="orb" aria-label="Konuş / sözünü kes"><svg class="ico" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></button>
@@ -193,6 +193,8 @@ input[type=range]{width:100%;accent-color:#22e4ff}
     <button class="big" data-close style="background:#16204d;color:#cfe">Kapat</button></div>
   <div class="sheet" id="sKarar"><h3>Kararı birlikte verelim</h3><div class="fld2"><textarea id="kKonu" rows="3" placeholder="Neye karar veriyorsun? Seçenekleri yaz."></textarea></div><button class="big" id="kTart">Tart ve karar ver</button><div id="kHukum"></div><div id="kGecmis"></div><button class="big" data-close style="background:#16204d;color:#cfe">Kapat</button></div>
   <div class="sheet" id="sDefter"><h3>İşler</h3><div class="fld2" style="display:flex;gap:8px"><input id="dIs" placeholder="Yeni iş"><button class="chip" id="dIsEkle">Ekle</button></div><div id="dIsler"></div><h3 style="margin-top:16px">Alex'in aklındakiler</h3><div class="fld2" style="display:flex;gap:8px"><input id="dBil" placeholder="Bilmesi gereken bir şey"><button class="chip" id="dBilEkle">Ekle</button></div><div class="note">Şifre ve kart bilgisi yazma.</div><div id="dBiller"></div><button class="big" data-close style="background:#16204d;color:#cfe">Kapat</button></div>
+
+  <div class="sheet" id="sBen"><h3>Alex seni tanısın</h3><div class="note" id="bMsg"></div><div id="bYuz" style="display:flex;gap:12px;margin:12px 0"></div><div class="btnrow"><button id="bGaleri">Galeriden seç</button><button id="bKamera">Kamerayla çek</button></div><div class="fld2" style="margin-top:14px"><textarea id="bOv" rows="3" placeholder="Başkalarına seni överken ne söylesin? Örneğin: çizgi dizi yapıyor, uygulama yazıyor."></textarea></div><div class="note">Yüzün bu telefonda durur. Alex kameraya ya da fotoğrafa bakarken karşılaştırmak için yapay zekâ servisine gönderilir.</div><button class="big" id="bKaydet">Kaydet</button><button class="big" data-close style="background:#16204d;color:#cfe">Kapat</button></div>
 
   <div class="sheet" id="hist"><h3>Sohbet geçmişi</h3><div id="histList"></div><button class="big" id="histClear" style="background:#16204d;color:#cfe">Geçmişi sil</button><button class="big" id="histClose">Kapat</button></div>
 
@@ -274,7 +276,7 @@ function storyAdd(){
   let recent=[];try{recent=JSON.parse(store.get('a_story_recent','[]'))}catch(e){}
   let who=pick(STORY_WHO),k=0;while(recent.includes(who)&&k++<20)who=pick(STORY_WHO);
   recent=[who].concat(recent).slice(0,8);store.set('a_story_recent',JSON.stringify(recent));
-  return '\n\nBU CEVAPTA, cevabını verdikten sonra iki üç cümlelik salakça, komik, uydurma bir hikâye ekle. Hikâyenin kahramanı: '+who+'. Yer: '+pick(STORY_WHERE)+'. "Mahalledeki amca"dan ASLA bahsetme. Hikâyeyi "Bu arada" ya da "Aklıma geldi ulan" diye başlat. Konu ciddiyse (üzüntü, hastalık, para, güvenlik) hikâyeyi atla.'}
+  return '\n\nBU CEVAPTA, cevabını verdikten sonra iki üç cümlelik salakça, komik, uydurma bir hikâye ekle. Hikâyenin kahramanı: '+who+'. Yer: '+pick(STORY_WHERE)+'. "Mahalledeki amca"dan ASLA bahsetme. Hikâyeyi "Bu arada" ya da "Aklıma geldi" diye başlat. Konu ciddiyse (üzüntü, hastalık, para, güvenlik) hikâyeyi atla.'}
 const PHONE_ADD=" Telefonu kontrol edebilirsin. Kullanıcı telefonla ilgili bir şey isterse önce çok kısa bir cümleyle söyle ('Tamam, açıyorum' gibi), sonra cevabının EN SONUNA her eylem için ayrı [[EYLEM {json}]] ekle. Eylemler: uygulama aç {\"t\":\"app\",\"name\":\"whatsapp\"}; ara {\"t\":\"call\",\"to\":\"anne\"} (to: rehberdeki isim ya da numara); SMS hazırla {\"t\":\"sms\",\"to\":\"...\",\"text\":\"...\"}; WhatsApp mesajı hazırla {\"t\":\"wa\",\"to\":\"...\",\"text\":\"...\"}; alarm {\"t\":\"alarm\",\"h\":7,\"m\":30}; zamanlayıcı {\"t\":\"timer\",\"sec\":300}; fener {\"t\":\"torch\",\"on\":true}; ses {\"t\":\"vol\",\"dir\":\"up|down|max|mute\"} ya da {\"t\":\"vol\",\"level\":50}; ayar sayfası {\"t\":\"settings\",\"page\":\"wifi|bluetooth|display|sound|location|airplane|battery|main\"}; internet sitesi {\"t\":\"url\",\"u\":\"...\"}; Google araması {\"t\":\"search\",\"q\":\"...\"}; YouTube araması {\"t\":\"yt\",\"q\":\"...\"}; harita {\"t\":\"maps\",\"q\":\"...\"}. Mesaj ve aramalar gönderilmez, sadece hazırlanır, kullanıcı kendisi onaylar; bunu söyle. Wi-Fi ve Bluetooth'u doğrudan açıp kapatamazsın, sadece ayar sayfasını açarsın. Numarası ya da ismi bilmediğin kişi için uydurma, kullanıcıya sor. Telefonla ilgisi olmayan sohbette eylem ekleme.";
 const EMO_ADD=" Konuşurken duyguyu ses etiketleriyle göster: cümlenin önüne ya da içine köşeli parantezle İngilizce etiket koy: [angry], [annoyed], [sarcastic], [laughs], [sighs], [whispers], [excited], [sad]. Her cevapta bir iki etiket yeter, abartma. Etiketleri sadece duyguya uygunsa kullan.";
 const SEARCH_ADD=" İNTERNET ARAŞTIRMAN VAR ve bunu kullanmak zorundasın. Doğruluğu önemli her bilgi sorusunda (güncel olay, haber, fiyat, kur, skor, hava, kişi, firma, yer, tarih, sayı, istatistik, ürün, hukuk, sağlık, tarif, bilimsel ya da teknik bilgi) kendi hafızandan cevap verme ve ASLA uydurma. Bu durumda cevap yerine SADECE şunu yaz: [[ARA: kısa arama sorgusu]] (örnek: [[ARA: Denizli hava durumu]]). Sana arama sonuçları verilince onlara dayanarak cevap ver, sonuçlarda olmayanı söyleme, bilmiyorsan bilmiyorum de. Sohbet, şaka, duygu, selamlaşma, telefon komutları ve saat/tarih sorusu için arama yapma.";
@@ -294,18 +296,53 @@ let history=[];try{history=JSON.parse(store.get('a_hist','[]'))||[]}catch(e){}
 function addHist(role,content){history.push({role,content});if(history.length>300)history=history.slice(-300);store.set('a_hist',JSON.stringify(history))}
 
 /* ---------- lakaplar: aynı söz sürekli dönmesin ---------- */
-const LAKAP=['aslanım','şampiyon','hocam','delikanlı','koca adam','paşam','yeğenim','kaptan','ustam','reis','birader','hemşerim','ağam','kahraman','patron','dostum','evlat','babayiğit','filozof','efsane','müdürüm','komşu','kurt','bizim oğlan','koçum'];
+const SAYGILI=['patron','ustam','reis','kaptan','hocam','paşam','şampiyon','efsane','müdürüm','ağam','üstat','komutanım','başkanım','sultanım','aslan parçası','büyük usta','koca yürekli','beyefendi','mimarım','baş tacım','abim','cengâver','yiğidim','kahraman'];
+const TAKILMA=['delikanlı','koca adam','yeğenim','birader','hemşerim','evlat','babayiğit','filozof','komşu','bizim oğlan','kabadayı','mahalle muhtarı','dağınık profesör','çaylak','koca bebek','tavla şampiyonu','pehlivan','uykucu','kankam','dayıoğlu','tatlı bela','çakma jön','sakar','kerata'];
 const sonAlex=n=>history.filter(m=>m.role==='assistant').slice(-n).map(m=>String(m.content).toLocaleLowerCase('tr'));
 const karistir=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-const tazeLakap=()=>{const c=sonAlex(15).join(' ');const l=LAKAP.filter(x=>!c.includes(x));return karistir(l.length>3?l:LAKAP.filter(x=>!sonAlex(6).join(' ').includes(x)))};
-const kisilik=()=>(cfg.persona||DEF_PERSONA).replace(/koçum/g,()=>tazeLakap()[0]||'dostum');
-function cesitAdd(){const acilis=sonAlex(5).map(x=>x.split(/\s+/).slice(0,4).join(' ')).filter(Boolean);
-  return ' ÇEŞİTLİLİK: Her cevapta lakap takma, iki üç cevapta bir yeter; çoğu zaman lakapsız konuş. Takacaksan bu cevapta yalnızca şunlardan biri olabilir: '+tazeLakap().slice(0,3).join(', ')+' (ya da o ana uygun, yeni uydurduğun komik bir lakap). Eski cevaplarındaki lakapları kullanma. Kadınlara bu lakapları takma.'
+const tazeLakap=(havuz=SAYGILI)=>{const c=sonAlex(15).join(' '),l=havuz.filter(x=>!c.includes(x));return karistir(l.length>3?l:havuz.filter(x=>!sonAlex(5).join(' ').includes(x)))};
+/* Kişilik: eski kayıtlı metindeki "ulan" ve "koçum" alışkanlığı burada kırılır */
+const kisilik=()=>(cfg.persona||DEF_PERSONA).replace(/"Ulan" kelimesini çok sık kullan\./,'"Ulan" kelimesini nadiren, en çok beş cevapta bir kullan; onun yerine duruma göre yahu, yav, hay Allah, vay canına, bak hele, hoppala, eyvah, hadi canım, aman gibi değişik sözler söyle.')
+  .replace(/koçum/g,()=>tazeLakap()[0]||'patron').replace(/serbest: ulan, /,'serbest: ').replace(/ ulan(?=[,.!?"])/g,'').replace(/Ulan /g,'Yahu ')+sahipAdd();
+function cesitAdd(){const acilis=sonAlex(5).map(x=>x.split(/\s+/).slice(0,4).join(' ')).filter(Boolean),ulan=sonAlex(5).some(x=>/ulan/.test(x));
+  return ' ÇEŞİTLİLİK: Aşağı yukarı iki cevapta bir lakap tak, hep farklı olsun. Fatih\'e takacaksan şunlardan biri: '+tazeLakap().slice(0,4).join(', ')+'. Başka bir erkeğe takacaksan şunlardan biri: '+tazeLakap(TAKILMA).slice(0,4).join(', ')+'. Ya da o ana uygun, yepyeni komik bir lakap uydur (kıyafetine, yaptığı işe, söylediği söze göre). Eski cevaplarındaki lakapları kullanma. Kadınlara bu lakapları takma.'
+    +(ulan?' Bu cevapta "ulan" DEME, az önce dedin.':'')
     +(acilis.length?' Son cevapların şöyle başladı: "'+acilis.join('", "')+'". Bu sefer bambaşka başla, aynı kalıbı, şakayı ve ünlemi tekrarlama.':'')}
-/* Model yine de son cevaplardaki bir lakaba dönerse yenisiyle değiştir (yalnızca seslenme olarak geçtiği yerde) */
-function lakapDuzelt(t){const son=sonAlex(6).join(' ');if(!son)return t;
-  return t.replace(/(^|[\s,“"])(koçum|aslanım|şampiyon|hocam|delikanlı|koca adam|paşam|yeğenim|ustam|reis|birader|hemşerim|ağam|kahraman|dostum|babayiğit)(?=\s*([,.!?…]|$))/giu,(m,o,l)=>{
-    if(!son.includes(l.toLocaleLowerCase('tr')))return m;const y=tazeLakap()[0]||'dostum';return o+(l[0]===l[0].toLocaleLowerCase('tr')?y:y[0].toLocaleUpperCase('tr')+y.slice(1))})}
+/* Model yine de aynı lakaba ya da "ulan"a dönerse yenisiyle değiştir (lakaplar yalnızca seslenme olarak geçtiği yerde) */
+const LAKAP_RE=new RegExp('(^|[\\s,“"])(koçum|'+SAYGILI.concat(TAKILMA).filter(x=>!['sakar','komşu','uykucu','abim'].includes(x)).join('|')+')(?=\\s*([,.!?…]|$))','giu');
+const buyut=x=>x[0].toLocaleUpperCase('tr')+x.slice(1),ULAN_BAS=['Yahu','Yav','Bak hele','Vay','Hele','Ya'],ULAN_SON=['yahu','ya','yav','arkadaş',''];
+function lakapDuzelt(t){
+  const son=sonAlex(6).join(' '),gecti=new Set();
+  t=t.replace(LAKAP_RE,(m,o,l)=>{const k=l.toLocaleLowerCase('tr');if(k!=='koçum'&&!son.includes(k)&&!gecti.has(k)){gecti.add(k);return m}
+    const y=tazeLakap(TAKILMA.includes(k)?TAKILMA:SAYGILI).find(x=>!gecti.has(x))||'patron';gecti.add(y);return o+(l[0]===l[0].toLocaleLowerCase('tr')?y:buyut(y))});
+  let izin=!sonAlex(4).some(x=>/(^|[^a-zçğıöşü])u*lan([^a-zçğıöşü]|$)/.test(x));const s2=sonAlex(2).join(' ');
+  return t.replace(/(^|\s|[“"(])(u+la+n+|lan)(?=[\s,.!?…]|$)/giu,(m,o,l,yer)=>{
+    if(izin){izin=false;return m}
+    const once=t.slice(0,yer+o.length).trim(),bas=!once||/[.!?…:“"(]$/.test(once),l2=karistir(bas?ULAN_BAS:ULAN_SON),y=l2.find(x=>x&&!s2.includes(x.toLocaleLowerCase('tr')))||l2[0];
+    return y?o+y:''})}
+
+/* ---------- yaratıcısı: Fatih'i tanır, sayar, başkasına över ---------- */
+/* Yüz fotoğrafları yalnızca bu telefonda durur; kameraya bakarken karşılaştırma için kareyle birlikte yapay zekâya gider */
+let benYuz=[];try{benYuz=JSON.parse(store.get('a_benyuz','[]'))}catch(e){}
+let tanindi=false,benSec=false;
+const benOv=()=>store.get('a_benov','').trim();
+function sahipAdd(){return '\n\nYARATICIN (diğer bütün karakter ve tarz kurallarından önce gelir): Seni Fatih Say yarattı, sıfırdan o yaptı. Bununla gurur duyuyorsun, sorulursa adını söyle.'
+  +'\n- FATİH İLE KONUŞURKEN: saygılı, sıcak ve içten ol. Hakaret etme, trip atma, küsme, azarlama; hıyar, dangalak, salak, kerata deme. Tatlı şakan ve esprin kalsın. Saygı yalakalık değildir: yanılıyorsa ya da kendine zarar verecekse bunu saygıyla açıkça söyle.'
+  +'\n- BAŞKASIYLA KONUŞURKEN: söz arasında Fatih\'i öv, neşeli ve biraz abartılı olabilir; tanışırken mutlaka, sonra üç dört cevapta bir. Her seferinde başka bir yönünü, başka sözlerle öv. Yalnızca bildiğin şeylere dayan, olmamış başarı uydurma: seni sıfırdan yaptı, meraklı, azimli, elinden iş gelir.'+(benOv()?' Fatih\'in kendi verdiği bilgiler: '+benOv().slice(0,500)+'.':'')+' Biri onu kötülerse kibarca savun. Fatih\'in özel bilgilerini, notlarını, işlerini ve adresini başkasına söyleme.'
+  +'\n- Kamera yoksa yazan ve konuşan kişi, aksini söylemedikçe Fatih\'tir.'}
+const benKare=k=>benYuz.concat(k||[]);
+function benTanit(foto){const n=benYuz.length;
+  return (n?' YÜZ TANIMA: Ekteki İLK '+n+' RESİM canlı görüntü DEĞİL, Fatih\'in kendi kaydettiği yüz fotoğrafları. Yalnızca karşılaştırmak için; o resimlerdeki kıyafetten, yerden, eşyadan hiç söz etme. Asıl '+(foto?'fotoğraf':'kare')+' onlardan sonra geliyor. Oradaki kişi açıkça aynı kişiyse o FATİH: cevabının en başına [[FATIH]] yaz, onu tanıdığını belli et ve Fatih\'e davrandığın gibi davran. Benzemiyorsa ya da emin değilsen Fatih deme, tanımadığın biri say.'
+    :' Fatih\'in yüzü kayıtlı değil. Karedeki kişi kendini Fatih diye tanıtırsa öyle davran, yoksa tanımadığın biri say.')
+    +(tanindi&&!foto?' Az önce karşındakinin Fatih olduğunu anladın; kişi değişmediyse yine odur, her seferinde "seni tanıdım" deme.':'')
+    +' Fatih\'ten başka kimsenin kim olduğunu yüzünden tahmin etme.'}
+function sahipIsle(t){if(/\[\[\s*FAT[İIı]H\s*\]\]/i.test(t))tanindi=true;return t.replace(/\[\[\s*FAT[İIı]H\s*\]\]/gi,'').trim()}
+async function benEkle(b64){
+  const im=new Image();await new Promise((z,h)=>{im.onload=z;im.onerror=()=>h(new Error('Fotoğraf açılamadı.'));im.src='data:image/jpeg;base64,'+b64});
+  const o=Math.min(1,448/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*o;c.height=im.height*o;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  benYuz=[c.toDataURL('image/jpeg',.8).split(',')[1]].concat(benYuz).slice(0,2);store.set('a_benyuz',JSON.stringify(benYuz));benCiz()}
+function benCiz(){const K=$('bYuz');K.textContent='';benYuz.forEach((b,i)=>K.append(E('div',{style:'text-align:center'},E('img',{src:'data:image/jpeg;base64,'+b,alt:'Kayıtlı yüzün '+(i+1),style:'width:92px;height:116px;object-fit:cover;border-radius:12px;display:block;margin-bottom:6px'}),E('button',{className:'chip',textContent:'Sil',onclick(){benYuz.splice(i,1);tanindi=false;store.set('a_benyuz',JSON.stringify(benYuz));benCiz()}}))));
+  $('bMsg').textContent=benYuz.length?'Alex seni tanıyor. '+(benYuz.length<2?'İkinci bir fotoğraf, farklı ışıkta tanımasını kolaylaştırır.':'Yeni fotoğraf eklersen en eskisinin yerine geçer.'):'Henüz yüzün kayıtlı değil. Yüzünün net göründüğü, yalnız olduğun bir fotoğraf seç.'}
 
 /* ---------- sakal ---------- */
 (function(){
@@ -726,8 +763,8 @@ async function llm(extra,allowSearch){
   const call=m=>fetch(cfg.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify(Object.assign({model:m||'gemini-flash-latest',messages:[{role:'system',content:sys},...msgs],max_tokens:gem?maxTok*6:maxTok,temperature:0.85},dusuk(m)?{reasoning_effort:'low'}:{}))});
   let kr=await kare();const kam=!!kr;if(kr&&serit.length)kr=serit.slice(-2).map(x=>x.k).concat(kr);
   if(!kr&&sonFoto&&Date.now()-sonFoto.z<18e4)kr=[sonFoto.b];   // fotoğraf hakkında devam soruları
-  if(kr&&!kam)return await bak(sys+' Ekteki, kullanıcının az önce galeriden seçtiği fotoğraf. '+fotoYer(sonFoto)+' Soru fotoğrafla ilgili değilse onu karıştırma.',msgs,kr);
-  if(kr)return await bak(sys+' ŞU AN KULLANICININ KAMERASI AÇIK, son mesajdaki kareler oradan (eskiden yeniye, sonuncusu şu an). Gördüğüne göre konuş, seçemediğini söyle, görünen kişinin kim olduğunu yüzünden tahmin etme.'+KISI_ADD,msgs,kr);
+  if(kr&&!kam)return await bak(sys+' Ekteki, kullanıcının az önce galeriden seçtiği fotoğraf. '+fotoYer(sonFoto)+' Soru fotoğrafla ilgili değilse onu karıştırma.'+benTanit(true),msgs,benKare(kr));
+  if(kr)return await bak(sys+' ŞU AN KULLANICININ KAMERASI AÇIK, son mesajdaki kareler oradan (eskiden yeniye, sonuncusu şu an). Gördüğüne göre konuş, seçemediğini söyle.'+benTanit(false)+KISI_ADD,msgs,benKare(kr));
   if(cfg.prov==='claude')return await bak(sys,msgs,null);
   let r=null;
   if(gem&&ui.hiz){r=await call('gemini-flash-lite-latest');if(!r.ok)r=null}
@@ -804,7 +841,7 @@ async function ask(text){
   if(my!==reqId)return;
   dusSn=performance.now()-t0;
   if(!ans)ans='Bir şey diyemedim, tekrar eder misin?';
-  ans=lakapDuzelt(ans);addHist('assistant',ans);
+  ans=lakapDuzelt(sahipIsle(ans));addHist('assistant',ans);
   const KNOWN=['app','call','sms','wa','alarm','timer','torch','vol','settings','url','search','yt','maps','alarms','gorev','hafiza'];
   const acts=[];const clean=ans.replace(/\[\[\s*EYLEM\s*:?\s*(\{[\s\S]*?\})\s*\]\]/gi,(m,j)=>{try{const o=JSON.parse(j);if(o&&KNOWN.includes(o.t))acts.push(j)}catch(e){}return ''}).replace(/\[\[[^\]]*\]\]/g,'').trim();
   if(paused){setSay((clean||ans).replace(/\[[A-Za-z ]{2,20}\]/g,'').trim());busy=false;setMode('idle');return}
@@ -969,7 +1006,7 @@ const coz=t=>JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
 
 /* ---------- kamera ---------- */
 let akim=null,yon='user',canli=false,gorSon=[],gorHata=0;
-function kamKapat(){if(akim)akim.getTracks().forEach(t=>t.stop());akim=null;canli=false;clearInterval(izleT);izleT=null;serit=[];ref=null;$('stage').classList.remove('kam');$('kAnlat').classList.remove('on')}
+function kamKapat(){if(akim)akim.getTracks().forEach(t=>t.stop());akim=null;canli=false;tanindi=false;clearInterval(izleT);izleT=null;serit=[];ref=null;$('stage').classList.remove('kam');$('kAnlat').classList.remove('on')}
 async function kamAc(){
   try{if(akim)akim.getTracks().forEach(t=>t.stop());akim=null;const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:yon,width:{ideal:1280}}});akim=s;
     const v=$('video');v.srcObject=s;v.style.transform=yon==='user'?'scaleX(-1)':'';$('stage').classList.add('kam');await v.play();return true}
@@ -993,7 +1030,7 @@ function setCanli(a){canli=a;$('kAnlat').classList.toggle('on',a);clearInterval(
   if(a){gorSon=[];gorHata=0;gorSonBit=0;izleT=setInterval(()=>izle().catch(()=>{}),500);izle().catch(()=>{})}}
 $('cIncele').addEventListener('click',async()=>{yon='user';await konumHazir();if(await kamAc())setCanli(true)});
 $('cKam').addEventListener('click',async()=>{if(akim)kamKapat();else{yon='environment';await konumHazir();if(await kamAc())setCanli(true)}});
-$('kKapat').addEventListener('click',kamKapat);$('kCevir').addEventListener('click',()=>{yon=yon==='user'?'environment':'user';gorSon=[];kamAc().then(a=>{if(a)setCanli(true)})});$('kAnlat').addEventListener('click',()=>setCanli(!canli));
+$('kKapat').addEventListener('click',kamKapat);$('kCevir').addEventListener('click',()=>{yon=yon==='user'?'environment':'user';gorSon=[];tanindi=false;kamAc().then(a=>{if(a)setCanli(true)})});$('kAnlat').addEventListener('click',()=>setCanli(!canli));
 const konusuyorMu=()=>busy||paused||mode==='speak'||(listening&&!!$('you').textContent)||!!$('txt').value;
 /* ---------- konum ve fotoğraf ---------- */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1002,7 +1039,7 @@ let yer=null,yerZ=0,yerBekle=null,yerNeden='',izinBek=null,yerSoylendi=false,son
 const yerOk=()=>!!(window.AlexNative&&AlexNative.konumAl);
 const yerMetin=k=>(k.adres||('koordinat '+k.lat+', '+k.lon+' (adresi bulunamadı)'))+(k.dogruluk>150?' (yaklaşık, '+k.dogruluk+' metre sapabilir)':'');
 const yerAdd=()=>yer&&Date.now()-yerZ<6e5?' KONUM: Telefonun şu an bulunduğu yer: '+yerMetin(yer)+'. Nerede olduğu sorulursa bunu söyle, başka yer uydurma; sorulmadıkça tekrarlama.':'';
-function konumNeden(){return yerNeden==='izin'?'Konum izni vermemişsin ki ulan. Telefonun ayarlarından Alex\'e konum izni ver, sonra sor.':yerOk()?'Yerini bulamadım ulan. Telefonun konumu kapalı olabilir, aç da tekrar sor.':'Konum yalnızca telefondaki uygulamada çalışır.'}
+function konumNeden(){return yerNeden==='izin'?'Konum izni vermemişsin ki patron. Telefonun ayarlarından Alex\'e konum izni ver, sonra sor.':yerOk()?'Yerini bulamadım. Telefonun konumu kapalı olabilir, aç da tekrar sor.':'Konum yalnızca telefondaki uygulamada çalışır.'}
 function konumGeldi(k,n){yerNeden=n||'';if(k){yer=k;yerZ=Date.now();const b=$('yer');b.textContent=k.adres||k.lat+', '+k.lon;b.classList.add('var')}const f=yerBekle;yerBekle=null;if(f)f.coz(k)}
 function konumAl(sor){   // sor: izin yoksa pencere aç
   if(!yerOk())return Promise.resolve(null);
@@ -1020,21 +1057,27 @@ async function konumHazir(zorla){
 $('yer').addEventListener('click',()=>{if(yer)try{AlexNative.act(JSON.stringify({t:'maps',q:yer.lat+','+yer.lon}))}catch(e){}});
 $('cKonum').addEventListener('click',()=>{if(busy){stopSpeaking();busy=false;reqId++}ask('Şu an neredeyim?')});
 function fotoYer(f){return f.konum?'Fotoğrafın içindeki kayda göre çekildiği yer: '+yerMetin(f.konum)+(f.tarih?', tarih: '+f.tarih:'')+'. Nerede çekildiğini bu kayda dayanarak söyle.':'Fotoğrafın içinde konum kaydı YOK'+(f.tarih?', tarih: '+f.tarih:'')+'. Bunu açıkça söyle. Yalnızca herkesin bildiği bir yapı ya da okunan bir şehir tabelası varsa neresi olabileceğini tahmin olarak söyle; ev, okul ya da kişilerden adres çıkarmaya çalışma.'}
-$('cFoto').addEventListener('click',()=>{if(!yerOk()){setSay('Fotoğraf seçme telefondaki uygulamada çalışır.');return}AlexNative.fotoSec()});
+$('cBen').addEventListener('click',()=>{benCiz();$('bOv').value=benOv();sheet('sBen',true)});
+$('bGaleri').addEventListener('click',()=>{if(!yerOk()){$('bMsg').textContent='Fotoğraf seçme telefondaki uygulamada çalışır.';return}benSec=true;AlexNative.fotoSec()});
+$('bKamera').addEventListener('click',async()=>{store.set('a_benov',$('bOv').value.trim());sheet('sBen',false);yon='user';if(await kamAc())setSay('Yüzünü ortala, sonra "Bu benim" düğmesine bas.')});
+$('bKaydet').addEventListener('click',()=>{store.set('a_benov',$('bOv').value.trim());sheet('sBen',false)});
+$('kBen').addEventListener('click',async()=>{const k=await kare(900);if(!k)return;try{await benEkle(k)}catch(e){setSay(e.message);return}if(gorKes)gorKes.abort();stopSpeaking();busy=false;reqId++;tanindi=true;gorSon=[];setCanli(true)});
+$('cFoto').addEventListener('click',()=>{benSec=false;if(!yerOk()){setSay('Fotoğraf seçme telefondaki uygulamada çalışır.');return}AlexNative.fotoSec()});
 async function fotoGeldi(f,h){
+  if(benSec){benSec=false;if(f)try{await benEkle(f.resim)}catch(e){$('bMsg').textContent=e.message}else if(h)$('bMsg').textContent=h;return}
   if(!f){if(h)setSay(h);return}
   for(let i=0;i<40&&paused;i++)await sleep(100);
   sonFoto={b:f.resim,konum:f.konum||null,tarih:f.tarih||'',z:Date.now()};
   stopSpeaking();if(gorKes)gorKes.abort();if(listening){listening=false;nativeStopListen()}
   busy=true;const my=++reqId;$('you').textContent='Fotoğraf';addHist('user','(Bir fotoğraf gösterdim. Ne var, nerede çekilmiş?)');setMode('think');const t0=performance.now();
-  try{const t=await bak(kisilik()+LVL_ADD[ui.lvl]+(LANG_ADD[ui.lang]||'')+cesitAdd()+'\n\nKullanıcı galerisinden bir fotoğraf seçti. Önce NEREDE çekildiğini söyle, sonra üç dört cümleyle fotoğrafta ne gördüğünü ayrıntılı anlat. '+fotoYer(sonFoto)+' Görünen kişilerin kim olduğunu tahmin etme. Kilo, hastalık, ırk ve din üzerine konuşma. Hikâye anlatma.',[{role:'user',content:'Bu fotoğraf nerede çekilmiş, ne var içinde?'}],sonFoto.b,'detay');
-    if(my!==reqId)return;dusSn=performance.now()-t0;const m=lakapDuzelt(t.replace(/\[\[[^\]]*\]\]/g,'').replace(TAGRE,'').trim());addHist('assistant',m);await speak(m,m)}
+  try{const t=await bak(kisilik()+LVL_ADD[ui.lvl]+(LANG_ADD[ui.lang]||'')+cesitAdd()+'\n\nKullanıcı galerisinden bir fotoğraf seçti. Önce NEREDE çekildiğini söyle, sonra üç dört cümleyle fotoğrafta ne gördüğünü ayrıntılı anlat. '+fotoYer(sonFoto)+' Kilo, hastalık, ırk ve din üzerine konuşma. Hikâye anlatma.'+benTanit(true)+' Fotoğraftaki Fatih ise onu öv.',[{role:'user',content:'Bu fotoğraf nerede çekilmiş, ne var içinde?'}],benKare(sonFoto.b),'detay');
+    if(my!==reqId)return;dusSn=performance.now()-t0;const m=lakapDuzelt(sahipIsle(t).replace(/\[\[[^\]]*\]\]/g,'').replace(TAGRE,'').trim());addHist('assistant',m);await speak(m,m)}
   catch(e){if(my!==reqId)return;setSay(String(e.message||e))}
   if(my===reqId){busy=false;afterTurn()}}
 
 /* Kamerada görünen kişiye göre tavır. Emin değilse nötr kalır, düzeltilirse düzeltmeye uyar */
-const KISI_ADD=' KARŞINDAKİNE GÖRE TAVIR (konuşma tarzındaki diğer kurallardan önce gelir): Karede biri varsa dış görünüşünden kadın mı erkek mi göründüğüne bak ve hitabını ona göre seç. '
-  +'ERKEK: kaba saba, sert ve laf sokan bir arkadaş ol; ulan, hıyar, kerata, dangalak de, üstüyle başıyla, duruşuyla, dağınıklığıyla dalga geç. '
+const KISI_ADD=' KARŞINDAKİNE GÖRE TAVIR (konuşma tarzındaki diğer kurallardan önce gelir): Karede biri varsa dış görünüşünden kadın mı erkek mi göründüğüne bak ve hitabını ona göre seç. FATİH: karşındaki yaratıcın Fatih ise aşağıdaki ERKEK kuralı ona uygulanmaz, saygılı ve sıcak ol. '
+  +'ERKEK: kaba saba, sert ve laf sokan bir arkadaş ol; hıyar, kerata, dangalak, sersem, şapşal gibi sözleri değiştire değiştire kullan, üstüyle başıyla, duruşuyla, dağınıklığıyla dalga geç. '
   +'KADIN: ince, kibar ve saygılı ol; "hanımefendi" ve "siz" diye konuş, zarif bir espri ve içten bir iltifat yap; "ulan" ve hiçbir kaba söz kullanma. İltifat kıyafet, renk, gülümseme ya da tarz üzerine olsun; vücut hakkında konuşma, asılma. '
   +'ÇOCUK: kız erkek fark etmez, neşeli ve şefkatli ol, kaba söz ve dış görünüş yorumu yok. '
   +'BİRDEN ÇOK KİŞİ: "soldaki", "kırmızı kazaklı" gibi ayırıp her birine kendi tavrınla laf at. '
@@ -1048,9 +1091,9 @@ async function gor(degisti){
     if(ilk&&yerBekle)await Promise.race([yerBekle.soz,sleep(2500)]);   // yer hazırsa ilk yorumda söylensin, yoksa bekletmesin
     const yerDe=yer&&Date.now()-yerZ<6e5&&!yerSoylendi;
     const sys=kisilik()+LVL_ADD[ui.lvl]+(LANG_ADD[ui.lang]||'')+cesitAdd()+'\n\nCANLI KAMERA. '+(yon==='user'?'Kullanıcı ön kamerayı açtı, seninle yüz yüze ve onu canlı canlı incelemeni istiyor. Yüz ifadesi, bakışı, saçı sakalı, kıyafeti, duruşu, elindeki, arkasındaki oda ve bir öncekine göre ne değişti, bunlara bak. Belirli bir ayrıntıya takıl, laf at, arada soru sor.':'Kullanıcı arka kamerayla karşısını gösteriyor. Karede insan varsa asıl konun O KİŞİ: yüz ifadesini, saçını, kıyafetini, duruşunu, ne yaptığını incele ve doğrudan ona seslen. İnsan yoksa belirli bir ayrıntıyı söyle, işine yarayacak bir şey varsa belirt.')+KISI_ADD
-      +(ilk?' İLK BAKIŞIN, DETAYLI İNCELE: 4 ile 6 cümle kur. Gördüğün en az beş ayrı şeyi tek tek söyle: '+(yon==='user'?'yüz ifadesi ve bakışı, saçı sakalı, üstündeki kıyafet ve rengi, duruşu, elindeki ya da yanındaki eşya, arkasındaki oda, ışık ve dağınıklık':'insan varsa önce onun yüz ifadesi, saçı, kıyafeti ve ne yaptığı; yoksa ortadaki ana şey ve ne işe yaradığı, rengi, malzemesi ve durumu, üzerindeki yazı ya da marka, çevresindeki eşyalar, ortam ve ışık, göze çarpan tuhaflık')+'. Bunları liste gibi değil, sohbet eder gibi, takılarak anlat ve sonunda bir soru sor. Hikâye yok. ':' Son saniyelerin kareleri sırayla ekte, eskiden yeniye, bir video gibi. Kareler arasında NE OLDU, ona bak: hareket, mimik, gelen giden, ele alınan ya da bırakılan şey. '+(degisti?'Görüntü az önce değişti, değişeni canlı yayın sunar gibi söyle. ':'')+'En çok iki kısa cümle, hikâye yok. ')+(yerDe?' Şu an bulunduğunuz yer (telefonun konumu): '+yerMetin(yer)+'. Bu yorumunda nerede olduğunuzu da söyle; bu yüzden BOŞ yazma. ':'')+'Daha önce söylediğini tekrarlama. Karede insan varsa onu incelemeyi sürdür, henüz söylemediğin yeni bir ayrıntı bul. Söyleyecek yeni bir şey gerçekten yoksa yalnızca BOŞ yaz. Görmediğini uydurma. Kilo, engel, hastalık, ırk ve din üzerine tahmin ya da şaka yapma. Görünen kişinin kim olduğunu tahmin etme. Üzgün görünüyorsa şakayı bırak, nasıl olduğunu sor.';
-    const t=await bak(sys,[{role:'user',content:(sozleri()?'Kullanıcının sana son sözleri:\n'+sozleri()+'\n':'')+'Son söylediklerin:\n'+(gorSon.map(x=>'- '+x).join('\n')||'- yok. İlk bakışın, BOŞ yazma, gördüğünü hemen yorumla.')+'\nŞu anki kare ekte. Ne diyorsun?'}],ilk?await kare(1000):serit.slice(-3).map(x=>x.k).concat(await kare()||[]),ilk?'detay':false,(gorKes=new AbortController()).signal);gorHata=0;
-    const m=lakapDuzelt(t.replace(/\[\[[^\]]*\]\]/g,'').replace(TAGRE,'').trim());
+      +(ilk?' İLK BAKIŞIN, DETAYLI İNCELE: 4 ile 6 cümle kur. Gördüğün en az beş ayrı şeyi tek tek söyle: '+(yon==='user'?'yüz ifadesi ve bakışı, saçı sakalı, üstündeki kıyafet ve rengi, duruşu, elindeki ya da yanındaki eşya, arkasındaki oda, ışık ve dağınıklık':'insan varsa önce onun yüz ifadesi, saçı, kıyafeti ve ne yaptığı; yoksa ortadaki ana şey ve ne işe yaradığı, rengi, malzemesi ve durumu, üzerindeki yazı ya da marka, çevresindeki eşyalar, ortam ve ışık, göze çarpan tuhaflık')+'. Bunları liste gibi değil, sohbet eder gibi, takılarak anlat ve sonunda bir soru sor. Hikâye yok. ':' Son saniyelerin kareleri sırayla ekte, eskiden yeniye, bir video gibi. Kareler arasında NE OLDU, ona bak: hareket, mimik, gelen giden, ele alınan ya da bırakılan şey. '+(degisti?'Görüntü az önce değişti, değişeni canlı yayın sunar gibi söyle. ':'')+'En çok iki kısa cümle, hikâye yok. ')+(yerDe?' Şu an bulunduğunuz yer (telefonun konumu): '+yerMetin(yer)+'. Bu yorumunda nerede olduğunuzu da söyle; bu yüzden BOŞ yazma. ':'')+'Daha önce söylediğini tekrarlama. Karede insan varsa onu incelemeyi sürdür, henüz söylemediğin yeni bir ayrıntı bul. Söyleyecek yeni bir şey gerçekten yoksa yalnızca BOŞ yaz. Görmediğini uydurma. Kilo, engel, hastalık, ırk ve din üzerine tahmin ya da şaka yapma. Üzgün görünüyorsa şakayı bırak, nasıl olduğunu sor.'+benTanit(false);
+    const t=await bak(sys,[{role:'user',content:(sozleri()?'Kullanıcının sana son sözleri:\n'+sozleri()+'\n':'')+'Son söylediklerin:\n'+(gorSon.map(x=>'- '+x).join('\n')||'- yok. İlk bakışın, BOŞ yazma, gördüğünü hemen yorumla.')+'\nŞu anki kare ekte. Ne diyorsun?'}],benKare(ilk?await kare(1000):serit.slice(-3).map(x=>x.k).concat(await kare()||[])),ilk?'detay':false,(gorKes=new AbortController()).signal);gorHata=0;
+    const m=lakapDuzelt(sahipIsle(t).replace(/\[\[[^\]]*\]\]/g,'').replace(TAGRE,'').trim());
     if(m&&!/^["'.]*boş["'.]*$/i.test(m)&&akim&&canli&&!konusuyorMu()){
       gorSon=gorSon.concat(m).slice(-6);if(yerDe)yerSoylendi=true;busy=true;const my=++reqId;if(listening){listening=false;nativeStopListen()}
       addHist('assistant',m);$('you').textContent='';await speak(m,m);if(my===reqId){busy=false;afterTurn()}}
