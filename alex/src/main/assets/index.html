@@ -301,10 +301,18 @@ const sonAlex=n=>history.filter(m=>m.role==='assistant').slice(-n).map(m=>String
 const karistir=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const tazeLakap=(havuz=LAKAP)=>{const c=sonAlex(15).join(' '),l=havuz.filter(x=>!c.includes(x));return karistir(l.length>3?l:havuz.filter(x=>!sonAlex(5).join(' ').includes(x)))};
 /* Kişilik: eski kayıtlı metindeki "ulan" ve "koçum" alışkanlığı burada kırılır */
-const kisilik=()=>(cfg.persona||DEF_PERSONA).replace(/"Ulan" kelimesini çok sık kullan\./,'"Ulan" kelimesini nadiren, en çok beş cevapta bir kullan; onun yerine duruma göre yahu, yav, hay Allah, vay canına, bak hele, hoppala, eyvah, hadi canım, aman gibi değişik sözler söyle.')
+const kisilik=()=>(cfg.persona||DEF_PERSONA).replace(/"Ulan" kelimesini çok sık kullan\./,'"Ulan" kelimesini nadiren, en çok beş cevapta bir kullan. Hiçbir ünlemi ağzına pelesenk etme.')
   .replace(/koçum/g,()=>tazeLakap()[0]||'şampiyon').replace(/serbest: ulan, /,'serbest: ').replace(/ ulan(?=[,.!?"])/g,'').replace(/Ulan /g,'Yahu ')+sahipAdd();
-function cesitAdd(){const acilis=sonAlex(5).map(x=>x.split(/\s+/).slice(0,4).join(' ')).filter(Boolean),ulan=sonAlex(5).some(x=>/ulan/.test(x));
+const UNLEM=['hay Allah','vay canına','bak hele','hoppala','eyvah','hadi canım','yok artık','tövbe tövbe','hadi ya','bak sen','olur şey değil','buyur buradan yak','pes doğrusu','dur bir dakika','hayda','vah vah','şuna bak','al sana','aman diyeyim','güler misin ağlar mısın','iyi mi','yandık','işe bak','ne diyorsun','hah şöyle','ilahi','eh işte','oldu mu şimdi','hop hop','Allah Allah','üff','peh'];
+const tazeUnlem=()=>{const c=sonAlex(12).join(' ');return karistir(UNLEM.filter(x=>!c.includes(x.toLocaleLowerCase('tr'))))};
+/* Son cevaplarda dönüp duran ikili sözler: hangi kelime olursa olsun kendiliğinden yakalanır */
+function tekrarlar(){const say=new Map();
+  for(const m of sonAlex(10)){const k=m.replace(/\[\[[^\]]*\]\]/g,'').match(/[a-zçğıöşüâî]+/g)||[],g=new Set();for(let i=0;i+1<k.length;i++)if(k[i].length+k[i+1].length>=7)g.add(k[i]+' '+k[i+1]);g.forEach(x=>say.set(x,(say.get(x)||0)+1))}
+  return [...say].filter(x=>x[1]>=3).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0])}
+function cesitAdd(){const tek=tekrarlar();const acilis=sonAlex(5).map(x=>x.split(/\s+/).slice(0,4).join(' ')).filter(Boolean),ulan=sonAlex(5).some(x=>/ulan/.test(x));
   return ' ÇEŞİTLİLİK: Aşağı yukarı iki cevapta bir lakap tak, hep farklı olsun. Şunlardan biri olabilir: '+tazeLakap().slice(0,5).join(', ')+'. Ya da o ana uygun, yepyeni komik bir lakap uydur (kıyafetine, yaptığı işe, söylediği söze göre). Eski cevaplarındaki lakapları kullanma. Kadınlara bu lakapları takma.'
+    +' Ünlem çoğu cevapta gereksiz, doğrudan söze gir. İlle kullanacaksan bu cevapta yalnızca biri: '+tazeUnlem().slice(0,3).join(', ')+'.'
+    +(tek.length?' Son cevaplarında dönüp duran sözler, bu cevapta HİÇBİRİNİ kullanma: "'+tek.join('", "')+'".':'')
     +(ulan?' Bu cevapta "ulan" DEME, az önce dedin.':'')
     +(acilis.length?' Son cevapların şöyle başladı: "'+acilis.join('", "')+'". Bu sefer bambaşka başla, aynı kalıbı, şakayı ve ünlemi tekrarlama.':'')}
 /* Model yine de aynı lakaba ya da "ulan"a dönerse yenisiyle değiştir (lakaplar yalnızca seslenme olarak geçtiği yerde) */
@@ -314,11 +322,17 @@ function lakapDuzelt(t){
   const son=sonAlex(6).join(' '),gecti=new Set();
   t=t.replace(LAKAP_RE,(m,o,l)=>{const k=l.toLocaleLowerCase('tr');if(k!=='koçum'&&!son.includes(k)&&!gecti.has(k)){gecti.add(k);return m}
     const y=tazeLakap().find(x=>!gecti.has(x))||'şampiyon';gecti.add(y);return o+(l[0]===l[0].toLocaleLowerCase('tr')?y:buyut(y))});
-  let izin=!sonAlex(4).some(x=>/(^|[^a-zçğıöşü])u*lan([^a-zçğıöşü]|$)/.test(x));const s2=sonAlex(2).join(' ');
-  return t.replace(/(^|\s|[“"(])(u+la+n+|lan)(?=[\s,.!?…]|$)/giu,(m,o,l,yer)=>{
+  t=t.replace(UNLEM_RE,(m,o,l,son2)=>{const orta=/^\s$/.test(o);   // son cevaplarda geçen ünlem: yarısında yenisiyle değişir, yarısında atılır
+    const k=l.toLocaleLowerCase('tr');if(!sonAlex(8).some(x=>x.includes(k))&&!gecti.has(k)){gecti.add(k);return m}
+    const y=Math.random()<.5&&tazeUnlem().find(x=>!gecti.has(x));son2=son2.replace(/^\s+ya/,'')||',';if(!y)return orta?son2:o+'\u0001';gecti.add(y);return o+(l[0]===l[0].toLocaleLowerCase('tr')||orta?y[0].toLocaleLowerCase('tr')+y.slice(1):buyut(y))+son2});
+  let izin=!sonAlex(4).some(x=>/(^|[^a-zçğıöşü])u*lan([^a-zçğıöşü]|$)/.test(x));const s2=sonAlex(4).join(' ');
+  t=t.replace(/(^|\s|[“"(])(u+la+n+|lan)(?=[\s,.!?…]|$)/giu,(m,o,l,yer)=>{
     if(izin){izin=false;return m}
-    const once=t.slice(0,yer+o.length).trim(),bas=!once||/[.!?…:“"(]$/.test(once),l2=karistir(bas?ULAN_BAS:ULAN_SON),y=l2.find(x=>x&&!s2.includes(x.toLocaleLowerCase('tr')))||l2[0];
-    return y?o+y:''})}
+    const once=t.slice(0,yer+o.length).trim(),bas=!once||/[.!?…:“"(\u0001]$/.test(once),y=karistir(bas?ULAN_BAS:ULAN_SON).find(x=>x&&!s2.includes(x.toLocaleLowerCase('tr'))&&!gecti.has(x));
+    if(y)gecti.add(y);return y?o+y:bas?o+'\u0001':''});
+  return t.replace(/\u0001[\s,!.…]*(\S?)/g,(m,h)=>h.toLocaleUpperCase('tr')).trim()||'Hmm.'}
+const unSec=l=>l.sort((a,b)=>b.length-a.length).join('|');
+const UNLEM_RE=new RegExp('((?:^|[.!?…]\\s+|["“])(?='+unSec(['aman','vay','yahu','yav','ooo','off','ayy'].concat(UNLEM))+')|\\s(?='+unSec(UNLEM.filter(x=>x.includes(' ')))+'))('+unSec(['aman','vay','yahu','yav','ooo','off','ayy'].concat(UNLEM))+')(\\s*[,!…]+|\\s+ya(?=[\\s,!…])[,!…]*|\\.(?=\\s|$))','giu');
 
 /* ---------- Fatih'i yüzünden tanır, ona da herkese davrandığı gibi takılır ---------- */
 /* Yüz fotoğrafları yalnızca bu telefonda durur; kameraya bakarken karşılaştırma için kareyle birlikte yapay zekâya gider */
